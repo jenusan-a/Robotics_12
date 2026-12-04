@@ -129,9 +129,10 @@ class Mapping(unittest.TestCase):
         self.assertTrue(np.isposinf(ranges[0]))
 
     def test_mapper_uses_no_test_or_ground_truth_data(self):
-        source = Path(log_odds.__file__).read_text()
-        for banned in ("tests", "synthetic_lot", "lot_map", "ground_truth", "evaluation_pose"):
-            self.assertNotIn(banned, source)
+        for path in (Path(log_odds.__file__), ROOT/"scripts/mapping_node.py"):
+            source = path.read_text()
+            for banned in ("tests", "synthetic_lot", "lot_map", "ground_truth", "evaluation_pose"):
+                self.assertNotIn(banned, source, path.name)
 
 
 class CaseWorlds(unittest.TestCase):
