@@ -29,13 +29,14 @@ class BayObserver:
             return BayUpdate(deepcopy(self.known), self.last_stamp)
         found = find_bays(grid, pose, aisle_yaw, self.vehicle, self.config,
                           known=deepcopy(self.known))
-        selected = next((b for b in found if b.id == selected_id), None)
+        reported = deepcopy(found)
+        selected = next((b for b in reported if b.id == selected_id), None)
         assessed_id = assessment_stamp = None
         if selected is not None:
             assess(grid, selected, self.vehicle, self.config)
             assessed_id, assessment_stamp = selected.id, map_stamp
         self.known, self.last_stamp = tuple(found), map_stamp
-        return BayUpdate(deepcopy(self.known), map_stamp, assessed_id, assessment_stamp)
+        return BayUpdate(tuple(reported), map_stamp, assessed_id, assessment_stamp)
 
 
 def step_with_map(machine, observer, observation, grid, aisle_yaw):

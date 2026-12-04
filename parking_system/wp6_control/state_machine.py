@@ -12,6 +12,7 @@ class State(Enum):
     SEARCHING = "searching"
     STOPPING = "stopping"
     OBSERVING = "observing"
+    RETRYING = "retrying"
     PLANNING = "planning"
     EXECUTING = "executing"
     BLOCKED = "blocked"
@@ -38,6 +39,8 @@ class Config:
     execution_timeout_s: float = 120.0
     verification_timeout_s: float = 8.0
     retry_s: float = 15.0
+    reassessment_retry_s: float = 3.0
+    reassessment_retries: int = 2
     max_age_s: float = 0.4
     verify_s: float = 1.5
     position_tolerance_m: float = 0.32
@@ -46,8 +49,11 @@ class Config:
     def __post_init__(self):
         if any(not math.isfinite(v) or v <= 0 for v in vars(self).values()):
             raise ValueError("State-machine limits must be finite and positive")
-        if self.assessment_timeout_s <= self.observation_s or self.verification_timeout_s <= self.verify_s:
+        if (self.assessment_timeout_s <= max(self.observation_s, self.reassessment_retry_s)
+                or self.verification_timeout_s <= self.verify_s):
             raise ValueError("Timeouts must exceed the required observation/verification duration")
+        if type(self.reassessment_retries) is not int:
+            raise ValueError("Reassessment retry count must be an integer")
 
 
 @dataclass(frozen=True)
@@ -103,6 +109,10 @@ class ParkingStateMachine:
         self.since = self.stopped_since = self.blocked_since = None
         self.last_time = None
         self.cooldowns = {}
+        self.accepted_ids = set()
+        self.rejected_ids = set()
+        self.reassessment_attempts = {}
+        self.retry_until = None
         self.events = []
 
     def _change(self, state, now, reason):
@@ -135,7 +145,22 @@ class ParkingStateMachine:
         cancel = self._drop_plan()
         self._change(State.SEARCHING, now, reason)
         self.bay = None
+        self.retry_until = None
         return self._command(Action.HOLD, reason, cancel)
+
+    def _retry_reassessment(self, now):
+        bay_id = self.bay.id
+        attempts = self.reassessment_attempts.get(bay_id, 0)
+        if attempts >= self.config.reassessment_retries:
+            self.rejected_ids.add(bay_id)
+            return self._defer(now, "reassessment_retries_exhausted")
+        self.reassessment_attempts[bay_id] = attempts+1
+        self.retry_until = now+self.config.reassessment_retry_s
+        self.stopped_since = now
+        self._change(State.RETRYING, now, "previously_accepted_bay_obstructed")
+        self.events.append(dict(time_s=now, state="reassessment_retry", bay_id=bay_id,
+                                attempt=attempts+1, retry_at_s=self.retry_until))
+        return self._command(Action.HOLD, "waiting_to_reassess")
 
     def step(self, obs):
         cfg, now = self.config, obs.now
@@ -172,8 +197,10 @@ class ParkingStateMachine:
             self._change(State.STOPPING if self.bay else State.SEARCHING, now, "obstacle_cleared")
 
         if self.state == State.SEARCHING:
+            self.accepted_ids.update(b.id for b in obs.bays if b.decision == Decision.ACCEPT)
             candidates = [b for b in obs.bays if self._valid_bay(b)
                           and b.decision in (Decision.ACCEPT, Decision.PENDING_UNOBSERVED)
+                          and b.id not in self.rejected_ids
                           and now >= self.cooldowns.get(b.id, -math.inf)]
             if not candidates:
                 return self._command(Action.SEARCH, "no_candidate")
@@ -181,7 +208,7 @@ class ParkingStateMachine:
             self._change(State.STOPPING, now, "candidate_found")
             return self._command(Action.HOLD, "stop_before_assessment")
 
-        if self.state in (State.STOPPING, State.OBSERVING):
+        if self.state in (State.STOPPING, State.OBSERVING, State.RETRYING):
             if abs(obs.speed) > cfg.stop_speed:
                 self.stopped_since = None
                 self._change(State.STOPPING, now, "waiting_for_standstill")
@@ -189,17 +216,25 @@ class ParkingStateMachine:
             if self.stopped_since is None:
                 self.stopped_since = now
                 self._change(State.OBSERVING, now, "observing_from_standstill")
+            if self.retry_until is not None and now < self.retry_until:
+                return self._command(Action.HOLD, "waiting_to_reassess")
             if now-self.stopped_since >= cfg.assessment_timeout_s:
                 return self._defer(now, "assessment_timeout")
             assessed = obs.assessment_stamp
+            earliest = max(self.stopped_since, self.retry_until or self.stopped_since)
             if (now-self.stopped_since < cfg.observation_s or assessed is None
-                    or not math.isfinite(assessed) or not self.stopped_since < assessed <= obs.map_stamp
+                    or not math.isfinite(assessed) or not earliest < assessed <= obs.map_stamp
                     or now-assessed > cfg.max_age_s):
                 return self._command(Action.HOLD, "waiting_for_fresh_assessment")
             fresh = next((b for b in obs.bays if b.id == self.bay.id), None)
             if fresh is None or not self._valid_bay(fresh) or fresh.decision != Decision.ACCEPT:
+                if fresh and fresh.decision.is_reject and self.bay.id in self.accepted_ids:
+                    return self._retry_reassessment(now)
                 return self._defer(now, "bay_not_accepted_after_stop")
             self.bay = fresh
+            self.accepted_ids.add(fresh.id)
+            self.reassessment_attempts.pop(fresh.id, None)
+            self.retry_until = None
             self.request_id += 1
             self.request_map_stamp = obs.map_stamp
             self._change(State.PLANNING, now, "request_checked_reverse_path")
