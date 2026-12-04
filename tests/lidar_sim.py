@@ -1,8 +1,4 @@
-"""Simulated main lidar on Jen's synthetic lot (test and demo harness only).
-
-Beam count, angle range, range limits and noise are read from the lidar in the generated
-world; the mount comes from the URDF. Only objects taller than the lidar plane are seen.
-"""
+"""Simulated main lidar on Jen's synthetic lot; settings from the world file and URDF."""
 import json
 import math
 import xml.etree.ElementTree as ET
@@ -13,7 +9,6 @@ from synthetic_lot import ROOT, boxes
 
 
 def sensor():
-    """The 'lidar' sensor settings from worlds/parking_lot.sdf."""
     world = ET.parse(ROOT/"worlds/parking_lot.sdf").getroot()
     lidar = next(s for s in world.iter("sensor") if s.get("name") == "lidar")
     h, r = lidar.find("lidar/scan/horizontal"), lidar.find("lidar/range")
@@ -26,7 +21,7 @@ def sensor():
 
 
 def mount():
-    """lidar_link relative to rear_axle from the URDF: (x, y, yaw) and height above the ground."""
+    """lidar_link in the rear_axle frame (x, y, yaw), and its height."""
     urdf = ET.parse(ROOT/"urdf/parking_robot.urdf").getroot()
     xyz = {j.get("name"): [float(v) for v in j.find("origin").get("xyz").split()]
            for j in urdf.iter("joint")}
@@ -44,22 +39,20 @@ def visible_boxes(lidar_height):
 
 
 def scan(sensor_pose, obstacles, s, rng=None):
-    """Ranges from the lidar at sensor_pose; inf where nothing is hit within range_max."""
+    """Ranges to the nearest box face along each beam (slab method); inf if nothing in range."""
     a = sensor_pose[2] + s["angle_min"] + np.arange(s["samples"])*s["angle_increment"]
     dx, dy = np.cos(a), np.sin(a)
     best = np.full(len(a), np.inf)
     for cx, cy, yaw, length, width in obstacles:
         c, sn = math.cos(yaw), math.sin(yaw)
         ox, oy = c*(sensor_pose[0] - cx) + sn*(sensor_pose[1] - cy), -sn*(sensor_pose[0] - cx) + c*(sensor_pose[1] - cy)
-        ux, uy = c*dx + sn*dy, -sn*dx + c*dy
-        ux = np.where(np.abs(ux) < 1e-12, 1e-12, ux)
-        uy = np.where(np.abs(uy) < 1e-12, 1e-12, uy)
+        ux = np.where(np.abs(c*dx + sn*dy) < 1e-12, 1e-12, c*dx + sn*dy)
+        uy = np.where(np.abs(-sn*dx + c*dy) < 1e-12, 1e-12, -sn*dx + c*dy)
         tx1, tx2 = (-length/2 - ox)/ux, (length/2 - ox)/ux
         ty1, ty2 = (-width/2 - oy)/uy, (width/2 - oy)/uy
         near = np.maximum(np.minimum(tx1, tx2), np.minimum(ty1, ty2))
         far = np.minimum(np.maximum(tx1, tx2), np.maximum(ty1, ty2))
-        hit = (far >= near) & (near > 0)
-        best = np.where(hit & (near < best), near, best)
+        best = np.where((far >= near) & (near > 0) & (near < best), near, best)
     if rng is not None:
         best = best + rng.normal(0.0, s["noise_std"], len(best))
     best[best >= s["range_max"]] = np.inf

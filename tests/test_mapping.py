@@ -7,10 +7,11 @@ import unittest
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT/"tests")]
 from parking_system.common.obstacle_map import FREE, OCCUPIED
 from parking_system.wp5_mapping import log_odds
 from parking_system.wp5_mapping.log_odds import LogOddsMapper, updates_to_reach
+import lidar_sim
 
 DEFAULT = json.loads((ROOT/"config/mapping.json").read_text())
 
@@ -46,8 +47,8 @@ class Mapping(unittest.TestCase):
             m = small_mapper()
             beam(m, r)
             self.assertEqual(m.hits.sum(), 0)
-            self.assertTrue(np.all(m.log_odds[100, 20:80] < 0))      # 3 m of free space
-            self.assertFalse(m.observed[100, 81:].any())             # nothing past the limit
+            self.assertTrue(np.all(m.log_odds[100, 20:80] < 0))
+            self.assertFalse(m.observed[100, 81:].any())
 
     def test_invalid_readings_change_nothing(self):
         for r in (math.nan, 0.05, -math.inf):
@@ -76,7 +77,7 @@ class Mapping(unittest.TestCase):
         m = small_mapper(lidar_mount=[1.0, 0.0, 0.0])
         beam(m, 2.0, pose=(5.025, 2.025, math.pi/2))  # lidar at (5.025, 3.025), beam points +y
         self.assertEqual(m.hits[100, 100], 1)
-        self.assertEqual(m.misses[40, 100], 0)                       # behind the lidar
+        self.assertEqual(m.misses[40, 100], 0)
         self.assertEqual(m.misses[61, 100], 1)
 
     def test_export_matches_obstacle_map_conventions(self):
@@ -100,19 +101,15 @@ class Mapping(unittest.TestCase):
         self.assertEqual(updates_to_reach(FREE, DEFAULT["l_free"], DEFAULT), 3)
 
     def test_config_mount_matches_urdf(self):
-        sys.path.insert(0, str(ROOT/"tests"))
-        import lidar_sim
         mount, _ = lidar_sim.mount()
         self.assertTrue(np.allclose(DEFAULT["lidar_mount"], mount))
 
     def test_simulated_beam_hits_a_box_face(self):
-        sys.path.insert(0, str(ROOT/"tests"))
-        import lidar_sim
         s = dict(lidar_sim.sensor(), noise_std=0.0)
         ranges = lidar_sim.scan((0.0, 0.0, 0.0), np.array([[5.0, 0.0, 0.0, 2.0, 2.0]]), s)
         forward = np.argmin(np.abs(s["angle_min"] + np.arange(s["samples"])*s["angle_increment"]))
         self.assertAlmostEqual(ranges[forward], 4.0, places=2)
-        self.assertTrue(np.isposinf(ranges[0]))                      # pointing away: no return
+        self.assertTrue(np.isposinf(ranges[0]))
 
     def test_mapper_uses_no_test_or_ground_truth_data(self):
         source = Path(log_odds.__file__).read_text()

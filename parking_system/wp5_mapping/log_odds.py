@@ -1,9 +1,4 @@
-"""Log-odds occupancy grid mapping with known poses (lecture S5).
-
-Each cell holds l = log(p / (1 - p)). A scan adds l_occ to the cell a beam ends in
-and l_free to the cells it passes through, clamped to [l_min, l_max]. Cells never
-crossed by a beam stay unknown. Per-cell hit and miss counts are kept as evidence.
-"""
+"""Log-odds occupancy grid mapping with known poses (lecture S5)."""
 import json
 import math
 from pathlib import Path
@@ -34,7 +29,7 @@ class LogOddsMapper:
         return (self.hits + self.misses) > 0
 
     def cells(self, points):
-        """Flat cell index of each point, or -1 if outside the grid."""
+        """Flat cell index of each point, -1 outside the grid."""
         local = to_local(self.origin, points)
         i = np.floor(local[:, 0]/self.resolution).astype(int)
         j = np.floor(local[:, 1]/self.resolution).astype(int)
@@ -42,7 +37,6 @@ class LogOddsMapper:
         return np.where(inside, j*self.width + i, -1)
 
     def integrate(self, robot_pose, ranges, angle_min, angle_increment, range_min, range_max):
-        """Add one scan taken at robot_pose (rear axle, map frame)."""
         sx, sy, syaw = compose(robot_pose, self.mount)
         r = np.asarray(ranges, dtype=float)
         angles = syaw + angle_min + np.arange(len(r))*angle_increment
@@ -51,7 +45,6 @@ class LogOddsMapper:
         free_len = np.where(valid, r, 0.0)
         free_len[no_return] = min(self.cfg["no_return_free_m"], range_max)
 
-        # Sample every beam from the sensor out to its free length.
         step = self.cfg["sample_step_cells"]*self.resolution
         n = np.ceil(free_len/step).astype(int)
         beam = np.repeat(np.arange(len(r)), n)
@@ -60,7 +53,7 @@ class LogOddsMapper:
         end_pts = np.column_stack((sx + r[valid]*np.cos(angles[valid]),
                                    sy + r[valid]*np.sin(angles[valid])))
 
-        # Each cell is updated at most once per scan; an endpoint beats a pass-through.
+        # One update per cell per scan; an endpoint beats a pass-through.
         hit = np.unique(self.cells(end_pts))
         hit = hit[hit >= 0]
         miss = np.unique(self.cells(free_pts))
@@ -73,12 +66,9 @@ class LogOddsMapper:
         self.hits.reshape(-1)[hit] += 1
         self.misses.reshape(-1)[miss] += 1
 
-    def probability(self):
-        return 1.0 - 1.0/(1.0 + np.exp(self.log_odds))
-
     def occupancy(self):
-        """Jen's ObstacleMap values: -1 unknown, otherwise 0..100."""
-        data = np.rint(100*self.probability()).astype(np.int16)
+        """Jen's ObstacleMap values: -1 unknown, else round(100 p)."""
+        data = np.rint(100*(1 - 1/(1 + np.exp(self.log_odds)))).astype(np.int16)
         data[~self.observed] = -1
         return data
 
@@ -87,7 +77,7 @@ class LogOddsMapper:
 
 
 def updates_to_reach(value, per_update, cfg):
-    """Number of identical updates from the prior until the 0..100 value reaches Jen's threshold."""
+    """Identical updates from the prior until the 0..100 value reaches a threshold."""
     target = math.log(value/(100 - value))
     l, n = cfg["l_prior"], 0
     while (l < target if per_update > 0 else l > target) and n < 1000:
