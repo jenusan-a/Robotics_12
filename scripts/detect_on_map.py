@@ -1,6 +1,7 @@
 """Drive past one test bay in its own world, rebuild the map, compare with lot_map, run Jen's detector on both.
 
-Ground truth is used here only, never by the mapper. Run: python3 scripts/detect_on_map.py [s2 s3 ...]
+Ground truth is used here only, never by the mapper. Run: python3 scripts/detect_on_map.py [s2 s3 ...] [--save-docs]
+Pictures go to results/ (git-ignored); --save-docs writes the report copies in docs/ instead.
 """
 import json
 from pathlib import Path
@@ -136,7 +137,7 @@ def picture(path, maps, poses, goals, case):
     plt.close(fig)
 
 
-def run_case(case_id, vehicle):
+def run_case(case_id, vehicle, out_dir):
     truth, case = load_case(case_id)
     start = lane(truth, case)
     data, w, h, res, origin = synthetic_lot.lot_map()
@@ -162,12 +163,15 @@ def run_case(case_id, vehicle):
         p = compose(start, (d, 0.0, 0.0))
         out = [decide(g, p, case, vehicle)[1] for g in maps.values()]
         print(f"  x = {p[0]:5.1f}  " + " | ".join("not found" if b is None else b.decision.value for b in out))
-    path = ROOT/f"docs/mapping_{case_id.lower()}.png"
+    path = out_dir/f"mapping_{case_id.lower()}.png"
     picture(path, maps, poses, goals, case)
     print(f"Picture: {path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
     vehicle = Vehicle.load()
-    for case_id in sys.argv[1:] or ["s2"]:
-        run_case(case_id, vehicle)
+    args = sys.argv[1:]
+    out_dir = ROOT/("docs" if "--save-docs" in args else "results")
+    out_dir.mkdir(exist_ok=True)
+    for case_id in [a for a in args if a != "--save-docs"] or ["s2"]:
+        run_case(case_id, vehicle, out_dir)
