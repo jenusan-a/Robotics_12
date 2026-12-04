@@ -127,6 +127,28 @@ class ParkingStateMachine:
         return (bay.id > 0 and bay.goal is not None and len(bay.goal) == 3
                 and len(bay.mouth) == 3 and all(math.isfinite(x) for x in (*bay.goal, *bay.mouth)))
 
+    @staticmethod
+    def _finite(values):
+        try:
+            return all(not isinstance(v, bool) and math.isfinite(v) for v in values)
+        except (TypeError, ValueError):
+            return False
+
+    def observation_error(self, obs):
+        try:
+            valid = len(obs.pose) == 3 and self._finite(
+                (obs.now, obs.speed, *obs.pose, obs.pose_stamp, obs.map_stamp, obs.safety_stamp))
+        except TypeError:
+            valid = False
+        if not valid or type(obs.safety_clear) is not bool or type(obs.emergency_stop) is not bool:
+            return "invalid_observation"
+        if obs.emergency_stop or (self.last_time is not None and obs.now < self.last_time):
+            return "emergency_or_clock_reset"
+        if any(not 0 <= obs.now-stamp <= self.config.max_age_s
+               for stamp in (obs.pose_stamp, obs.map_stamp, obs.safety_stamp)):
+            return "stale_observation"
+        return None
+
     def _command(self, action, reason, cancel=None):
         return Command(action, reason, self.bay.id if self.bay else None,
                        self.request_id if self.request_map_stamp is not None else None,
@@ -167,21 +189,14 @@ class ParkingStateMachine:
         if self.state in (State.PARKED, State.FAILED):
             action = Action.FINISHED if self.state == State.PARKED else Action.HOLD
             return self._command(action, self.state.value)
-        numbers = (now, obs.speed, *obs.pose, obs.pose_stamp, obs.map_stamp, obs.safety_stamp)
-        if len(obs.pose) != 3 or not all(math.isfinite(v) for v in numbers):
+        error = self.observation_error(obs)
+        if error is None or error == "stale_observation":
+            self.last_time = now
+        if error:
             cancel = self._drop_plan()
-            self._change(State.FAILED, now, "invalid_observation")
-            return self._command(Action.HOLD, "invalid_observation", cancel)
-        if obs.emergency_stop or (self.last_time is not None and now < self.last_time):
-            cancel = self._drop_plan()
-            self._change(State.FAILED, now, "emergency_or_clock_reset")
-            return self._command(Action.HOLD, "emergency_or_clock_reset", cancel)
-        self.last_time = now
-        if any(not 0 <= now-stamp <= cfg.max_age_s
-               for stamp in (obs.pose_stamp, obs.map_stamp, obs.safety_stamp)):
-            cancel = self._drop_plan()
-            self._change(State.STOPPING if self.bay else State.SEARCHING, now, "stale_observation")
-            return self._command(Action.HOLD, "stale_observation", cancel)
+            state = (State.STOPPING if self.bay else State.SEARCHING) if error == "stale_observation" else State.FAILED
+            self._change(state, now if self._finite((now,)) else None, error)
+            return self._command(Action.HOLD, error, cancel)
         if not obs.safety_clear:
             self.blocked_since = now if self.blocked_since is None else self.blocked_since
             cancel = self._drop_plan()
@@ -196,8 +211,8 @@ class ParkingStateMachine:
         if self.state == State.BLOCKED:
             self._change(State.STOPPING if self.bay else State.SEARCHING, now, "obstacle_cleared")
 
+        self.accepted_ids.update(b.id for b in obs.bays if b.decision == Decision.ACCEPT)
         if self.state == State.SEARCHING:
-            self.accepted_ids.update(b.id for b in obs.bays if b.decision == Decision.ACCEPT)
             candidates = [b for b in obs.bays if self._valid_bay(b)
                           and b.decision in (Decision.ACCEPT, Decision.PENDING_UNOBSERVED)
                           and b.id not in self.rejected_ids
@@ -223,7 +238,7 @@ class ParkingStateMachine:
             assessed = obs.assessment_stamp
             earliest = max(self.stopped_since, self.retry_until or self.stopped_since)
             if (now-self.stopped_since < cfg.observation_s or assessed is None
-                    or not math.isfinite(assessed) or not earliest < assessed <= obs.map_stamp
+                    or not self._finite((assessed,)) or not earliest < assessed <= obs.map_stamp
                     or now-assessed > cfg.max_age_s):
                 return self._command(Action.HOLD, "waiting_for_fresh_assessment")
             fresh = next((b for b in obs.bays if b.id == self.bay.id), None)
@@ -250,8 +265,9 @@ class ParkingStateMachine:
             result = obs.plan_result
             if result is None or (result.request_id, result.bay_id) != (self.request_id, self.bay.id):
                 return self._command(Action.HOLD, "waiting_for_matching_plan")
-            if (not result.safe or result.plan is None or not math.isfinite(result.map_stamp)
-                    or not self.request_map_stamp <= result.map_stamp <= now):
+            if (result.safe is not True or result.plan is None or not self._finite((result.map_stamp,))
+                    or not self.request_map_stamp <= result.map_stamp <= now
+                    or now-result.map_stamp > cfg.max_age_s):
                 return self._defer(now, result.reason or "path_unverified")
             self.plan = result.plan
             self._change(State.EXECUTING, now, "checked_path_ready")

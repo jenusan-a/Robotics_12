@@ -27,6 +27,13 @@ class BayObserverTests(unittest.TestCase):
         self.assertEqual(command.action, Action.HOLD)
         find.assert_not_called()
 
+    @patch(MODULE+'.find_bays')
+    def test_missing_pose_is_held_before_map_processing(self, find):
+        machine = ParkingStateMachine(TEST_CONFIG)
+        command = step_with_map(machine, BayObserver(object(), {}), frame(0., pose=None), None, 0.)
+        self.assertEqual(command.action, Action.HOLD)
+        find.assert_not_called()
+
     def test_real_wp2_wrapper_preserves_ids_on_synthetic_map(self):
         root = Path(__file__).resolve().parents[1]
         cfg = json.loads((root/'config/bay_assessment.json').read_text())

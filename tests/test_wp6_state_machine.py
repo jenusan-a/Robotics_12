@@ -102,8 +102,9 @@ class StateMachineTests(unittest.TestCase):
 
     def test_unobserved_bay_is_not_given_a_previously_accepted_retry(self):
         machine = ParkingStateMachine(TEST_CONFIG)
-        machine.step(frame(0., bays=(bay(decision=Decision.PENDING_UNOBSERVED),)))
-        machine.step(frame(STEP))
+        pending = (bay(decision=Decision.PENDING_UNOBSERVED),)
+        machine.step(frame(0., bays=pending))
+        machine.step(frame(STEP, bays=pending))
         result = machine.step(frame(STEP+TEST_CONFIG.observation_s+STEP,
                                     bays=(bay(decision=Decision.REJECT_OBSTRUCTED),)))
         self.assertEqual(result.reason, "bay_not_accepted_after_stop")
@@ -208,6 +209,37 @@ class StateMachineTests(unittest.TestCase):
         invalid = bay()
         invalid.goal = (math.nan, 2., 0.)
         self.assertEqual(ParkingStateMachine(TEST_CONFIG).step(frame(0., bays=(invalid,))).action, Action.SEARCH)
+
+    def test_accept_seen_during_observation_is_remembered_for_retry(self):
+        machine = ParkingStateMachine(TEST_CONFIG)
+        machine.step(frame(0., bays=(bay(decision=Decision.PENDING_UNOBSERVED),)))
+        machine.step(frame(STEP))
+        machine.step(frame(STEP*2))
+        result = machine.step(frame(STEP+TEST_CONFIG.observation_s+STEP,
+                                    bays=(bay(decision=Decision.REJECT_FINAL_POSE),)))
+        self.assertEqual(result.reason, 'waiting_to_reassess')
+        self.assertEqual(machine.state, State.RETRYING)
+
+    def test_delayed_matching_plan_needs_a_recent_safety_map(self):
+        machine = planning()
+        checked = machine.request_map_stamp
+        result = PlanResult(machine.request_id, machine.bay.id, True, ('path',), checked)
+        command = machine.step(frame(checked+TEST_CONFIG.max_age_s+STEP, plan_result=result))
+        self.assertEqual(command.action, Action.HOLD)
+        self.assertIsNone(machine.plan)
+
+    def test_missing_pose_or_timestamp_returns_hold_instead_of_raising(self):
+        for values in ({'pose':None}, {'pose_stamp':None}, {'pose':('bad',0.,0.)}):
+            machine = ParkingStateMachine(TEST_CONFIG)
+            self.assertEqual(machine.step(frame(0., **values)).action, Action.HOLD)
+            self.assertEqual(machine.state, State.FAILED)
+
+    def test_nonboolean_safety_and_plan_flags_do_not_authorize_motion(self):
+        machine = executing()
+        self.assertEqual(machine.step(frame(machine.last_time+STEP, safety_clear='False')).action, Action.HOLD)
+        machine = planning()
+        result = PlanResult(machine.request_id, machine.bay.id, 'False', ('path',), machine.request_map_stamp)
+        self.assertEqual(machine.step(frame(machine.last_time+STEP, plan_result=result)).action, Action.HOLD)
 
 
 if __name__ == '__main__':
