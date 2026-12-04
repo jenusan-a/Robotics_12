@@ -3,8 +3,8 @@ import math
 import numpy as np
 
 from ..common.geometry import compose, to_world, wrap
-from .assessment import needed_width
 from .bay import Bay, Decision
+from .footprint import needed_width
 
 
 def row_line(grid, frame, side, x_range=(-4.0, 16.0), reach=9.0):

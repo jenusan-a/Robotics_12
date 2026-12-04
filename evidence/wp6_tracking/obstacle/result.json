@@ -1,0 +1,18 @@
+{
+  "status": "parked",
+  "reason": "verified_standstill",
+  "mode": "known_scene_tracking_fixture",
+  "goal_world": [
+    0.0,
+    -12.555434606507802,
+    1.5707963267948966
+  ],
+  "final_truth": [
+    -0.16621361918351832,
+    -12.4992842767525,
+    1.543231779673685
+  ],
+  "contacts": 0,
+  "position_error_m": 0.1754418044073672,
+  "heading_error_rad": 0.02756454712121137
+}

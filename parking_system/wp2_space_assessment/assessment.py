@@ -1,14 +1,12 @@
+import math
+
 import numpy as np
 
 from ..common.geometry import to_world
 from .bay import Decision
 from .clearance import clearances
-from .footprint import final_pose_check
-
-
-def needed_width(vehicle, cfg):
-    """Narrowest opening the robot can enter: the steered-tyre envelope plus a margin each side."""
-    return 2*vehicle.steered_half_width + 2*cfg["entry_margin_m"]
+from .detect import detect
+from .footprint import final_pose_check, needed_width
 
 
 def front_room(grid, bay, vehicle, reach, step=0.05):
@@ -55,3 +53,25 @@ def assess(grid, bay, vehicle, cfg):
     else:
         bay.decision = Decision.ACCEPT
     return bay.decision
+
+
+def find_bays(grid, pose, aisle_yaw, vehicle, cfg, known=(), match_m=0.5):
+    """Detect and assess bays near the robot, keeping decisions already made.
+
+    WP6: call this once per map update while searching, passing back the list it returned last
+    time. A bay already accepted or rejected keeps its decision; pending bays are assessed again.
+    Returns the updated list of bays.
+    """
+    bays = list(known)
+    for found in detect(grid, pose, aisle_yaw, vehicle, cfg):
+        old = next((b for b in bays if math.dist(b.mouth[:2], found.mouth[:2]) < match_m), None)
+        if old is not None and old.decision not in (Decision.PENDING, Decision.PENDING_UNOBSERVED):
+            continue
+        assess(grid, found, vehicle, cfg)
+        if old is None:
+            found.id = len(bays) + 1
+            bays.append(found)
+        else:
+            found.id = old.id
+            bays[bays.index(old)] = found
+    return bays

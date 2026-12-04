@@ -1,3 +1,8 @@
+def needed_width(vehicle, cfg):
+    """Narrowest opening the robot can enter: the steered-tyre envelope plus a margin each side."""
+    return 2*vehicle.steered_half_width + 2*cfg["entry_margin_m"]
+
+
 def final_pose_check(grid, bay, vehicle, cfg):
     """Whether the robot fits when parked at bay.goal.
 
