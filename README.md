@@ -58,6 +58,7 @@ Black Gazebo window:
 - ROS scripts (Abdul): run `source /opt/ros/jazzy/setup.bash` first for `mapping_node.py`, `record_case.py` and `replay_bag.py`; check the live grid with `ros2 topic hz /parking/grid`.
 - Localisation (Abdul): slam_toolbox (existing package) gives map -> odom with `config/slam_toolbox.yaml`; `mapping_node.py --ros-args -p frame:=map` maps in its frame; `replay_bag.py s2 --drift` shows odometry drift and its correction by scan matching.
 - Drift sweep (Abdul): `replay_bag.py s1 s2 --sweep` prints pose error and wrong decisions over 5 seeds at 3 drift strengths; the gap is now measured over a strip, not single lines.
+- S3 detector fix (Abdul, approved by Jen): `row_line()` ignores hits nearer than the minimum row distance (2.5 m), so S3 is found and rejected for no turning room.
 
 ## Test bays
 
