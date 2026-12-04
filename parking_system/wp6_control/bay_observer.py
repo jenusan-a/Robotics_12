@@ -40,6 +40,15 @@ class BayObserver:
 
 def step_with_map(machine, observer, observation, grid, aisle_yaw):
     """Run the decision core with WP2 observations in the same coordinate frame as the pose."""
+    numbers = (observation.now, observation.speed, *observation.pose,
+               observation.pose_stamp, observation.map_stamp, observation.safety_stamp)
+    if (machine.state.value in ("parked", "failed") or observation.emergency_stop
+            or len(observation.pose) != 3 or not all(math.isfinite(v) for v in numbers)
+            or (machine.last_time is not None and observation.now < machine.last_time)
+            or any(not 0 <= observation.now-stamp <= machine.config.max_age_s
+                   for stamp in (observation.pose_stamp, observation.map_stamp, observation.safety_stamp))
+            or not observation.safety_clear):
+        return machine.step(observation)
     selected_id = machine.bay.id if machine.bay else None
     update = observer.update(grid, observation.pose, aisle_yaw, observation.map_stamp, selected_id)
     return machine.step(replace(observation, bays=update.bays,

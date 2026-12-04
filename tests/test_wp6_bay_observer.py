@@ -16,6 +16,16 @@ MODULE = 'parking_system.wp6_control.bay_observer'
 
 
 class BayObserverTests(unittest.TestCase):
+    @patch(MODULE+'.find_bays')
+    def test_emergency_and_stale_observations_hold_without_touching_map(self, find):
+        observer = BayObserver(object(), {})
+        machine = ParkingStateMachine()
+        command = step_with_map(machine, observer, frame(1., map_stamp=0.), None, 0.)
+        self.assertEqual(command.action, Action.HOLD)
+        command = step_with_map(machine, observer, frame(2., emergency_stop=True), None, 0.)
+        self.assertEqual(command.action, Action.HOLD)
+        find.assert_not_called()
+
     def test_real_wp2_wrapper_preserves_ids_on_synthetic_map(self):
         root = Path(__file__).resolve().parents[1]
         cfg = json.loads((root/'config/bay_assessment.json').read_text())
