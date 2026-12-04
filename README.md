@@ -48,6 +48,10 @@ Full simulation check from a test bay:
 Black Gazebo window:
 `export LIBGL_ALWAYS_SOFTWARE=1`
 
+## Progress
+
+- Mapping (Abdul): offline log-odds occupancy grid from lidar scans at known poses, exported as Jen's ObstacleMap (`parking_system/wp5_mapping/log_odds.py`, `config/mapping.json`).
+
 ## Test bays
 
 Each command starts the robot beside the selected bay in the same parking lot. The expected decision is the scenario design target. Stop the current simulation with Ctrl+C before starting another.
