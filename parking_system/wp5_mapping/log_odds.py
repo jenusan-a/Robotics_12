@@ -25,6 +25,7 @@ class LogOddsMapper:
         self.log_odds = np.full(shape, cfg["l_prior"], dtype=float)
         self.hits = np.zeros(shape, dtype=np.int32)
         self.misses = np.zeros(shape, dtype=np.int32)
+        self.reach = np.zeros(shape, dtype=bool)        # within range_max of that layer's lidar at some scan
 
     def cells(self, points):
         """Flat cell index of each point, -1 outside the grid."""
@@ -36,7 +37,15 @@ class LogOddsMapper:
 
     def integrate(self, robot_pose, frame, ranges, angle_min, angle_increment, range_min, range_max):
         """Add one scan from the lidar `frame` (its frame_id), taken at robot_pose (rear axle)."""
+        k = self.layer[frame]
         sx, sy, syaw = compose(robot_pose, self.mounts[frame])
+        u, v = to_local(self.origin, [(sx, sy)])[0]/self.resolution
+        rr = range_max/self.resolution
+        i0, i1 = max(int(u - rr), 0), min(int(u + rr) + 1, self.width)
+        j0, j1 = max(int(v - rr), 0), min(int(v + rr) + 1, self.height)
+        di, dj = (np.arange(i0, i1) + 0.5 - u)**2, (np.arange(j0, j1) + 0.5 - v)**2
+        self.reach[k, j0:j1, i0:i1] |= dj[:, None] + di[None, :] <= rr**2
+
         r = np.asarray(ranges, dtype=float)
         angles = syaw + angle_min + np.arange(len(r))*angle_increment
         valid = np.isfinite(r) & (r >= range_min) & (r < range_max)
@@ -59,7 +68,6 @@ class LogOddsMapper:
         miss = np.setdiff1d(miss[miss >= 0], hit)
 
         l0, lo, hi = self.cfg["l_prior"], self.cfg["l_min"], self.cfg["l_max"]
-        k = self.layer[frame]
         L = self.log_odds[k].reshape(-1)
         L[hit] = np.clip(L[hit] + self.cfg["l_occ"] - l0, lo, hi)
         L[miss] = np.clip(L[miss] + self.cfg["l_free"] - l0, lo, hi)
@@ -67,15 +75,17 @@ class LogOddsMapper:
         self.misses[k].reshape(-1)[miss] += 1
 
     def occupancy(self):
-        """Jen's ObstacleMap values, -1 if no layer saw the cell.
+        """Jen's ObstacleMap values, -1 unknown.
 
-        If any layer leans occupied (p >= 0.5) the most occupied layer wins, otherwise the most free one.
+        If any layer leans occupied (p >= 0.5) the most occupied layer wins. Otherwise the cell is unknown
+        if a layer had it in reach but never saw it (unknown is not free), else the most free layer wins.
         """
         data = np.rint(100*(1 - 1/(1 + np.exp(self.log_odds)))).astype(np.int16)
         seen = self.hits + self.misses > 0
         most = np.where(seen, data, -1).max(axis=0)
         least = np.where(seen, data, 101).min(axis=0)
-        return np.where(most >= 50, most, np.where(most < 0, -1, least)).astype(np.int16)
+        unknown = (most < 0) | (self.reach & ~seen).any(axis=0)
+        return np.where(most >= 50, most, np.where(unknown, -1, least)).astype(np.int16)
 
     def to_obstacle_map(self):
         return ObstacleMap(self.occupancy(), self.width, self.height, self.resolution, self.origin)

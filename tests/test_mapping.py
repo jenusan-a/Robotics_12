@@ -117,6 +117,15 @@ class Mapping(unittest.TestCase):
         self.assertGreaterEqual(m.occupancy()[100, 80], OCCUPIED)
         self.assertLessEqual(m.occupancy()[100, 50], FREE)
 
+    def test_unknown_to_the_low_layer_is_not_free_within_its_reach(self):
+        m = small_mapper()
+        for _ in range(3):
+            beam(m, 5.0)                                              # main frees row 100 up to x = 6
+        m.integrate(POSE, "low_front_link", [math.inf], math.pi/2, 0.0, 0.05, 2.0)   # low looks +y, reach 2 m
+        row = m.occupancy()[100]
+        self.assertTrue(np.all(row[21:60] == -1))                     # in low reach, never seen low
+        self.assertTrue(np.all(row[61:119] <= FREE))                  # beyond low reach: main decides
+
     def test_config_mounts_match_urdf(self):
         for frame, mount in DEFAULT["lidars"].items():
             self.assertTrue(np.allclose(mount, lidar_sim.mount(frame)[0]), frame)
