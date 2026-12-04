@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..common.geometry import compose, to_local
+from ..common.geometry import compose, to_local, to_world
 from ..common.obstacle_map import ObstacleMap
 
 CONFIG = Path(__file__).resolve().parents[2]/"config/mapping.json"
@@ -73,6 +73,30 @@ class LogOddsMapper:
         L[miss] = np.clip(L[miss] + self.cfg["l_free"] - l0, lo, hi)
         self.hits[k].reshape(-1)[hit] += 1
         self.misses[k].reshape(-1)[miss] += 1
+
+    def match(self, guess, frame, ranges, angle_min, angle_increment, range_min, range_max, step=0.05, turn=0.0087, n=3):
+        """Correlative scan matching (lecture S7): among poses within n steps of guess, the one whose scan
+        endpoints land on the most occupied cells of the main layer. Keeps guess unless another pose scores higher."""
+        r = np.asarray(ranges, dtype=float)
+        a = angle_min + np.arange(len(r))*angle_increment
+        ok = np.isfinite(r) & (r >= range_min) & (r < range_max)
+        local = to_world(self.mounts[frame], np.column_stack((r[ok]*np.cos(a[ok]), r[ok]*np.sin(a[ok]))))
+        evidence = np.clip(self.log_odds[0], 0.0, None).reshape(-1)
+        shifts = np.arange(-n, n + 1)*step
+        dx, dy = (g.ravel() for g in np.meshgrid(shifts, shifts))
+
+        def scores(yaw):
+            pts = to_world((guess[0], guess[1], yaw), local)
+            cells = self.cells((pts[None] + np.column_stack((dx, dy))[:, None]).reshape(-1, 2)).reshape(len(dx), -1)
+            return np.where(cells >= 0, evidence[cells], 0.0).sum(axis=1)
+
+        best, top = guess, scores(guess[2])[len(dx)//2]
+        for yaw in guess[2] + np.arange(-n, n + 1)*turn:
+            score = scores(yaw)
+            if score.max() > top:
+                top, k = score.max(), int(score.argmax())
+                best = (guess[0] + dx[k], guess[1] + dy[k], yaw)
+        return best
 
     def occupancy(self):
         """Jen's ObstacleMap values, -1 unknown.

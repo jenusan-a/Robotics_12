@@ -126,6 +126,17 @@ class Mapping(unittest.TestCase):
         self.assertTrue(np.all(row[21:60] == -1))                     # in low reach, never seen low
         self.assertTrue(np.all(row[61:119] <= FREE))                  # beyond low reach: main decides
 
+    def test_scan_matching_recovers_a_pose_error(self):
+        s = dict(lidar_sim.sensor("lidar_link"), noise_std=0.0)
+        m = small_mapper(size_m=[20.0, 20.0], layers={"main": ["lidar_link"]}, lidars={"lidar_link": [0.0, 0.0, 0.0]})
+        walls = np.array([[10, 18, 0, 16, 0.3], [2, 10, 0, 0.3, 14], [15, 6, 0.4, 3, 2]])
+        true = (8.0, 9.0, 0.2)
+        args = ("lidar_link", lidar_sim.scan(true, walls, s), s["angle_min"], s["angle_increment"], s["range_min"], s["range_max"])
+        m.integrate(true, *args)
+        best = m.match((8.1, 8.95, 0.2 + math.radians(1.0)), *args)
+        self.assertLess(math.dist(best[:2], true[:2]), 0.03)
+        self.assertLess(abs(best[2] - true[2]), math.radians(0.3))
+
     def test_config_mounts_match_urdf(self):
         for frame, mount in DEFAULT["lidars"].items():
             self.assertTrue(np.allclose(mount, lidar_sim.mount(frame)[0]), frame)

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Live layered occupancy grid from the three lidars, published on /parking/grid in the odom frame.
+"""Live layered occupancy grid from the three lidars, published on /parking/grid.
 
-Run with the simulation up: python3 scripts/mapping_node.py
+Run with the simulation up: python3 scripts/mapping_node.py [--ros-args -p frame:=map]
+frame is odom by default, or map when slam_toolbox provides map -> odom.
 Each scan is placed at the rear-axle pose TF gives for its stamp. Never uses the evaluation pose.
 """
 import math
@@ -29,24 +30,34 @@ FRAME, BASE = "odom", "rear_axle"
 MAX_AGE = Duration(seconds=1.0)
 
 
-def integrate_scan(mapper, buffer, scan):
-    """Add a LaserScan at its stamp's rear-axle pose; False if TF has no pose for that time yet."""
-    at = Time.from_msg(scan.header.stamp)
-    if scan.header.frame_id not in mapper.layer or not buffer.can_transform(FRAME, BASE, at):
-        return False
+def pose_at(buffer, stamp, frame=FRAME):
+    """Rear-axle pose in frame at a message stamp, or None if TF has no pose for that time yet."""
+    at = Time.from_msg(stamp)
+    if not buffer.can_transform(frame, BASE, at):
+        return None
     try:
-        pose = transform_pose(buffer, FRAME, BASE, at)
+        return transform_pose(buffer, frame, BASE, at)
     except TransformException:
+        return None
+
+
+def scan_args(scan):
+    return (scan.header.frame_id, scan.ranges, scan.angle_min, scan.angle_increment, scan.range_min, scan.range_max)
+
+
+def integrate_scan(mapper, buffer, scan, frame=FRAME):
+    """Add a LaserScan at its stamp's rear-axle pose; False if it cannot be placed yet."""
+    pose = pose_at(buffer, scan.header.stamp, frame) if scan.header.frame_id in mapper.layer else None
+    if pose is None:
         return False
-    mapper.integrate(pose, scan.header.frame_id, scan.ranges, scan.angle_min, scan.angle_increment,
-                     scan.range_min, scan.range_max)
+    mapper.integrate(pose, *scan_args(scan))
     return True
 
 
-def grid_msg(mapper, stamp):
+def grid_msg(mapper, stamp, frame=FRAME):
     """OccupancyGrid uses Jen's convention already: -1 unknown, 0..100 occupancy, row-major from the origin."""
     msg = OccupancyGrid()
-    msg.header.frame_id, msg.header.stamp = FRAME, stamp
+    msg.header.frame_id, msg.header.stamp = frame, stamp
     msg.info.resolution = float(mapper.resolution)
     msg.info.width, msg.info.height = mapper.width, mapper.height
     x, y, yaw = mapper.origin
@@ -65,6 +76,7 @@ class MappingNode(Node):
 
     def __init__(self):
         super().__init__("parking_mapper", parameter_overrides=[Parameter("use_sim_time", value=True)])
+        self.frame = self.declare_parameter("frame", FRAME).value
         self.mapper = LogOddsMapper()
         self.buffer = Buffer()
         self.listener = TransformListener(self.buffer, self)
@@ -76,7 +88,7 @@ class MappingNode(Node):
         self.create_timer(0.05, self.process)
         self.create_timer(1.0, self.publish)
         self.create_timer(5.0, self.status, clock=Clock(clock_type=ClockType.STEADY_TIME))
-        self.get_logger().info(f"Waiting for {', '.join(SCANS)} and TF {FRAME} -> {BASE}")
+        self.get_logger().info(f"Waiting for {', '.join(SCANS)} and TF {self.frame} -> {BASE}")
 
     def on_scan(self, scan):
         self.pending.append(scan)
@@ -84,7 +96,7 @@ class MappingNode(Node):
     def process(self):
         now, waiting = self.get_clock().now(), []
         for scan in self.pending:
-            if integrate_scan(self.mapper, self.buffer, scan):
+            if integrate_scan(self.mapper, self.buffer, scan, self.frame):
                 if not self.used:
                     self.get_logger().info(f"First scan mapped from {scan.header.frame_id}")
                 self.used, self.stamp = self.used + 1, scan.header.stamp
@@ -96,7 +108,7 @@ class MappingNode(Node):
 
     def publish(self):
         if self.stamp is not None:
-            self.pub.publish(grid_msg(self.mapper, self.stamp))
+            self.pub.publish(grid_msg(self.mapper, self.stamp, self.frame))
 
     def status(self):
         log = self.get_logger().info if self.used else self.get_logger().warn

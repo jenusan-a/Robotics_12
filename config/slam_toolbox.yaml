@@ -1,0 +1,15 @@
+# slam_toolbox (existing package by Steve Macenski, not our code): online async mapping provides map -> odom.
+# Only settings that differ from the package defaults for this robot are listed.
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+    mode: mapping
+    map_frame: map
+    odom_frame: odom
+    base_frame: rear_axle        # the robot's navigation frame (config/limo.json)
+    scan_topic: /scan            # main 360 degree lidar; slam_toolbox takes one laser
+    resolution: 0.05             # same cell size as our grid
+    max_laser_range: 20.0        # long enough to see both rows and the end walls
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.1
+    transform_publish_period: 0.02

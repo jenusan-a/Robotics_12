@@ -56,6 +56,7 @@ Black Gazebo window:
 - Low lidars (Abdul): /scan_low_front and /scan_low_rear mapped in a low layer, so the S3 aisle obstacle appears: `python3 scripts/detect_on_map.py s3 s2`.
 - Live mapping (Abdul): `scripts/mapping_node.py` publishes the layered grid on /parking/grid (odom frame); `scripts/record_case.py s2` records a bag, `scripts/replay_bag.py s2` rebuilds it and runs Jen's detector.
 - ROS scripts (Abdul): run `source /opt/ros/jazzy/setup.bash` first for `mapping_node.py`, `record_case.py` and `replay_bag.py`; check the live grid with `ros2 topic hz /parking/grid`.
+- Localisation (Abdul): slam_toolbox (existing package) gives map -> odom with `config/slam_toolbox.yaml`; `mapping_node.py --ros-args -p frame:=map` maps in its frame; `replay_bag.py s2 --drift` shows odometry drift and its correction by scan matching.
 
 ## Test bays
 
