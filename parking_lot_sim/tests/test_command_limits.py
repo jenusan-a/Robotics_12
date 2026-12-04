@@ -6,8 +6,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/"scripts"))
-from patrol_route import limit_command
+sys.path.insert(0, str(ROOT))
+from parking_system.wp6_control.safety import limit_command
 
 
 class CommandLimitTests(unittest.TestCase):

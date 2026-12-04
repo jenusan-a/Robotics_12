@@ -38,7 +38,7 @@ Run the scene and unit checks from `parking_lot_sim`.
 
 ```bash
 python3 -B scripts/validate_scenarios.py
-PYTHONPATH=./scripts python3 -B -m unittest discover -s tests
+python3 -B -m unittest discover -s tests
 ```
 
 Replace `<run-directory>` with the output path printed by the launcher. The independent evaluator checks Gazebo poses, contact events and scene geometry. Its opening evidence includes the measured width, sampled footprints and reverse-probe result where available.

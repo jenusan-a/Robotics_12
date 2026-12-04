@@ -2,21 +2,29 @@
 
 import math
 from types import SimpleNamespace
+from pathlib import Path
+import sys
 import unittest
 
 import numpy as np
 
-from parking_core import (Footprint, MovingReturns, OccupancyEvidence, OccupancySnapshot,
-                          PathFollower, analytical_parking, audit_path, can_stop, candidate_poses,
-                          exploration_bay_score, inverse,
-                          local_survey_path, measure_opening, measured_entry_width,
-                          observation_maneuver, observed_back_wall_heading, observed_openings, observed_parking_pose,
-                          observed_row_bays,
-                          open_through, retreat_path,
-                          reverse_connections,
-                          scan_rays, slot_score, split_path, survey_goals, survey_motion_limit,
-                          survey_speed_profile, surveyed_bay_score, tapered_bay_rejection)
-from patrol_route import Point, transform
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from parking_system.common.geometry import inverse, Point, transform
+from parking_system.common.vehicle import Footprint
+from parking_system.wp2_space_assessment.assessment import (exploration_bay_score, measure_opening,
+                                                            measured_entry_width, observed_back_wall_heading,
+                                                            observed_parking_pose, open_through, slot_score,
+                                                            surveyed_bay_score, tapered_bay_rejection)
+from parking_system.wp2_space_assessment.candidates import (candidate_poses, observed_openings,
+                                                            observed_row_bays)
+from parking_system.wp3_manoeuvre.recovery import observation_maneuver, retreat_path
+from parking_system.wp3_manoeuvre.reverse_parking import analytical_parking, reverse_connections
+from parking_system.wp3_manoeuvre.swept_path import audit_path, split_path
+from parking_system.wp5_mapping.exploration import local_survey_path, survey_goals
+from parking_system.wp5_mapping.occupancy import OccupancyEvidence, OccupancySnapshot, scan_rays
+from parking_system.wp6_control.safety import can_stop, MovingReturns, survey_motion_limit
+from parking_system.wp6_control.tracking import PathFollower, survey_speed_profile
 
 
 class ParkingCoreTests(unittest.TestCase):

@@ -1,13 +1,19 @@
 import math
 from types import SimpleNamespace
+from pathlib import Path
+import sys
 import unittest
 
 import numpy as np
 
-from parking_core import Footprint, course_speed_profile, parking_observation_path
-from parking_localization import (CourseLocalization, MarkovGrid, ScanLikelihood, bounded_particle_alignment,
-                                  localization_hits)
-from patrol_route import Point, transform, wrap
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from parking_system.common.vehicle import Footprint
+from parking_system.wp3_manoeuvre.recovery import parking_observation_path
+from parking_system.wp6_control.tracking import course_speed_profile
+from parking_system.wp5_mapping.localization import (bounded_particle_alignment, CourseLocalization,
+                                                     localization_hits, MarkovGrid, ScanLikelihood)
+from parking_system.common.geometry import Point, transform, wrap
 
 
 class ParkingLocalizationTest(unittest.TestCase):

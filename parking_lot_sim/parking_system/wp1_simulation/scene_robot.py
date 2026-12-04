@@ -9,8 +9,9 @@ import xml.etree.ElementTree as ET
 
 from pathlib import Path
 import shutil
+from .. import PROJECT_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT_ROOT
 ROBOT_SCALE = 2.12 / (0.168 + 2 * 0.04366261 * 1.2)
 MESH_SCALE = 1.2 * ROBOT_SCALE
 FOOTPRINT_LENGTH = 0.3215476 * MESH_SCALE

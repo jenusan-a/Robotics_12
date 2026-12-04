@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 import random
 
-from scene_geometry import overlaps, rectangle
+from .scene_geometry import overlaps, rectangle
 
 
 CAR_LENGTH = 4.62

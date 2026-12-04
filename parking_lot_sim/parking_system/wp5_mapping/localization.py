@@ -4,8 +4,8 @@ import math
 
 import numpy as np
 
-from parking_core import inverse, scan_rays
-from patrol_route import Point, transform, wrap
+from ..common.geometry import inverse, Point, transform, wrap
+from .occupancy import scan_rays
 
 
 def bounded_particle_alignment(odom, slam_alignment, particle_alignment):

@@ -9,9 +9,9 @@ from types import SimpleNamespace as NS
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/"scripts"))
-from map_grid import pad_grid, padded_origin, preview_points
-from test_patrol_startup import load_node_class
+sys.path.insert(0, str(ROOT))
+from parking_system.wp5_mapping.map_grid import pad_grid, padded_origin, preview_points
+from node_stubs import load_node_class
 
 
 def raw_grid(width=385, height=478, resolution=0.05, x=0.9, y=-0.05, angle=0.0):
@@ -72,7 +72,7 @@ class GridTests(unittest.TestCase):
 
 class MapAdapterTests(unittest.TestCase):
     def test_adapter_preserves_raw_map_and_publishes_matching_preview(self):
-        node = load_node_class("map_support.py", "MapSupport")()
+        node = load_node_class("wp5_mapping/map_support.py", "MapSupport")()
         message = raw_grid(3, 2, 0.5, angle=0.7)
         message.data = array("b", [0, 100, -1, 0, 0, 100])
         node.map_received(message)

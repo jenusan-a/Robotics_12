@@ -1,152 +1,26 @@
-"""Startup regression using ROS-shaped stubs, without claiming a live ROS test."""
+"""Mission decisions around bay confirmation and committed parking, using ROS-shaped stubs."""
 
-import ast
-import copy
-import json
-import math
-from pathlib import Path
-import sys
-import subprocess
-import time
 from types import SimpleNamespace
 import unittest
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/"scripts"))
-import patrol_route
-import map_grid
-from parking_core import Footprint, behind_observed_bay_mouth, distance, in_box
+from node_stubs import load_node_class
+from parking_system.common.geometry import distance, in_box, Point
+from parking_system.common.vehicle import Footprint
+from parking_system.wp2_space_assessment.assessment import behind_observed_bay_mouth
 
 
-class Message:
-    def __init__(self, **kwargs):
-        self.__dict__.update(kwargs)
-
-
-class Twist(Message):
-    def __init__(self):
-        self.linear = SimpleNamespace(x=0.0, y=0.0, z=0.0)
-        self.angular = SimpleNamespace(x=0.0, y=0.0, z=0.0)
-
-
-class Publisher:
-    def __init__(self):
-        self.messages = []
-
-    def publish(self, message):
-        self.messages.append(message)
-
-
-class ParameterStub:
-    def __init__(self, name, value=None, **kwargs):
-        self.name, self.value = name, value
-
-    def to_parameter_msg(self):
-        return self
-
-
-class Future:
-    def __init__(self, value=None, done=False):
-        self.value, self.complete = value, done
-
-    def done(self):
-        return self.complete
-
-    def result(self):
-        return self.value
-
-
-class ServiceClient:
-    def __init__(self):
-        self.ready = False
-        self.requests, self.futures = [], []
-
-    def service_is_ready(self):
-        return self.ready
-
-    def call_async(self, request):
-        self.requests.append(request)
-        future = Future()
-        self.futures.append(future)
-        return future
-
-
-class RosNodeStub:
-    """Keep Node.handle protected, as it is in rclpy.Node."""
-
-    @property
-    def handle(self):
-        return "underlying_ros_node"
-
-    @handle.setter
-    def handle(self, value):
-        raise AttributeError("handle cannot be modified after node creation")
-
-    def __init__(self, *args, **kwargs):
-        self.logs = []
-        self.subscriptions = []
-
-    def get_clock(self):
-        return SimpleNamespace(now=lambda: SimpleNamespace(nanoseconds=1_000_000_000))
-
-    def get_logger(self):
-        return SimpleNamespace(info=self.logs.append, error=self.logs.append)
-
-    def create_publisher(self, *args, **kwargs):
-        return Publisher()
-
-    def create_subscription(self, *args, **kwargs):
-        self.subscriptions.append(args)
-        return object()
-
-    def create_timer(self, *args, **kwargs):
-        return object()
-
-    def create_client(self, *args, **kwargs):
-        return ServiceClient()
-
-
-def load_node_class(filename, class_name):
-    path = ROOT/"scripts"/filename
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    node = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == class_name)
-    namespace = dict(vars(patrol_route))
-    namespace.update(vars(map_grid))
-    namespace.update({
-        "__file__": str(path), "__name__": "node_startup_regression",
-        "Node": RosNodeStub, "Parameter": ParameterStub,
-        "Path": Path, "json": json, "math": math, "subprocess": subprocess, "time": time,
-        "copy": copy,
-        "QoSProfile": lambda **k: object(),
-        "DurabilityPolicy": SimpleNamespace(TRANSIENT_LOCAL=1),
-        "ReliabilityPolicy": SimpleNamespace(RELIABLE=1),
-        "Buffer": lambda: object(), "TransformListener": lambda *a: object(),
-        "ActionClient": lambda *a: SimpleNamespace(server_is_ready=lambda: False),
-        "NavigateToPose": object, "RosPath": Message, "Bool": Message,
-        "String": Message, "Int8": Message, "OccupancyGrid": Message, "Odometry": Message,
-        "SetParameters": SimpleNamespace(Request=Message),
-        "LaserScan": Message, "Twist": Twist, "qos_profile_sensor_data": object(),
-        "GoalStatus": SimpleNamespace(STATUS_SUCCEEDED=4),
-        "PointCloud2": Message,
-        "PointField": type("PointField", (Message,), {"FLOAT32": 7, "UINT32": 6}),
-    })
-    helpers = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name != "main"]
-    exec(compile(ast.Module(body=helpers+[node], type_ignores=[]), str(path), "exec"), namespace)
-    return namespace[class_name]
-
-
-class StartupTests(unittest.TestCase):
+class MissionTests(unittest.TestCase):
 
 
     def test_exploration_rejects_a_bay_with_recent_motion_in_its_entrance(self):
-        mission = load_node_class("parking_mission.py", "ParkingMission")
+        mission = load_node_class("wp6_control/mission.py", "ParkingMission")
         confirm = mission.confirm_exploration_bay
         confirm.__globals__["in_box"] = in_box
         confirm.__globals__["distance"] = distance
         confirm.__globals__["observed_parking_pose"] = lambda grid, bay, *args: bay
-        bay = patrol_route.Point(1, 2, 0, 0)
+        bay = Point(1, 2, 0, 0)
         moving_point = np.array([[bay.x+1.8, bay.y]])
         events = []
         node = SimpleNamespace(
@@ -167,10 +41,10 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(events, [(bay, "moving_obstacle_in_mouth")])
 
     def test_exploration_reuses_its_bay_scoring_when_verifying_standstill(self):
-        validate = load_node_class("parking_mission.py", "ParkingMission").validate_park
+        validate = load_node_class("wp6_control/mission.py", "ParkingMission").validate_park
         checks, finished = [], []
         validate.__globals__["distance"] = distance
-        bay = patrol_route.Point(1, 2, 0, 0)
+        bay = Point(1, 2, 0, 0)
         validate.__globals__["observed_parking_pose"] = lambda *args: checks.append(args) or bay
         grid = SimpleNamespace(area=lambda *args: (False, 1.0))
         node = SimpleNamespace(
@@ -187,9 +61,9 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(finished, ["parked"])
 
     def test_committed_reverse_tracking_error_stops_before_rechecking(self):
-        mission = load_node_class("parking_mission.py", "ParkingMission")
+        mission = load_node_class("wp6_control/mission.py", "ParkingMission")
         changes, commands = [], []
-        pose = patrol_route.Point(1, 2, 0, 0)
+        pose = Point(1, 2, 0, 0)
         node = SimpleNamespace(
             exploration=True, parking_locked=True, kind="parking", phase="executing_parking",
             follower=SimpleNamespace(legs=[(-1, [pose])]), retreat_requested=False,
@@ -202,10 +76,10 @@ class StartupTests(unittest.TestCase):
         self.assertFalse(node.retreat_requested)
 
     def test_stopped_vehicle_inside_bay_is_verified_or_held_without_a_new_path(self):
-        mission = load_node_class("parking_mission.py", "ParkingMission")
+        mission = load_node_class("wp6_control/mission.py", "ParkingMission")
         check = mission.recheck_committed_parking
         check.__globals__.update(distance=distance, behind_observed_bay_mouth=behind_observed_bay_mouth)
-        target = patrol_route.Point(1, 2, 0, 0)
+        target = Point(1, 2, 0, 0)
         footprint = Footprint(-0.55, 2.45, 1.28, 1.06)
         for lateral_error, expected in ((0.18, "verifying_park"), (0.52, "tracking_error")):
             with self.subTest(lateral_error=lateral_error):
@@ -217,17 +91,17 @@ class StartupTests(unittest.TestCase):
                     exploration_bay=target, footprint=footprint, target=target,
                     transition=lambda phase, detail: decisions.append(phase),
                     finish_parking_hold=decisions.append)
-                pose = patrol_route.Point(1, 2+lateral_error, 0, 0)
+                pose = Point(1, 2+lateral_error, 0, 0)
                 check(node, pose, 0.07, 5.3)
                 self.assertEqual(decisions, [])
                 check(node, pose, 0.0, 5.4)
                 self.assertEqual(decisions, [expected])
 
     def test_incomplete_insertion_retries_only_the_same_bay_in_reverse(self):
-        mission = load_node_class("parking_mission.py", "ParkingMission")
+        mission = load_node_class("wp6_control/mission.py", "ParkingMission")
         check = mission.recheck_committed_parking
-        target = patrol_route.Point(1, 2, 0, 0)
-        pose = patrol_route.Point(3, 2, 0, 0)
+        target = Point(1, 2, 0, 0)
+        pose = Point(3, 2, 0, 0)
         check.__globals__.update(behind_observed_bay_mouth=behind_observed_bay_mouth,
                                  observed_parking_pose=lambda *args: target)
         grid, planned = object(), []
