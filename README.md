@@ -71,3 +71,23 @@ Each command starts the robot beside the selected bay in the same parking lot. T
 | S4 | Neighbour protrudes 1.5 m | ACCEPT | `bash run_sim.sh case:=s4` |
 | S5 | Neighbours angled 20° inward | REJECT | `bash run_sim.sh case:=s5` |
 | S6 | Neighbours staggered +0.7 m / −0.4 m | ACCEPT | `bash run_sim.sh case:=s6` |
+
+## WP4 evaluation
+
+Run `python3 scripts/run_reference_trials.py --trials 10 --first-seed 0` from the repo root.
+This compares the final-footprint check and WP2 assessment on the same synthetic occupancy map and
+seeded observation poses for S1–S6. Both methods share the detector, including its early rejections.
+The map comes from the lot geometry. The expected labels are design references, pending independent
+manoeuvre validation. Each seed varies the observation position, not the map or sensor noise.
+
+`results/reference/trials.csv` records each decision and reason. `summary.csv` counts correct decisions,
+unsafe acceptances, unnecessary rejections, pending decisions and missed bays. For conditional error
+rates, divide unsafe acceptances by reference rejects and unnecessary rejections by reference accepts.
+Report detection coverage alongside those rates. The comparison covers WP2 through assessment only.
+
+For integrated parking runs, record one CSV per attempt from manoeuvre start through stop, using
+`time_s,x_m,y_m,yaw_rad,clearance_m,contact`. Use simulation time, the ground-truth rear-axle pose in
+the goal frame, obstacle clearance for the robot body and 0/1 contact. Score each trace with
+`python3 scripts/score_parking_trace.py --help` for the goal and required tolerances. Fix tolerances
+before running trials. The scorer outputs collision, minimum clearance, final position and heading
+error, elapsed time and success. Live collection requires a synchronised trace from the simulator.

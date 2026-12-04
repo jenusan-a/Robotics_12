@@ -7,12 +7,13 @@ from .assessment import needed_width
 from .bay import Bay, Decision
 
 
-def row_line(grid, frame, side, x_range=(-4.0, 16.0), reach=9.0):
+def row_line(grid, frame, side, near=0.0, x_range=(-4.0, 16.0), reach=9.0):
     hits = []
     for x in np.arange(*x_range, 0.25):
         start = to_world(frame, [(x, 0.0)])[0]
         d = grid.ray(start, frame[2] + side*math.pi/2, reach)
-        hits.append(np.nan if d is None else d)
+        # Hits nearer than any row (e.g. the S3 aisle obstacle) would pull the row line into the aisle.
+        hits.append(np.nan if d is None or d < near else d)
     hits = np.asarray(hits)
     if np.isfinite(hits).mean() < 0.3:
         return None
@@ -26,7 +27,7 @@ def detect(grid, pose, aisle_yaw, vehicle, cfg):
     xs = np.arange(lo, hi, step)
     found = []
     for side in (-1, 1):
-        row = row_line(grid, frame, side)
+        row = row_line(grid, frame, side, cfg["row_distance_m"][0])
         if row is None or not cfg["row_distance_m"][0] <= row <= cfg["row_distance_m"][1]:
             continue
         probe = to_world(frame, np.column_stack((xs, np.full_like(xs, side*(row + cfg["probe_depth_m"])))))
