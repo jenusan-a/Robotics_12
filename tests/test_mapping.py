@@ -2,15 +2,17 @@ import json
 import math
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT/"tests")]
+sys.path[:0] = [str(ROOT), str(ROOT/"tests"), str(ROOT/"scripts")]
 from parking_system.common.obstacle_map import FREE, OCCUPIED
 from parking_system.wp5_mapping import log_odds
 from parking_system.wp5_mapping.log_odds import LogOddsMapper, updates_to_reach
+import generate_case_worlds
 import lidar_sim
 
 DEFAULT = json.loads((ROOT/"config/mapping.json").read_text())
@@ -115,6 +117,25 @@ class Mapping(unittest.TestCase):
         source = Path(log_odds.__file__).read_text()
         for banned in ("tests", "synthetic_lot", "lot_map", "ground_truth", "evaluation_pose"):
             self.assertNotIn(banned, source)
+
+
+class CaseWorlds(unittest.TestCase):
+    def test_each_world_holds_only_its_case(self):
+        lot = json.loads((ROOT/"config/scene_ground_truth.json").read_text())
+        spawns = {c["id"]: c["spawn_rear_axle"] for c in lot["scenarios"]}
+        out = generate_case_worlds.OUT
+        with tempfile.TemporaryDirectory() as tmp:
+            generate_case_worlds.OUT = Path(tmp)
+            try:
+                for case in spawns:
+                    root = generate_case_worlds.build(case)
+                    truth = json.loads((root/"config/scene_ground_truth.json").read_text())
+                    self.assertEqual([c["id"] for c in truth["scenarios"]], [case])
+                    self.assertTrue(all(o["case"] == case for o in truth["obstacles"]))
+                    self.assertEqual(truth["scenarios"][0]["spawn_rear_axle"], spawns[case])
+                    self.assertTrue((root/"worlds/parking_lot.sdf").is_file())
+            finally:
+                generate_case_worlds.OUT = out
 
 
 if __name__ == "__main__":

@@ -1,15 +1,18 @@
-"""Simulated main lidar on Jen's synthetic lot; settings from the world file and URDF."""
+"""Simulated main lidar on Jen's synthetic lot (whichever lot synthetic_lot.ROOT points at)."""
 import json
 import math
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import numpy as np
 
-from synthetic_lot import ROOT, boxes
+import synthetic_lot
+
+REPO = Path(__file__).resolve().parents[1]
 
 
 def sensor():
-    world = ET.parse(ROOT/"worlds/parking_lot.sdf").getroot()
+    world = ET.parse(REPO/"worlds/parking_lot.sdf").getroot()
     lidar = next(s for s in world.iter("sensor") if s.get("name") == "lidar")
     h, r = lidar.find("lidar/scan/horizontal"), lidar.find("lidar/range")
     samples = int(h.findtext("samples"))
@@ -22,7 +25,7 @@ def sensor():
 
 def mount():
     """lidar_link in the rear_axle frame (x, y, yaw), and its height."""
-    urdf = ET.parse(ROOT/"urdf/parking_robot.urdf").getroot()
+    urdf = ET.parse(REPO/"urdf/parking_robot.urdf").getroot()
     xyz = {j.get("name"): [float(v) for v in j.find("origin").get("xyz").split()]
            for j in urdf.iter("joint")}
     chain = [xyz["rear_axle_fixed"], xyz["base_fixed"], xyz["lidar_link_fixed"]]
@@ -31,8 +34,8 @@ def mount():
 
 def visible_boxes(lidar_height):
     """Cars and walls, plus case obstacles that reach the lidar plane."""
-    truth = json.loads((ROOT/"config/scene_ground_truth.json").read_text())
-    out = [b[:5] for b in boxes(include_cases=False)]
+    truth = json.loads((synthetic_lot.ROOT/"config/scene_ground_truth.json").read_text())
+    out = [b[:5] for b in synthetic_lot.boxes(include_cases=False)]
     out += [(*o["centre_m"], o["yaw_rad"], *o["size_m"][:2]) for o in truth["obstacles"]
             if o["size_m"][2] > lidar_height]
     return np.array(out, dtype=float)
