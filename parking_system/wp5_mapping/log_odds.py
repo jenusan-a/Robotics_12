@@ -1,4 +1,4 @@
-"""Log-odds occupancy grid mapping with known poses (lecture S5)."""
+"""Log-odds occupancy grid mapping with known poses (lecture S5), one layer per lidar height."""
 import json
 import math
 from pathlib import Path
@@ -19,14 +19,12 @@ class LogOddsMapper:
         self.origin = tuple(cfg["origin"])
         self.width = int(round(cfg["size_m"][0]/self.resolution))
         self.height = int(round(cfg["size_m"][1]/self.resolution))
-        self.mount = tuple(cfg["lidar_mount"])
-        self.log_odds = np.full((self.height, self.width), cfg["l_prior"], dtype=float)
-        self.hits = np.zeros((self.height, self.width), dtype=np.int32)
-        self.misses = np.zeros((self.height, self.width), dtype=np.int32)
-
-    @property
-    def observed(self):
-        return (self.hits + self.misses) > 0
+        self.mounts = {frame: tuple(m) for frame, m in cfg["lidars"].items()}
+        self.layer = {frame: k for k, frames in enumerate(cfg["layers"].values()) for frame in frames}
+        shape = (len(cfg["layers"]), self.height, self.width)
+        self.log_odds = np.full(shape, cfg["l_prior"], dtype=float)
+        self.hits = np.zeros(shape, dtype=np.int32)
+        self.misses = np.zeros(shape, dtype=np.int32)
 
     def cells(self, points):
         """Flat cell index of each point, -1 outside the grid."""
@@ -36,8 +34,9 @@ class LogOddsMapper:
         inside = (i >= 0) & (i < self.width) & (j >= 0) & (j < self.height)
         return np.where(inside, j*self.width + i, -1)
 
-    def integrate(self, robot_pose, ranges, angle_min, angle_increment, range_min, range_max):
-        sx, sy, syaw = compose(robot_pose, self.mount)
+    def integrate(self, robot_pose, frame, ranges, angle_min, angle_increment, range_min, range_max):
+        """Add one scan from the lidar `frame` (its frame_id), taken at robot_pose (rear axle)."""
+        sx, sy, syaw = compose(robot_pose, self.mounts[frame])
         r = np.asarray(ranges, dtype=float)
         angles = syaw + angle_min + np.arange(len(r))*angle_increment
         valid = np.isfinite(r) & (r >= range_min) & (r < range_max)
@@ -60,17 +59,23 @@ class LogOddsMapper:
         miss = np.setdiff1d(miss[miss >= 0], hit)
 
         l0, lo, hi = self.cfg["l_prior"], self.cfg["l_min"], self.cfg["l_max"]
-        L = self.log_odds.reshape(-1)
+        k = self.layer[frame]
+        L = self.log_odds[k].reshape(-1)
         L[hit] = np.clip(L[hit] + self.cfg["l_occ"] - l0, lo, hi)
         L[miss] = np.clip(L[miss] + self.cfg["l_free"] - l0, lo, hi)
-        self.hits.reshape(-1)[hit] += 1
-        self.misses.reshape(-1)[miss] += 1
+        self.hits[k].reshape(-1)[hit] += 1
+        self.misses[k].reshape(-1)[miss] += 1
 
     def occupancy(self):
-        """Jen's ObstacleMap values: -1 unknown, else round(100 p)."""
+        """Jen's ObstacleMap values, -1 if no layer saw the cell.
+
+        If any layer leans occupied (p >= 0.5) the most occupied layer wins, otherwise the most free one.
+        """
         data = np.rint(100*(1 - 1/(1 + np.exp(self.log_odds)))).astype(np.int16)
-        data[~self.observed] = -1
-        return data
+        seen = self.hits + self.misses > 0
+        most = np.where(seen, data, -1).max(axis=0)
+        least = np.where(seen, data, 101).min(axis=0)
+        return np.where(most >= 50, most, np.where(most < 0, -1, least)).astype(np.int16)
 
     def to_obstacle_map(self):
         return ObstacleMap(self.occupancy(), self.width, self.height, self.resolution, self.origin)

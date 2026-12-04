@@ -45,17 +45,23 @@ def lane(truth, case):
     return (x, y, yaw)
 
 
-def build_map(start):
-    s = lidar_sim.sensor()
-    mount, height = lidar_sim.mount()
-    obstacles = lidar_sim.visible_boxes(height)
+MAIN, ALL = ("lidar_link",), ("lidar_link", "low_front_link", "low_rear_link")
+
+
+def build_map(start, frames, drive=DRIVE):
+    """All listed lidars scan at each pose along the drive (the low lidars really run at 12 Hz, not 10)."""
+    lidars = []
+    for frame in frames:
+        mount, height = lidar_sim.mount(frame)
+        lidars.append((frame, lidar_sim.sensor(frame), mount, lidar_sim.visible_boxes(height)))
     rng = np.random.default_rng(SEED)
     mapper = LogOddsMapper()
-    poses = [compose(start, (d, 0.0, 0.0)) for d in DRIVE]
+    poses = [compose(start, (d, 0.0, 0.0)) for d in drive]
     for pose in poses:
-        ranges = lidar_sim.scan(compose(pose, mount), obstacles, s, rng)
-        mapper.integrate(pose, ranges, s["angle_min"], s["angle_increment"], s["range_min"], s["range_max"])
-    return mapper.to_obstacle_map(), poses, height
+        for frame, s, mount, obstacles in lidars:
+            ranges = lidar_sim.scan(compose(pose, mount), obstacles, s, rng)
+            mapper.integrate(pose, frame, ranges, s["angle_min"], s["angle_increment"], s["range_min"], s["range_max"])
+    return mapper.to_obstacle_map(), poses
 
 
 def near(mask):
@@ -71,16 +77,16 @@ def window(grid, x0, x1, y0, y1):
     return (px >= min(x0, x1)) & (px <= max(x0, x1)) & (py >= min(y0, y1)) & (py <= max(y0, y1))
 
 
-def compare(rec, ref, truth, case, start, lidar_height):
+def compare(rec, ref, truth, case, start):
     r, g = rec.data, ref.data
     r_occ, r_free = r >= OCCUPIED, (r >= 0) & (r <= FREE)
     g_occ, g_free = g >= OCCUPIED, (g >= 0) & (g <= FREE)
     both = (r >= 0) & (g >= 0)
     free_err = r_free & both & g_occ & ~near(g_free)
     missed = g_occ & (r >= 0) & ~near(r_occ)
-    low = np.zeros_like(both)          # case obstacles below the lidar plane
+    low = np.zeros_like(both)          # case obstacles below the main lidar plane
     for o in truth["obstacles"]:
-        if o["size_m"][2] <= lidar_height:
+        if o["size_m"][2] <= lidar_sim.mount("lidar_link")[1]:
             (cx, cy), (lx, ly) = o["centre_m"], o["size_m"][:2]
             low |= window(ref, cx - lx/2 - 0.1, cx + lx/2 + 0.1, cy - ly/2 - 0.1, cy + ly/2 + 0.1)
     cx, cy = case["center_m"]
@@ -108,7 +114,7 @@ def picture(path, maps, poses, goals, case):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     cx, cy = case["center_m"]
-    fig, axes = plt.subplots(2, 1, figsize=(10, 9), sharex=True)
+    fig, axes = plt.subplots(len(maps), 1, figsize=(10, 4.4*len(maps)), sharex=True)
     for ax, (title, grid), goal in zip(axes, maps.items(), goals):
         rgb = np.full(grid.data.shape + (3,), 0.6)
         rgb[(grid.data >= 0) & (grid.data <= FREE)] = 1.0
@@ -121,10 +127,10 @@ def picture(path, maps, poses, goals, case):
         ax.plot([p[0] for p in poses], [p[1] for p in poses], color="tab:orange", label="rear axle path")
         if goal:
             ax.arrow(goal[0], goal[1], 1.2*np.cos(goal[2]), 1.2*np.sin(goal[2]), width=0.12, color="tab:red")
-        ax.set(xlim=(cx - 16, cx + 16), ylim=sorted((cy - np.sign(cy)*3.5, cy + np.sign(cy)*12.5)),
+        ax.set(xlim=(cx - 16, cx + 16), ylim=sorted((cy + np.sign(cy)*3.5, cy - np.sign(cy)*12.5)),
                aspect="equal", title=title, ylabel="y [m]")
     axes[0].legend(loc="upper right", fontsize=8)
-    axes[1].set_xlabel("x [m]  (white free, black occupied, grey uncertain, blue unknown, red arrow goal)")
+    axes[-1].set_xlabel("x [m]  (white free, black occupied, grey uncertain, blue unknown, red arrow goal)")
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -133,15 +139,16 @@ def picture(path, maps, poses, goals, case):
 def run_case(case_id, vehicle):
     truth, case = load_case(case_id)
     start = lane(truth, case)
-    rec, poses, lidar_height = build_map(start)
     data, w, h, res, origin = synthetic_lot.lot_map()
-    ref = ObstacleMap(data, w, h, res, origin)
+    maps = {f"Jen's lot_map, {case['id']} world (ideal)": ObstacleMap(data, w, h, res, origin)}
     print(f"\n=== {case['id']} ({case['name']}, expected {case['expected']}) ===")
-    print(f"{len(poses)} scans from ({start[0]:.2f}, {start[1]:.2f}), {DRIVE[-1]:.0f} m, seed {SEED}. Rebuilt vs lot_map:")
-    for k, v in compare(rec, ref, truth, case, start, lidar_height).items():
-        print(f"  {k:22s} {v}")
+    print(f"{len(DRIVE)} poses from ({start[0]:.2f}, {start[1]:.2f}), {DRIVE[-1]:.0f} m, seed {SEED}. Rebuilt vs lot_map:")
+    for name, frames in (("Rebuilt, main lidar only (before)", MAIN), ("Rebuilt, main + low lidars (after)", ALL)):
+        maps[name], poses = build_map(start, frames)
+        print(f"  {name}:")
+        for k, v in compare(maps[name], next(iter(maps.values())), truth, case, start).items():
+            print(f"    {k:22s} {v}")
 
-    maps = {f"Jen's lot_map, {case['id']} world (ideal)": ref, "Rebuilt log-odds map, known poses": rec}
     pose = compose(start, (DETECT_AT, 0.0, 0.0))
     print(f"{case['id']} from detect() at ({pose[0]:.2f}, {pose[1]:.2f}):")
     goals = []
@@ -150,7 +157,7 @@ def run_case(case_id, vehicle):
         goals.append(b.goal if b else None)
         print(f"  {name:42s} {len(bays)} bays; {case['id']} " + ("not found" if b is None else
               f"{b.decision.value}, width {b.width:.2f} m, goal {tuple(round(v, 2) for v in b.goal or ())}"))
-    print(f"{case['id']} decision along the drive (ideal | rebuilt):")
+    print(f"{case['id']} decision along the drive (ideal | before | after):")
     for d in SWEEP:
         p = compose(start, (d, 0.0, 0.0))
         out = [decide(g, p, case, vehicle)[1] for g in maps.values()]

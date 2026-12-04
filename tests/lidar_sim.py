@@ -1,4 +1,4 @@
-"""Simulated main lidar on Jen's synthetic lot (whichever lot synthetic_lot.ROOT points at)."""
+"""Simulated lidars on Jen's synthetic lot (whichever lot synthetic_lot.ROOT points at)."""
 import json
 import math
 from pathlib import Path
@@ -9,27 +9,28 @@ import numpy as np
 import synthetic_lot
 
 REPO = Path(__file__).resolve().parents[1]
+SENSORS = {"lidar_link": "lidar", "low_front_link": "low_front", "low_rear_link": "low_rear"}
 
 
-def sensor():
+def sensor(frame):
     world = ET.parse(REPO/"worlds/parking_lot.sdf").getroot()
-    lidar = next(s for s in world.iter("sensor") if s.get("name") == "lidar")
+    lidar = next(s for s in world.iter("sensor") if s.get("name") == SENSORS[frame])
     h, r = lidar.find("lidar/scan/horizontal"), lidar.find("lidar/range")
     samples = int(h.findtext("samples"))
     a0, a1 = float(h.findtext("min_angle")), float(h.findtext("max_angle"))
     return {"samples": samples, "angle_min": a0,
             "angle_increment": (a1 - a0)/(samples - 1),   # Gazebo spaces beams over samples - 1 gaps
             "range_min": float(r.findtext("min")), "range_max": float(r.findtext("max")),
-            "noise_std": float(lidar.findtext("lidar/noise/stddev"))}
+            "noise_std": float(lidar.findtext("lidar/noise/stddev") or 0.0)}
 
 
-def mount():
-    """lidar_link in the rear_axle frame (x, y, yaw), and its height."""
-    urdf = ET.parse(REPO/"urdf/parking_robot.urdf").getroot()
-    xyz = {j.get("name"): [float(v) for v in j.find("origin").get("xyz").split()]
-           for j in urdf.iter("joint")}
-    chain = [xyz["rear_axle_fixed"], xyz["base_fixed"], xyz["lidar_link_fixed"]]
-    return (sum(p[0] for p in chain), sum(p[1] for p in chain), 0.0), sum(p[2] for p in chain)
+def mount(frame):
+    """Lidar frame in the rear_axle frame (x, y, yaw), and its height above the rear_axle frame."""
+    joints = {j.get("name"): j.find("origin") for j in ET.parse(REPO/"urdf/parking_robot.urdf").getroot().iter("joint")}
+    chain = [joints[n] for n in ("rear_axle_fixed", "base_fixed", f"{frame}_fixed")]
+    xyz = [[float(v) for v in o.get("xyz").split()] for o in chain]
+    yaw = float(chain[-1].get("rpy").split()[2])
+    return (sum(p[0] for p in xyz), sum(p[1] for p in xyz), yaw), sum(p[2] for p in xyz)
 
 
 def visible_boxes(lidar_height):

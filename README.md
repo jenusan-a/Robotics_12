@@ -53,6 +53,7 @@ Black Gazebo window:
 - Mapping (Abdul): offline log-odds occupancy grid from lidar scans at known poses, exported as Jen's ObstacleMap (`parking_system/wp5_mapping/log_odds.py`, `config/mapping.json`).
 - Mapping demo (Abdul): simulated drive past S2, map compared with `lot_map()`, then Jen's detector on both maps: `python3 scripts/detect_on_map.py`.
 - Case worlds (Abdul): one world per test bay from Jen's generator, `python3 scripts/generate_case_worlds.py`, then `bash run_sim.sh world:=worlds/cases/s3/worlds/parking_lot.sdf case:=s3`.
+- Low lidars (Abdul): /scan_low_front and /scan_low_rear mapped in a low layer, so the S3 aisle obstacle appears: `python3 scripts/detect_on_map.py s3 s2`.
 
 ## Test bays
 
