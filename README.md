@@ -51,6 +51,7 @@ Black Gazebo window:
 ## Progress
 
 - Mapping (Abdul): offline log-odds occupancy grid from lidar scans at known poses, exported as Jen's ObstacleMap (`parking_system/wp5_mapping/log_odds.py`, `config/mapping.json`).
+- Mapping demo (Abdul): simulated drive past S2, map compared with `lot_map()`, then Jen's detector on both maps: `python3 scripts/detect_on_map.py`.
 
 ## Test bays
 
