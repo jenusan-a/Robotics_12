@@ -74,9 +74,12 @@ class LogOddsMapper:
         self.hits[k].reshape(-1)[hit] += 1
         self.misses[k].reshape(-1)[miss] += 1
 
-    def match(self, guess, frame, ranges, angle_min, angle_increment, range_min, range_max, step=0.05, turn=0.0087, n=3):
+    def match(self, guess, frame, ranges, angle_min, angle_increment, range_min, range_max, step=0.05, turn=0.0087, n=3,
+              sigma=0.15, sigma_turn=0.026):
         """Correlative scan matching (lecture S7): among poses within n steps of guess, the one whose scan
-        endpoints land on the most occupied cells of the main layer. Keeps guess unless another pose scores higher."""
+        endpoints land on the most occupied cells of the main layer, weighted by a Gaussian prior around the
+        odometry guess (as slam_toolbox's distance and angle penalties) so a straight row of cars, which barely
+        fixes the position along the aisle, cannot drag the pose along it. Keeps guess unless another pose scores higher."""
         r = np.asarray(ranges, dtype=float)
         a = angle_min + np.arange(len(r))*angle_increment
         ok = np.isfinite(r) & (r >= range_min) & (r < range_max)
@@ -91,8 +94,9 @@ class LogOddsMapper:
             return np.where(cells >= 0, evidence[cells], 0.0).sum(axis=1)
 
         best, top = guess, scores(guess[2])[len(dx)//2]
-        for yaw in guess[2] + np.arange(-n, n + 1)*turn:
-            score = scores(yaw)
+        for turned in np.arange(-n, n + 1)*turn:
+            yaw = guess[2] + turned
+            score = scores(yaw)*np.exp(-0.5*((dx**2 + dy**2)/sigma**2 + (turned/sigma_turn)**2))
             if score.max() > top:
                 top, k = score.max(), int(score.argmax())
                 best = (guess[0] + dx[k], guess[1] + dy[k], yaw)
