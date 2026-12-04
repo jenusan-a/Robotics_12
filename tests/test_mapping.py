@@ -99,6 +99,21 @@ class Mapping(unittest.TestCase):
         self.assertEqual(updates_to_reach(OCCUPIED, DEFAULT["l_occ"], DEFAULT), 1)
         self.assertEqual(updates_to_reach(FREE, DEFAULT["l_free"], DEFAULT), 3)
 
+    def test_config_mount_matches_urdf(self):
+        sys.path.insert(0, str(ROOT/"tests"))
+        import lidar_sim
+        mount, _ = lidar_sim.mount()
+        self.assertTrue(np.allclose(DEFAULT["lidar_mount"], mount))
+
+    def test_simulated_beam_hits_a_box_face(self):
+        sys.path.insert(0, str(ROOT/"tests"))
+        import lidar_sim
+        s = dict(lidar_sim.sensor(), noise_std=0.0)
+        ranges = lidar_sim.scan((0.0, 0.0, 0.0), np.array([[5.0, 0.0, 0.0, 2.0, 2.0]]), s)
+        forward = np.argmin(np.abs(s["angle_min"] + np.arange(s["samples"])*s["angle_increment"]))
+        self.assertAlmostEqual(ranges[forward], 4.0, places=2)
+        self.assertTrue(np.isposinf(ranges[0]))                      # pointing away: no return
+
     def test_mapper_uses_no_test_or_ground_truth_data(self):
         source = Path(log_odds.__file__).read_text()
         for banned in ("tests", "synthetic_lot", "lot_map", "ground_truth", "evaluation_pose"):
