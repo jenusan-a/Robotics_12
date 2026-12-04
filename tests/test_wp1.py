@@ -54,6 +54,36 @@ class WP1(unittest.TestCase):
                          "config/lot_design.json"):
                 self.assertEqual((tmp/name).read_bytes(), (ROOT/name).read_bytes(), f"{name}: regenerate the world")
 
+    def test_fully_occupied_world(self):
+        truth = json.loads((ROOT/"config/fully_occupied_ground_truth.json").read_text())
+        world = ET.parse(ROOT/"worlds/fully_occupied.sdf").getroot().find("world")
+        robot_width = ROBOT["footprint_size_m"][1]
+        self.assertEqual(truth["scenarios"], [])
+        self.assertEqual(truth["obstacles"], [])
+        self.assertEqual(truth["parked_car_count"], truth["bay_count"])
+        self.assertEqual({b["id"] for b in truth["bays"]},
+                         {m.get("name") for m in world.findall("model") if m.get("name").startswith("car_")})
+        for row in ("north", "south", "inner_north", "inner_south"):
+            spans = []
+            for bay in (b for b in truth["bays"] if b["row"] == row):
+                model = world.find(f"model[@name='{bay['id']}']")
+                x, y, _, _, _, yaw = map(float, model.findtext("pose").split())
+                size = model.findtext(".//collision[@name='parked_vehicle_envelope']/geometry/box/size")
+                length, width, _ = map(float, size.split())
+                rect = box(x, y, yaw, length, width)
+                spans.append((min(rect[:, 0]), max(rect[:, 0])))
+                for lane in DESIGN["aisle_rear_y_m"]:
+                    self.assertTrue(max(rect[:, 1]) < lane - robot_width/2 or
+                                    min(rect[:, 1]) > lane + robot_width/2)
+            spans.sort()
+            self.assertGreater(len(spans), 1)
+            for left, right in zip(spans, spans[1:]):
+                gap = right[0] - left[1]
+                self.assertGreater(gap, 0)
+                self.assertLess(gap, robot_width)
+            if row in ("north", "south"):
+                np.testing.assert_allclose([spans[0][0], spans[-1][1]], DESIGN["row_car_range_x_m"])
+
     def test_steering_matches_robot_config(self):
         world = ET.parse(ROOT/"worlds/parking_lot.sdf").getroot()
         plugin = world.find(".//plugin[@name='gz::sim::systems::AckermannSteering']")

@@ -60,3 +60,8 @@ Each command starts the robot beside the selected bay in the same parking lot. T
 | S4 | Neighbour protrudes 1.5 m | ACCEPT | `bash run_sim.sh case:=s4` |
 | S5 | Neighbours angled 20° inward | REJECT | `bash run_sim.sh case:=s5` |
 | S6 | Neighbours staggered +0.7 m / −0.4 m | ACCEPT | `bash run_sim.sh case:=s6` |
+
+## Fully occupied lot
+
+Run `bash run_sim.sh world:=worlds/fully_occupied.sdf` to start at the entrance of a full lot with a clear driving aisle. The expected outcome after a complete search is zero accepted bays and zero parking attempts.
+Rebuild this variant with `python3 scripts/generate_parking_lot.py --fully-occupied`. Its reference geometry is in `config/fully_occupied_ground_truth.json`.

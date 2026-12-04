@@ -142,13 +142,15 @@ def derive_layout(design, robot):
     return design
 
 
-def generate(root=ROOT):
-    global ROOT
-    ROOT=Path(root)
-    design=json.loads((ROOT/'config/lot_design.json').read_text())
-    robot_data=json.loads((ROOT/'config/limo.json').read_text())
+def generate(root=ROOT, fully_occupied=False):
+    root=Path(root)
+    design=json.loads((root/'config/lot_design.json').read_text())
+    robot_data=json.loads((root/'config/limo.json').read_text())
     design=derive_layout(design,robot_data)
-    (ROOT/'config/lot_design.json').write_text(json.dumps(design,indent=2)+'\n')
+    if fully_occupied:
+        design['cases'] = []
+    else:
+        (root/'config/lot_design.json').write_text(json.dumps(design,indent=2)+'\n')
     left,bottom,right,top=design['outer_bounds_xyxy_m']
     half_x,half_y=right,top
     wall_t=design['wall_thickness_m'];curb_w=design['curb_width_m']
@@ -156,7 +158,7 @@ def generate(root=ROOT):
     south_y,north_y=design['parking_row_y_m'];lane_s,lane_n=design['aisle_rear_y_m']
     entry_width=design['entrance_width_m'];entry_length=design['entrance_length_m']
     entry_low,entry_high=lane_s-entry_width/2,lane_s+entry_width/2
-    template=ET.parse(ROOT/'models/lot_assets/scene_template.sdf').getroot().find('world')
+    template=ET.parse(root/'models/lot_assets/scene_template.sdf').getroot().find('world')
     sdf=ET.Element('sdf',version='1.9');world=add(sdf,'world',name='parking_lot')
     for node in template:
         if node.tag not in {'model','actor'}:world.append(copy.deepcopy(node))
@@ -259,15 +261,16 @@ def generate(root=ROOT):
         case['spawn_model_x_y_yaw_deg']=[round(rear_x+axle_ahead*math.cos(yaw),4),round(lane,4),round(math.degrees(yaw),4)]
         cases.append(case)
     ET.indent(sdf)
-    for filename in ('parking_lot.sdf',):
-        ET.ElementTree(sdf).write(ROOT/'worlds'/filename,encoding='utf-8',xml_declaration=True)
+    filename = 'fully_occupied.sdf' if fully_occupied else 'parking_lot.sdf'
+    ET.ElementTree(sdf).write(root/'worlds'/filename,encoding='utf-8',xml_declaration=True)
     truth={'purpose':design['purpose'],'world_name':'parking_lot','units':'metres/radians','scale':1.,'seed':12,
         'layout_mode':'perpendicular_loop','parking_orientation':'perpendicular','parked_car_count':len(bays),
         'bay_count':len(bays)+len(design['cases']),'bays':bays,'obstacles':obstacles,'robot':robot_data,
         'suggested_robot_spawn':{'x_m':spawn[0],'y_m':spawn[1],'yaw_deg':spawn[2]},'scenarios':cases,
         'minimum_car_clearance_m':.16,'aisle_width_m':design['aisle_width_m'],
         'aisle_width_vehicle_ratio':design['aisle_width_vehicle_ratio'],'middle_row_gap_m':design['middle_row_gap_m'],'asphalt_size_m':[2*half_x,2*half_y],'painted_markings':False}
-    (ROOT/'config/scene_ground_truth.json').write_text(json.dumps(truth,indent=2)+'\n')
+    truth_filename = 'fully_occupied_ground_truth.json' if fully_occupied else 'scene_ground_truth.json'
+    (root/'config'/truth_filename).write_text(json.dumps(truth,indent=2)+'\n')
     print(f"Generated {len(bays)} cars and {len(cases)} test cases: "+' '.join(f"{c['id']}{'+' if c['expected']=='ACCEPT' else '-'}" for c in cases))
 
 
