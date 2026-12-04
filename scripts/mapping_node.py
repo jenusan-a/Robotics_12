@@ -4,16 +4,17 @@
 Run with the simulation up: python3 scripts/mapping_node.py
 Each scan is placed at the rear-axle pose TF gives for its stamp. Never uses the evaluation pose.
 """
-from collections import deque
 import math
 from pathlib import Path
 import sys
-import time
 
 import numpy as np
 import rclpy
 from nav_msgs.msg import OccupancyGrid
+from rclpy.clock import Clock, ClockType
+from rclpy.duration import Duration
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from rclpy.qos import QoSDurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
@@ -25,7 +26,7 @@ from parking_system.wp5_mapping.log_odds import LogOddsMapper
 
 SCANS = ("/scan", "/scan_low_front", "/scan_low_rear")
 FRAME, BASE = "odom", "rear_axle"
-MAX_WAIT_S = 1.0
+MAX_AGE = Duration(seconds=1.0)
 
 
 def integrate_scan(mapper, buffer, scan):
@@ -56,37 +57,41 @@ def grid_msg(mapper, stamp):
 
 
 class MappingNode(Node):
-    """Scans are queued and mapped by a timer once TF reaches their stamp, so no callback ever blocks."""
+    """Scans are queued and mapped by a timer once TF reaches their stamp, so no callback ever blocks.
+
+    Runs on Gazebo's /clock like the rest of the launch; the status timer uses the steady clock so the
+    node still reports if /clock is missing.
+    """
 
     def __init__(self):
-        super().__init__("parking_mapper")
+        super().__init__("parking_mapper", parameter_overrides=[Parameter("use_sim_time", value=True)])
         self.mapper = LogOddsMapper()
         self.buffer = Buffer()
         self.listener = TransformListener(self.buffer, self)
-        self.pending, self.stamp, self.used, self.dropped = deque(), None, 0, 0
+        self.pending, self.stamp, self.used, self.dropped = [], None, 0, 0
         for topic in SCANS:
             self.create_subscription(LaserScan, topic, self.on_scan, qos_profile_sensor_data)
         latched = QoSProfile(depth=1, durability=QoSDurabilityPolicy.TRANSIENT_LOCAL)
         self.pub = self.create_publisher(OccupancyGrid, "/parking/grid", latched)
         self.create_timer(0.05, self.process)
         self.create_timer(1.0, self.publish)
-        self.create_timer(5.0, self.status)
+        self.create_timer(5.0, self.status, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.get_logger().info(f"Waiting for {', '.join(SCANS)} and TF {FRAME} -> {BASE}")
 
     def on_scan(self, scan):
-        self.pending.append((time.monotonic(), scan))
+        self.pending.append(scan)
 
     def process(self):
-        waiting = deque()
-        for arrived, scan in self.pending:
+        now, waiting = self.get_clock().now(), []
+        for scan in self.pending:
             if integrate_scan(self.mapper, self.buffer, scan):
                 if not self.used:
                     self.get_logger().info(f"First scan mapped from {scan.header.frame_id}")
                 self.used, self.stamp = self.used + 1, scan.header.stamp
-            elif time.monotonic() - arrived > MAX_WAIT_S:
+            elif now - Time.from_msg(scan.header.stamp) > MAX_AGE:   # both sim time
                 self.dropped += 1
             else:
-                waiting.append((arrived, scan))
+                waiting.append(scan)
         self.pending = waiting
 
     def publish(self):
