@@ -4,14 +4,15 @@
 Run with the simulation up: python3 scripts/mapping_node.py
 Each scan is placed at the rear-axle pose TF gives for its stamp. Never uses the evaluation pose.
 """
+from collections import deque
 import math
 from pathlib import Path
 import sys
+import time
 
 import numpy as np
 import rclpy
 from nav_msgs.msg import OccupancyGrid
-from rclpy.duration import Duration
 from rclpy.node import Node
 from rclpy.qos import QoSDurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from rclpy.time import Time
@@ -24,12 +25,13 @@ from parking_system.wp5_mapping.log_odds import LogOddsMapper
 
 SCANS = ("/scan", "/scan_low_front", "/scan_low_rear")
 FRAME, BASE = "odom", "rear_axle"
+MAX_WAIT_S = 1.0
 
 
-def integrate_scan(mapper, buffer, scan, timeout=Duration()):
-    """Add a LaserScan at its stamp's rear-axle pose; False if TF has no pose for that time."""
+def integrate_scan(mapper, buffer, scan):
+    """Add a LaserScan at its stamp's rear-axle pose; False if TF has no pose for that time yet."""
     at = Time.from_msg(scan.header.stamp)
-    if scan.header.frame_id not in mapper.layer or not buffer.can_transform(FRAME, BASE, at, timeout):
+    if scan.header.frame_id not in mapper.layer or not buffer.can_transform(FRAME, BASE, at):
         return False
     try:
         pose = transform_pose(buffer, FRAME, BASE, at)
@@ -54,28 +56,46 @@ def grid_msg(mapper, stamp):
 
 
 class MappingNode(Node):
+    """Scans are queued and mapped by a timer once TF reaches their stamp, so no callback ever blocks."""
+
     def __init__(self):
         super().__init__("parking_mapper")
         self.mapper = LogOddsMapper()
         self.buffer = Buffer()
-        self.listener = TransformListener(self.buffer, self, spin_thread=True)
-        self.stamp, self.used, self.skipped = None, 0, 0
+        self.listener = TransformListener(self.buffer, self)
+        self.pending, self.stamp, self.used, self.dropped = deque(), None, 0, 0
         for topic in SCANS:
             self.create_subscription(LaserScan, topic, self.on_scan, qos_profile_sensor_data)
         latched = QoSProfile(depth=1, durability=QoSDurabilityPolicy.TRANSIENT_LOCAL)
         self.pub = self.create_publisher(OccupancyGrid, "/parking/grid", latched)
+        self.create_timer(0.05, self.process)
         self.create_timer(1.0, self.publish)
+        self.create_timer(5.0, self.status)
+        self.get_logger().info(f"Waiting for {', '.join(SCANS)} and TF {FRAME} -> {BASE}")
 
     def on_scan(self, scan):
-        if integrate_scan(self.mapper, self.buffer, scan, Duration(seconds=0.2)):
-            self.used, self.stamp = self.used + 1, scan.header.stamp
-        else:
-            self.skipped += 1
+        self.pending.append((time.monotonic(), scan))
+
+    def process(self):
+        waiting = deque()
+        for arrived, scan in self.pending:
+            if integrate_scan(self.mapper, self.buffer, scan):
+                if not self.used:
+                    self.get_logger().info(f"First scan mapped from {scan.header.frame_id}")
+                self.used, self.stamp = self.used + 1, scan.header.stamp
+            elif time.monotonic() - arrived > MAX_WAIT_S:
+                self.dropped += 1
+            else:
+                waiting.append((arrived, scan))
+        self.pending = waiting
 
     def publish(self):
         if self.stamp is not None:
             self.pub.publish(grid_msg(self.mapper, self.stamp))
-            self.get_logger().info(f"{self.used} scans mapped, {self.skipped} skipped", throttle_duration_sec=10.0)
+
+    def status(self):
+        log = self.get_logger().info if self.used else self.get_logger().warn
+        log(f"{self.used} scans mapped, {self.dropped} dropped without TF, {len(self.pending)} waiting")
 
 
 def main():

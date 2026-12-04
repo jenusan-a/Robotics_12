@@ -98,7 +98,7 @@ def main():
         maps[f"Bag replay, {name.lower()}"] = grid
         mouth = gap(grid, to_odom((cx, front - math.copysign(0.3, front - cy))), along)
         middle = gap(grid, to_odom((cx, cy)), along)
-        bays, b = decide(grid, pose, case_odom, vehicle)
+        _, b = decide(grid, pose, case_odom, vehicle)
         goals.append(b.goal if b else None)
         result = "not found" if b is None else f"{b.decision.value}, width {b.width:.2f} m"
         print(f"  {name:18s} {used} scans; gap 0.3 m inside the row {mouth} m, at car centres {middle} m; detect: {result}")
