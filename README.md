@@ -32,6 +32,33 @@ bash run_autonomous.sh
 
 Use `bash run_autonomous.sh gui:=false rviz:=false` for a headless run. The historical workflows are available with `course_mode:=single_pass` and `course_mode:=two_lap`. The launcher prints the output directory. Press **Ctrl+C** to exit after the vehicle reports `parked`.
 
+## Headless batch runs
+
+From `parking_lot_sim`, run the default demo and S1 sequentially with a 15-minute wall-clock limit each:
+
+```bash
+python3 scripts/run_batch.py --scenarios overview S1 --timeout 900
+```
+
+Use `overview` or `S1`–`S6` in any order, including repeats. Each invocation creates a new
+directory under `results/batch` (override with `--output`). Each attempt saves its command,
+combined launch log, outcome and any mission recordings. The batch summary keeps timeouts
+and launch failures alongside completed runs. The runner continues after a failed case,
+stops the active launch on Ctrl+C and exits nonzero if any case did not park.
+
+Add `--repeat 3` to run three rounds in the requested order (overview, S1, overview, S1, overview, S1).
+To export batch summaries to a single CSV with one row per attempt, run from `parking_lot_sim`:
+
+```bash
+python3 scripts/export_batch_csv.py results/batch/batch-*/summary.json > trials.csv
+```
+
+Each attempt records the Git commit and whether tracked files had staged or unstaged changes at batch startup. Older summaries and source archives without Git metadata export with blank version fields.
+
+`outcome_wall_s` measures wall-clock time from launch to the observed result, failure or timeout. `elapsed_wall_s` also includes launcher shutdown. Older summaries export a blank `outcome_wall_s` field.
+
+Add `--evaluate` to save independent Gazebo metrics in each attempt's `evaluation.json`, including recorded clearance, contact events and final pose error when available. Check `evaluation.log` for evaluator errors or missing recordings. Evaluation runs after each attempt's outcome is saved, outside the mission timeout and timings.
+
 ## Verify a run
 
 Run the scene and unit checks from `parking_lot_sim`.
