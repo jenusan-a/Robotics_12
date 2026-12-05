@@ -1,0 +1,35 @@
+{
+  "resolution_m": 0.05,
+  "origin": [-36.0, -16.0, 0.0],
+  "size_m": [64.0, 32.0],
+  "lidars": {
+    "lidar_link": [1.8931467436829051, 0.0, 0.0],
+    "low_front_link": [2.4457311982366052, 0.0, 0.0],
+    "low_rear_link": [-0.6229722100345925, 0.0, 3.141592653589793]
+  },
+  "layers": {
+    "main": ["lidar_link"],
+    "low": ["low_front_link", "low_rear_link"]
+  },
+  "l_prior": 0.0,
+  "l_occ": 0.85,
+  "l_free": -0.4,
+  "l_min": -2.0,
+  "l_max": 3.5,
+  "no_return_free_m": 10.0,
+  "sample_step_cells": 0.25,
+  "notes": {
+    "resolution_m": "Same 5 cm cells as Jen's lot_map and the 5 cm steps of ObstacleMap.ray/classify.",
+    "origin": "Bottom-left corner (x, y, yaw); with size_m covers the lot bounds in lot_design.json plus the entrance corridor, aligned with lot_map.",
+    "size_m": "Grid width and height in metres.",
+    "lidars": "Each lidar frame in the rear_axle frame (x, y, yaw) from the URDF.",
+    "layers": "Lidars at different heights see different obstacles, so each height keeps its own grid; a cell is as occupied as its most occupied layer if any layer leans occupied, else as free as its most free layer.",
+    "l_prior": "p = 0.5 before any observation, so log-odds 0.",
+    "l_occ": "p = 0.70 per hit; one hit already crosses Jen's 65 because simulated lidar noise (0.008 m) is far below a cell.",
+    "l_free": "p = 0.40 per miss; needs three misses to reach Jen's 25, so a single grazing ray cannot erase an edge.",
+    "l_min": "p = 0.12 floor, so a cell that becomes occupied (e.g. a pedestrian) can still flip back within a few scans.",
+    "l_max": "p = 0.97 cap, so a cell that is freed again needs about 12 misses, not hundreds.",
+    "no_return_free_m": "A ray with no return proves free space, but far cells are unreliable under heading error; stop at 10 m.",
+    "sample_step_cells": "Ray sampled every quarter cell to find the cells it crosses."
+  }
+}
