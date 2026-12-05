@@ -48,12 +48,19 @@ def twist(v=0.0, w=0.0):
     return output
 
 
-def scan_pose(buffer, scan):
+def scan_pose(buffer, scan, max_extrapolation_s=0.08):
     try:
         transform = buffer.lookup_transform("odom", scan.header.frame_id,
                                             Time.from_msg(scan.header.stamp))
     except TransformException:
-        return None
+        if max_extrapolation_s <= 0:
+            return None
+        try:
+            transform = buffer.lookup_transform("odom", scan.header.frame_id, Time())
+        except TransformException:
+            return None
+        if abs(stamp_seconds(scan.header.stamp)-stamp_seconds(transform.header.stamp)) > max_extrapolation_s:
+            return None
     return Point(*xyz_yaw(transform.transform), 0.0)
 
 

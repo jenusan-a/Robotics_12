@@ -116,6 +116,21 @@ class MissionTests(unittest.TestCase):
         self.assertTrue(node.parking_retry_used)
         self.assertEqual(planned, [(pose, grid, 5.4)])
 
+    def test_survey_replan_does_not_blacklist_goal_on_transient_commanded_stop(self):
+        mission = load_node_class("integration/mission.py", "ParkingMission")
+        target = Point(6, 0, 0, 0)
+        pose = Point(1, 0, 0, 0)
+        node = SimpleNamespace(
+            exploration=True, kind="survey", phase="executing_survey", target=target,
+            follower=SimpleNamespace(legs=[(1, [pose, target])]),
+            survey_blockages=[], recover_until=0.0, retreat_requested=False, next_choice=0.0,
+            TRANSIENT_STOP_REASONS=mission.TRANSIENT_STOP_REASONS,
+            publish=lambda: None, event=lambda *args, **kwargs: None, transition=lambda *args: None)
+        mission.replan(node, pose, 12.0, "commanded_stop")
+        self.assertEqual(node.survey_blockages, [])
+        mission.replan(node, pose, 15.0, "no_progress")
+        self.assertEqual(node.survey_blockages, [(target, None, 15.0)])
+
 
 if __name__ == "__main__":
     unittest.main()

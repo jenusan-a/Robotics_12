@@ -84,6 +84,23 @@ class WorldModelTests(unittest.TestCase):
         self.assertFalse(ready)
         self.assertEqual(events[0][0], "particle_pose_unavailable")
 
+    def test_survey_blockages_expire_by_conflict_and_transient_ttl(self):
+        g_conflict = Point(5.0, 0.0, 0.0, 0.0)
+        g_transient = Point(8.0, 0.0, 0.0, 0.0)
+        conflict_pt = Point(3.0, 0.0, 0.0, 0.0)
+        blockages = [
+            (g_conflict, conflict_pt, 10.0),
+            (g_transient, None, 10.0),
+        ]
+        # At t=20s (< 15s since 10s), both remain active
+        active_20 = WorldModel.active_survey_blockages(blockages, 20.0)
+        self.assertEqual([e[0] for e in active_20], [g_conflict, g_transient])
+        # At t=26s (> 15s transient TTL, < 35s conflict TTL), only conflict remains
+        active_26 = WorldModel.active_survey_blockages(blockages, 26.0)
+        self.assertEqual([e[0] for e in active_26], [g_conflict])
+        # At t=46s (> 35s conflict TTL), both have expired
+        self.assertEqual(WorldModel.active_survey_blockages(blockages, 46.0), [])
+
 
 if __name__ == "__main__":
     unittest.main()

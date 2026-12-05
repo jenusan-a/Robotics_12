@@ -45,6 +45,14 @@ from ..wp6_control.tracking import PathFollower, survey_speed_profile
 
 
 class ParkingMission(Node):
+    TRANSIENT_STOP_REASONS = (
+        "starting",
+        "commanded_stop",
+        "waiting_for_command_or_odometry",
+        "waiting_for_current_scan_transforms",
+        "stopping_before_reverse",
+    )
+
     def __init__(self):
         super().__init__("parking_mission", parameter_overrides=[Parameter("use_sim_time", value=True)])
         self.declare_parameter("output_root", "")
@@ -143,11 +151,12 @@ class ParkingMission(Node):
         self.path_start = None
         self.requested = (0.0, 0.0)
         self.last_motion = self.stopped_since = None
+        self.paused_since = None
         self.last_motion_pose = None
         self.park_anchor = None
         self.complete = False
         self.create_timer(0.10, self.tick)
-        self.create_timer(0.32, self.insert_scans)
+        self.create_timer(0.15, self.insert_scans)
         if self.exploration:
             self.create_timer(0.45, self.update_planning_map)
         self.create_timer(0.10, self.track_motion)
@@ -552,10 +561,13 @@ class ParkingMission(Node):
                 self.event("comparison", goal=target, final_pose_only=True, swept_path=reason)
                 self.reject_exploration_bay(self.exploration_bay, reason)
             else:
-                self.survey_blockages.append((self.target, conflict))
+                now = self.now()
+                self.survey_blockages = WorldModel.active_survey_blockages(self.survey_blockages, now)
+                if reason not in self.TRANSIENT_STOP_REASONS:
+                    self.survey_blockages.append((self.target, conflict, now))
                 self.survey_failures += 1
                 blocked_at_start = (attempt and conflict and reason == "occupied_sweep"
-                                    and distance(attempt[3], conflict) < 0.5 and self.now() >= self.recover_until)
+                                    and distance(attempt[3], conflict) < 0.5 and now >= self.recover_until)
                 self.retreat_requested |= bool(blocked_at_start or self.survey_failures >= 7)
                 self.event("survey_target_rejected", goal=target, reason=reason,
                            sweep_pose=[conflict.x, conflict.y, conflict.yaw] if conflict else None)
@@ -649,7 +661,7 @@ class ParkingMission(Node):
             return
         goals = self.world.exploration_survey_goals(
             self.grid, pose, self.footprint, self.settings, self.survey_blockages,
-            self.survey_failures, self.bay_candidates, audit=audit_path)
+            self.survey_failures, self.bay_candidates, audit=audit_path, now=now)
         if goals:
             self.request_plan(pose, goals[0], "survey", self.grid, alignment)
         elif now-self.epoch < 8.0:
@@ -794,6 +806,7 @@ class ParkingMission(Node):
         self.recover_until = now+18.0
         self.visited.append(self.target)
         self.recovery_endpoints.append(self.target)
+        self.recovery_endpoints = self.recovery_endpoints[-8:]
         self.event("local_recovery", direction=legs[0][0], goal=[self.target.x, self.target.y, self.target.yaw])
         self.follow(pose, points, legs)
         return True
@@ -891,7 +904,13 @@ class ParkingMission(Node):
                     return
                 self.reject_exploration_bay(self.exploration_bay, reason)
             elif self.kind == "survey":
-                self.survey_blockages.append((self.target, None))
+                transient = getattr(self, "TRANSIENT_STOP_REASONS", ())
+                if reason not in transient:
+                    self.survey_blockages = [
+                        entry for entry in self.survey_blockages
+                        if len(entry) < 3 or now-entry[2] < (35.0 if entry[1] is not None else 15.0)
+                    ]
+                    self.survey_blockages.append((self.target, None, now))
             if self.kind != "recovery" and now >= self.recover_until:
                 self.retreat_requested = True
             self.next_choice = now+0.6
@@ -981,7 +1000,9 @@ class ParkingMission(Node):
             self.traveled = self.traveled[-75:]
             if self.kind == "survey" and distance(pose, self.path_start) > 0.50:
                 self.route_started = True
-        wait = 2.8 if self.exploration and self.kind == "survey" else self.settings["obstacle_wait_s"]
+        transient = self.guard in getattr(self, "TRANSIENT_STOP_REASONS", ())
+        wait = (2.8 if self.exploration and self.kind == "survey" and not transient
+                else self.settings["obstacle_wait_s"])
         if now-self.last_motion > wait:
             self.replan(pose, now, self.guard if self.guard != "motion_clear" else "no_progress")
             return
@@ -1118,11 +1139,15 @@ class ParkingMission(Node):
         if (now <= 0 or self.odom is None or not 0 <= now-stamp_seconds(self.odom.header.stamp) < 0.34
                 or not self.world.has_fresh_slam_map(now)
                 or not self.world.has_fresh_scans(now) or not self.client.server_is_ready()):
+            if self.follower and self.paused_since is None:
+                self.paused_since = now
             self.publish()
             return
         pose = from_pose(self.odom.pose.pose)
         if self.exploration:
             if not self.update_exploration_alignment(pose, now):
+                if self.follower and self.paused_since is None:
+                    self.paused_since = now
                 return
             alignment = self.navigation_alignment
         else:
@@ -1130,8 +1155,14 @@ class ParkingMission(Node):
                 alignment = self.map_alignment()
             except (TransformException, RuntimeError):
                 self.navigation_alignment = None
+                if self.follower and self.paused_since is None:
+                    self.paused_since = now
                 self.publish()
                 return
+        if self.paused_since is not None:
+            if self.last_motion is not None:
+                self.last_motion += max(0.0, now-self.paused_since)
+            self.paused_since = None
         self.navigation_alignment = alignment
         if self.epoch is None:
             self.epoch = now

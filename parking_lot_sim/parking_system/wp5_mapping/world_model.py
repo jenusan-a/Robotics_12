@@ -43,7 +43,7 @@ class WorldModel:
     def has_fresh_slam_map(self, now, max_age=8.0):
         return self.slam_map is not None and now-self.slam_map_time <= max_age
 
-    def has_fresh_scans(self, now, max_age=0.70):
+    def has_fresh_scans(self, now, max_age=1.00):
         return all(topic in self.scan_stamps and 0 <= now-self.scan_stamps[topic] < max_age
                    for topic in self.scan_topics)
 
@@ -187,9 +187,25 @@ class WorldModel:
         rejected = [goal for goal, stamp in rejected_timed if now-stamp < 20]
         return survey_goals(grid, pose, footprint, visited[-35:], rejected)
 
+    @staticmethod
+    def active_survey_blockages(survey_blockages, now, conflict_ttl_s=35.0, transient_ttl_s=15.0):
+        if now is None:
+            return list(survey_blockages)
+        active = []
+        for entry in survey_blockages:
+            if len(entry) < 3:
+                active.append(entry)
+                continue
+            goal, conflict, stamp = entry
+            ttl = conflict_ttl_s if conflict is not None else transient_ttl_s
+            if now-stamp < ttl:
+                active.append(entry)
+        return active
+
     def exploration_survey_goals(self, grid, pose, footprint, settings, survey_blockages,
-                                 survey_failures, bay_candidates, *, audit):
-        rejected = [goal for goal, _ in survey_blockages]
+                                 survey_failures, bay_candidates, *, audit, now=None):
+        active_blockages = self.active_survey_blockages(survey_blockages, now)
+        rejected = [entry[0] for entry in active_blockages]
         history = self.survey_trace[::8]
         goals = survey_goals(grid, pose, footprint, history, rejected,
                              prefer_frontier=True, axis_vote=self.axis_vote)
