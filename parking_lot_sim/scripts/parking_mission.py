@@ -29,6 +29,7 @@ from tf2_ros import Buffer, TransformException, TransformListener
 from visualization_msgs.msg import Marker, MarkerArray
 
 from parking_core import (Footprint, MovingReturns, OccupancyEvidence, OccupancySnapshot, PathFollower,
+                          adaptive_parking_clearance,
                           aligned_aisle, analytical_parking, audit_path, audit_path_detail, behind_observed_bay_mouth,
                           candidate_poses,
                           course_speed_profile, distance, in_box, inverse, local_survey_path, measured_entry_width,
@@ -129,6 +130,7 @@ class ParkingMission(Node):
         self.localization_report = -math.inf
         self.localized_at = -math.inf
         self.localization_streak = 0
+        self.localization_quality = (0.0, 0.0)
         self.map_worker = ThreadPoolExecutor(max_workers=1) if self.single_pass or self.exploration else None
         self.localization_job = None
         self.next_model_refresh = -math.inf
@@ -145,6 +147,7 @@ class ParkingMission(Node):
         self.bay_candidates = []
         self.bay_failures = []
         self.exploration_bay = None
+        self.exploration_parking_margin = self.settings["parking_clearance_m"]
         self.parking_entry = None
         self.parking_alternative = None
         self.parking_locked = False
@@ -304,6 +307,7 @@ class ParkingMission(Node):
             return
         was_ready = self.localization.alignment is not None
         event, estimate, mass, match = self.localization.update(pose, hits)
+        self.localization_quality = (mass, match)
         if event == "particle_tracking":
             self.localized_at = stamp
             self.localization_streak += 1
@@ -549,7 +553,7 @@ class ParkingMission(Node):
                 self.plan_failed("rejoin_wrong_direction")
                 return
             grid = self.snapshot(self.now()) if self.exploration else self.grid
-            margin = self.settings["parking_clearance_m"]
+            margin = self.parking_margin() if tight else self.settings["parking_clearance_m"]
             if self.exploration and self.kind == "survey":
                 margin = self.settings["exploration_survey_margin_m"]
             why, conflict = audit_path_detail(grid, legs, self.footprint, margin,
@@ -805,6 +809,11 @@ class ParkingMission(Node):
             self.show_inspection("live_bay", "Rejected | moving obstacle in the approach",
                                  [(bay, (back, front+2.2, width), (1.0, 0.26, 0.12))], fill=True)
 
+    def parking_margin(self):
+        if self.exploration:
+            return self.exploration_parking_margin
+        return self.settings["parking_clearance_m"]
+
     def confirm_exploration_bay(self, pose, speed, now):
         self.publish()
         if abs(speed) > 0.035:
@@ -819,15 +828,26 @@ class ParkingMission(Node):
         if not self.using_particle_pose and stopped < 7.0:
             return
         grid = self.snapshot(now)
-        margin = self.settings["parking_clearance_m"]
         bay = self.exploration_bay
-        target = observed_parking_pose(grid, bay, self.footprint, margin, self.survey_trace)
         self.pending_bay = None
-        if target is None or not self.using_particle_pose:
-            reason = "final_footprint_unverified" if target is None else "parking_localization_unavailable"
+        if grid is None or not self.using_particle_pose:
+            reason = "final_footprint_unverified" if grid is None else "parking_localization_unavailable"
             self.reject_exploration_bay(bay, reason)
             self.transition("choosing", "Candidate could not be confirmed from standstill.")
             return
+        base = self.settings["parking_clearance_m"]
+        max_extra = self.settings.get("adaptive_parking_max_extra_m", 0.0)
+        mass, match = self.localization_quality
+        margin, coverage = adaptive_parking_clearance(grid, bay, self.footprint, base, max_extra, mass, match)
+        self.event("adaptive_parking_clearance", goal=[bay.x, bay.y, bay.yaw],
+                   base_margin_m=base, margin_m=margin, boundary_coverage=coverage,
+                   cluster_mass=mass, scan_match=match)
+        target = observed_parking_pose(grid, bay, self.footprint, margin, self.survey_trace)
+        if target is None:
+            self.reject_exploration_bay(bay, "final_footprint_unverified")
+            self.transition("choosing", "Candidate could not be confirmed from standstill.")
+            return
+        self.exploration_parking_margin = margin
         self.event("bay_geometry_confirmed", goal=[target.x, target.y, target.yaw])
         # The mouth remains occupied by recurring motion even between individual crossings.
         mouth = transform(Point(self.footprint.front+0.8, 0, 0, 0), (target.x, target.y, target.yaw))
@@ -1419,7 +1439,7 @@ class ParkingMission(Node):
         if heading is None or abs(wrap(heading-target.yaw)) < math.radians(0.3):
             return None
         corrected = Point(target.x, target.y, heading, 0)
-        margin = self.settings["parking_clearance_m"]
+        margin = self.parking_margin()
         confirmed = observed_parking_pose(grid, corrected, self.footprint, margin, self.survey_trace)
         return corrected if confirmed is not None and distance(confirmed, corrected) < 1e-6 else None
 
@@ -1427,7 +1447,7 @@ class ParkingMission(Node):
         if grid is None:
             return False
         target = self.target if target is None else target
-        margin = self.settings["parking_clearance_m"]
+        margin = self.parking_margin()
         for points in reverse_connections(pose, target, self.settings["planning_radius_m"]):
             legs = [(-1, points)]
             if (not audit_path(grid, legs, self.footprint, margin, strict=True)
@@ -1445,7 +1465,7 @@ class ParkingMission(Node):
             return
         self.parking_hold = None
         grid = self.snapshot(now)
-        margin = self.settings["parking_clearance_m"]
+        margin = self.parking_margin()
         if grid is None or not self.using_particle_pose:
             self.finish_parking_hold("localization_or_map_unavailable")
             return
@@ -1581,7 +1601,7 @@ class ParkingMission(Node):
         position = distance(pose, self.target)
         heading = math.degrees(abs(wrap(pose.yaw-self.target.yaw)))
         grid = self.snapshot(now)
-        margin = self.settings["parking_clearance_m"]
+        margin = self.parking_margin()
         if self.exploration:
             confirmed = observed_parking_pose(grid, self.exploration_bay, self.footprint, margin, self.survey_trace)
         else:

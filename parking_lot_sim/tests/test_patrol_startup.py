@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"scripts"))
 import patrol_route
 import map_grid
-from parking_core import Footprint, behind_observed_bay_mouth, distance, in_box
+from parking_core import Footprint, adaptive_parking_clearance, behind_observed_bay_mouth, distance, in_box
 
 
 class Message:
@@ -187,15 +187,19 @@ class StartupTests(unittest.TestCase):
         confirm = mission.confirm_exploration_bay
         confirm.__globals__["in_box"] = in_box
         confirm.__globals__["distance"] = distance
-        confirm.__globals__["observed_parking_pose"] = lambda grid, bay, *args: bay
+        confirm.__globals__["adaptive_parking_clearance"] = adaptive_parking_clearance
         bay = patrol_route.Point(1, 2, 0, 0)
         moving_point = np.array([[bay.x+1.8, bay.y]])
-        events = []
+        events, margins = [], []
+        confirm.__globals__["observed_parking_pose"] = lambda grid, goal, body, margin, trace: margins.append(margin) or goal
+        grid = SimpleNamespace(resolution=0.12, at=lambda point: -8)
         node = SimpleNamespace(
             exploration_bay=bay, pending_bay=bay, pending_stop_stamp=2.0,
-            using_particle_pose=True, survey_trace=[], snapshot=lambda _: object(),
+            using_particle_pose=True, localization_quality=(0.6, 0.34),
+            survey_trace=[], snapshot=lambda _: grid,
             scan_stamps={"main": 2.1, "front": 2.1, "rear": 2.1},
             settings={"single_pass_inspection_s": 2.0, "parking_clearance_m": 0.1,
+                      "adaptive_parking_max_extra_m": 0.06,
                       "exploration_motion_memory_s": 14.0},
             footprint=SimpleNamespace(front=0.6, bounds=lambda *args, **kwargs: (-0.25, 0.6, 0.4)),
             motion_history=[(3.0, moving_point), (3.2, moving_point), (3.4, moving_point)],
@@ -206,10 +210,13 @@ class StartupTests(unittest.TestCase):
         self.assertIs(node.pending_bay, bay)
         confirm(node, bay, 0.0, 4.1)
         self.assertIsNone(node.pending_bay)
+        self.assertEqual(len(margins), 1)
+        self.assertAlmostEqual(margins[0], 0.16)
         self.assertEqual(events, [(bay, "moving_obstacle_in_mouth")])
 
     def test_exploration_reuses_its_bay_scoring_when_verifying_standstill(self):
-        validate = load_node_class("parking_mission.py", "ParkingMission").validate_park
+        mission = load_node_class("parking_mission.py", "ParkingMission")
+        validate = mission.validate_park
         checks, finished = [], []
         validate.__globals__["distance"] = distance
         bay = patrol_route.Point(1, 2, 0, 0)
@@ -217,15 +224,17 @@ class StartupTests(unittest.TestCase):
         grid = SimpleNamespace(area=lambda *args: (False, 1.0))
         node = SimpleNamespace(
             exploration=True, exploration_bay=bay, target=bay, joints=None, snapshot=lambda _: grid,
+            exploration_parking_margin=0.16,
             settings={"parking_clearance_m": 0.1, "final_position_m": 0.32,
                       "final_yaw_deg": 10, "standstill_s": 1.5},
             footprint=SimpleNamespace(bounds=lambda *args, **kwargs: (-0.25, 0.6, 0.4)),
             survey_trace=[], park_anchor=None, stopped_since=None, active_station=None,
             finish=lambda state, reason, **kwargs: finished.append(state))
+        node.parking_margin = lambda: mission.parking_margin(node)
         validate(node, bay, 0.0, 3.0)
         self.assertEqual(finished, [])
         validate(node, bay, 0.0, 4.6)
-        self.assertEqual(checks, [(grid, bay, node.footprint, 0.1, node.survey_trace)]*2)
+        self.assertEqual(checks, [(grid, bay, node.footprint, 0.16, node.survey_trace)]*2)
         self.assertEqual(finished, ["parked"])
 
     def test_committed_reverse_tracking_error_stops_before_rechecking(self):
@@ -255,6 +264,7 @@ class StartupTests(unittest.TestCase):
                 node = SimpleNamespace(
                     parking_hold=(5.0, "tracking_error", True), scan_stamps={"front": 5.2, "rear": 5.1},
                     using_particle_pose=True, snapshot=lambda _: object(),
+                    parking_margin=lambda: 0.1,
                     settings={"parking_clearance_m": 0.1, "final_position_m": 0.32},
                     exploration_bay=target, footprint=footprint, target=target,
                     transition=lambda phase, detail: decisions.append(phase),
@@ -276,6 +286,7 @@ class StartupTests(unittest.TestCase):
         node = SimpleNamespace(
             parking_hold=(5.0, "tracking_error", True), scan_stamps={"front": 5.2, "rear": 5.1},
             using_particle_pose=True, snapshot=lambda _: grid, settings={"parking_clearance_m": 0.1},
+            parking_margin=lambda: 0.1,
             exploration_bay=target, footprint=Footprint(-0.55, 2.45, 1.28, 1.06), target=target, survey_trace=[],
             parking_retry_used=False, parking_entry=[pose], navigation_alignment=(0, 0, 0),
             event=lambda *args, **kwargs: None,
