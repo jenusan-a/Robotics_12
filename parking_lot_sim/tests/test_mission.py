@@ -79,6 +79,42 @@ class MissionTests(unittest.TestCase):
         self.assertEqual(checks, [(grid, bay, node.footprint, 0.1, node.survey_trace)]*2)
         self.assertEqual(finished, ["parked"])
 
+    def scenario_park_node(self, grid):
+        finished, replans = [], []
+        target = Point(1, 2, 0, 0)
+        node = SimpleNamespace(
+            exploration=False, target=target, joints=None, snapshot=lambda _: grid,
+            settings={"parking_clearance_m": 0.1, "final_position_m": 0.32,
+                      "final_yaw_deg": 10, "standstill_s": 1.5},
+            footprint=SimpleNamespace(bounds=lambda *args, **kwargs: (-0.25, 0.6, 0.4)),
+            survey_trace=[],
+            replan=lambda pose, now, reason: replans.append(reason),
+            finish=lambda state, reason, **kwargs: finished.append(state))
+        node.bays = BayAssessor(node.footprint, 0.1, 2.0)
+        node.supervisor = Supervisor(node.footprint, node.settings)
+        return node, target, finished, replans
+
+    def test_scenario_park_is_not_rescored_as_a_bay_from_inside(self):
+        # Odometry drift during the reverse entry smears the neighbours into ghost
+        # flanks, so slot_score fails from inside the bay although the park is fine.
+        validate = load_mission().validate_park
+        node, target, finished, replans = self.scenario_park_node(
+            SimpleNamespace(area=lambda *args: (False, 1.0)))
+        pose = Point(target.x, target.y+0.25, 0, 0)
+        with patch("parking_system.wp2_space_assessment.bay_assessor.slot_score", return_value=None):
+            validate(node, pose, 0.0, 3.0)
+            validate(node, pose, 0.0, 4.6)
+        self.assertEqual(replans, [])
+        self.assertEqual(finished, ["parked"])
+
+    def test_scenario_park_with_obstacle_in_target_replans(self):
+        validate = load_mission().validate_park
+        node, target, finished, replans = self.scenario_park_node(
+            SimpleNamespace(area=lambda *args: (True, 1.0)))
+        validate(node, target, 0.0, 3.0)
+        self.assertEqual(replans, ["target_no_longer_qualifies_as_parking_bay"])
+        self.assertEqual(finished, [])
+
     def test_committed_reverse_tracking_error_stops_before_rechecking(self):
         mission = load_mission()
         changes, commands = [], []

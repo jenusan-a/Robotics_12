@@ -712,7 +712,9 @@ class ParkingMission(Node):
 
     def validate_park(self, pose, speed, now):
         grid = self.snapshot(now)
-        if not self.bays.qualifies(grid, self.target, self.exploration, self.survey_trace):
+        still_valid = (self.bays.qualifies(grid, self.target, True, self.survey_trace) if self.exploration
+                       else self.bays.target_still_clear(grid, self.target))
+        if not still_valid:
             self.replan(pose, now, "target_no_longer_qualifies_as_parking_bay")
             return
         joints = dict(zip(self.joints.name, self.joints.position)) if self.joints else {}

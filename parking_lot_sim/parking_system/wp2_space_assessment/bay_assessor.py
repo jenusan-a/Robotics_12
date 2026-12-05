@@ -122,3 +122,13 @@ class BayAssessor:
             return observed_parking_pose(
                 grid, self.exploration_bay, self.footprint, self.margin, survey_trace) is not None
         return slot_score(grid, target, self.footprint, self.margin, survey_trace) is not None
+
+    def target_still_clear(self, grid, target):
+        """End-of-park check for a bay that was already accepted from the aisle.
+
+        Re-running slot_score from inside the bay judges the neighbours on a map
+        smeared by odometry drift during the reverse entry, which creates ghost
+        flanks and rejects good parks. Only the parked footprint can have changed.
+        """
+        occupied, free = grid.area(target, self.footprint.bounds(self.margin, parked=True))
+        return not occupied and free >= 0.94
