@@ -1,0 +1,7 @@
+batch,case_directory,scenario,outcome,reason,elapsed_wall_s,runner_timeout_s
+batch-fkf9r20g,01-overview,overview,parked,"Parking bay, perpendicular reverse entry and standstill verified.",304.967,900
+batch-fkf9r20g,02-S1,S1,timeout,mission_timeout,694.17,900
+batch-ki0xxi2o,01-overview,overview,parked,"Parking bay, perpendicular reverse entry and standstill verified.",307.388,900
+batch-ki0xxi2o,02-S1,S1,timeout,mission_timeout,698.343,900
+batch-ki0xxi2o,03-overview,overview,parked,"Parking bay, perpendicular reverse entry and standstill verified.",303.623,900
+batch-ki0xxi2o,04-S1,S1,timeout,mission_timeout,735.181,900

@@ -11,3 +11,5 @@ The [pre-import branch](https://github.com/jenusan-a/Robotics_12/tree/archive/pr
 - Rohan Harvey contributed [particle-filter testing in the earlier repository](https://github.com/Rohan-Harvey/IR_Group12/commit/f7d2e8729533b0a2d90bf597277c5a72ca373bee).
 
 Pull requests based on the imported source record subsequent changes and how they were verified.
+
+Abdullah’s [robot and scene generators, fully occupied lot and six live baseline trials](../contributions/abdullah/README.md) include the original source references and commands. His [v0.7.4 batch runner and S3 reference results](https://github.com/jenusan-a/Robotics_12/pull/9) are submitted together.

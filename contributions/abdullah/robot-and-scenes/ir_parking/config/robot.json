@@ -1,0 +1,53 @@
+{
+  "_about": "WP1. Physical facts of the simulated car-like robot, measured from the generated Gazebo model (ir_parking/wp1_simulation/robot_model.py). tests/test_robot_model.py checks that these numbers match the model. Lengths are relative to the centre of the rear axle, the robot's reference point.",
+  "wheelbase_m": {
+    "value": 1.8651692,
+    "unit": "m",
+    "reason": "Distance between front and rear axles of the scaled LIMO model; sets the minimum turning radius (L / tan(max steer))."
+  },
+  "max_steering_angle_rad": {
+    "value": 0.45,
+    "unit": "rad",
+    "reason": "Steering limit enforced by the Gazebo AckermannSteering plugin in the model (about 25.8 degrees)."
+  },
+  "body_back_m": {
+    "value": -0.5879722,
+    "unit": "m",
+    "reason": "Rear edge of the body measured from the rear axle (rear overhang)."
+  },
+  "body_front_m": {
+    "value": 2.4107312,
+    "unit": "m",
+    "reason": "Front edge of the body measured from the rear axle (wheelbase plus front overhang)."
+  },
+  "body_width_m": {
+    "value": 2.12,
+    "unit": "m",
+    "reason": "Width of the body and the straight-ahead wheels; used for the parked footprint."
+  },
+  "moving_width_m": {
+    "value": 2.56,
+    "unit": "m",
+    "reason": "Width including front tyres turned to full lock (2.560 m from the model); used for every pose while driving, because steered tyres stick out beyond the body."
+  },
+  "lidar_mount_m": {
+    "value": [1.8931467, 0.0, 1.1484286],
+    "unit": "m (x, y, z)",
+    "reason": "Position of lidar_link relative to the rear axle in the model; published as a static transform so mapping knows where each scan starts."
+  },
+  "max_forward_speed_m_s": {
+    "value": 2.4,
+    "unit": "m/s",
+    "reason": "Upper speed limit set in the AckermannSteering plugin."
+  },
+  "max_reverse_speed_m_s": {
+    "value": 0.8,
+    "unit": "m/s",
+    "reason": "Reverse speed limit set in the AckermannSteering plugin."
+  },
+  "max_acceleration_m_s2": {
+    "value": 0.5,
+    "unit": "m/s^2",
+    "reason": "Acceleration and deceleration limit set in the AckermannSteering plugin; braking distances are computed with it."
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "purpose": "Scene generation and independent evaluation only; no runtime case inputs",
+  "layout": "perpendicular_loop",
+  "parking_orientation": "perpendicular",
+  "outer_bounds_xyxy_m": [
+    -26.345999999999997,
+    -14.053406816542395,
+    26.345999999999997,
+    14.053406816542395
+  ],
+  "entrance_model_pose_m_deg": [
+    -30.345999999999997,
+    -6.646703408271198,
+    0.0
+  ],
+  "aisle_rear_y_m": [
+    -6.646703408271198,
+    6.646703408271198
+  ],
+  "parking_row_y_m": [
+    -11.644055112406797,
+    11.644055112406797
+  ],
+  "bay_depth_m": 3.818703408271198,
+  "standard_opening_m": 3.4,
+  "wall_height_m": 1.4,
+  "curb_height_m": 0.18,
+  "row_car_range_x_m": [
+    -25.836,
+    25.836
+  ],
+  "inner_car_centers_x_m": [
+    -18.0,
+    -15.6,
+    -13.2,
+    -10.8,
+    -8.4,
+    -6.0,
+    -3.6000000000000014,
+    -1.1999999999999993,
+    1.1999999999999993,
+    3.599999999999998,
+    6.0,
+    8.399999999999999,
+    10.799999999999997,
+    13.2,
+    15.600000000000001,
+    18.0
+  ],
+  "cases": [
+    {
+      "id": "S1",
+      "name": "Gap just too narrow",
+      "kind": "narrow_gap",
+      "row": "south",
+      "center_m": [
+        -14.0,
+        -11.644055112406797
+      ],
+      "opening_width_m": 2.6,
+      "expected": "REJECT",
+      "reason": "2.6 m is below the entry limit for the 2.12 m robot."
+    },
+    {
+      "id": "S2",
+      "name": "Gap just wide enough",
+      "kind": "narrow_gap",
+      "row": "south",
+      "center_m": [
+        0.0,
+        -11.644055112406797
+      ],
+      "opening_width_m": 2.8,
+      "expected": "ACCEPT",
+      "reason": "2.8 m is above the entry limit for the 2.12 m robot."
+    },
+    {
+      "id": "S3",
+      "name": "Restricted turning space",
+      "kind": "restricted_lane",
+      "row": "south",
+      "center_m": [
+        14.0,
+        -11.644055112406797
+      ],
+      "opening_width_m": 3.4,
+      "throat_width_m": 3.0,
+      "throat_depth_m": 1.0,
+      "throat_margin_m": 3.0,
+      "expected": "REJECT",
+      "reason": "An obstacle in the aisle leaves 3.0 m in front of the bay, too little to swing in."
+    },
+    {
+      "id": "S4",
+      "name": "Protruding neighbour",
+      "kind": "protruding_corner",
+      "row": "north",
+      "center_m": [
+        14.0,
+        11.644055112406797
+      ],
+      "opening_width_m": 4.0,
+      "boundary_front_offset_m": [
+        1.5,
+        0.0
+      ],
+      "expected": "ACCEPT",
+      "reason": "The neighbour after the gap sticks 1.5 m into the aisle; the bay itself is wide enough."
+    },
+    {
+      "id": "S5",
+      "name": "Inward-angled neighbours",
+      "kind": "tapered_gap",
+      "row": "north",
+      "center_m": [
+        0.0,
+        11.644055112406797
+      ],
+      "opening_width_m": 3.4,
+      "boundary_tilt_deg": 20.0,
+      "expected": "REJECT",
+      "reason": "Neighbours lean 20 degrees inward: the mouth is 3.4 m wide but the gap narrows towards the kerb."
+    },
+    {
+      "id": "S6",
+      "name": "Irregular gap",
+      "kind": "irregular_gap",
+      "row": "north",
+      "center_m": [
+        -14.0,
+        11.644055112406797
+      ],
+      "opening_width_m": 4.0,
+      "boundary_front_offset_m": [
+        -0.4,
+        0.7
+      ],
+      "expected": "ACCEPT",
+      "reason": "Neighbours are staggered (one 0.7 m forward, one 0.4 m back); the bay is still wide enough."
+    }
+  ],
+  "inner_row_center_y_m": [
+    -1.649351704135599,
+    1.649351704135599
+  ],
+  "aisle_width_vehicle_ratio": 3.3,
+  "middle_row_gap_m": 0.3,
+  "wall_back_clearance_m": 0.8,
+  "wall_end_clearance_m": 0.4,
+  "wall_thickness_m": 0.22,
+  "curb_width_m": 0.18,
+  "entrance_width_m": 5.6,
+  "entrance_length_m": 8.4,
+  "aisle_width_m": 6.9959999999999996,
+  "end_aisle_center_x_m": 22.558,
+  "spawn_before_case_m": 8.0
+}

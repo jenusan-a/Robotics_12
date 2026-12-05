@@ -1,0 +1,27 @@
+{
+  "_about": "WP4 experiment design. Tier 1: offline replay of recorded maps with seeded noise, all three methods, scored against the independent labels. Tier 2: repeated closed-loop Gazebo trials. These values define the experiments and must be approved and frozen (docs/CRITERIA_PROPOSAL.md) before any batch is written to results/experiments.",
+  "tier2_runs_per_scenario": {
+    "value": 5,
+    "unit": "runs",
+    "reason": "PROVISIONAL. The project plan allows about 5 closed-loop runs per scenario; with 11 scenarios at about 3 minutes each that is under 3 hours of compute."
+  },
+  "tier2_spawn_jitter": {
+    "value": [0.5, 0.1, 2.0],
+    "unit": "m along, m lateral, deg yaw (uniform +/-)",
+    "reason": "PROVISIONAL. Repeated runs start from slightly different poses (seeded, so a run can be repeated exactly) so they are not identical copies; small enough that the robot still starts on the designed survey line (0.1 m lateral is under the 0.44 m clearance of the narrowest lane, E2)."
+  },
+  "tier1_seeds": {
+    "value": 20,
+    "unit": "replays per map and noise level",
+    "reason": "PROVISIONAL. 20 seeded replays per recorded map and noise level give 220 decisions per method per level over 11 scenarios: enough to see rates of a few percent."
+  },
+  "tier1_noise_levels": {
+    "value": [
+      {"name": "none", "pose_xy_m": 0.0, "pose_yaw_deg": 0.0, "range_m": 0.0, "dropout": 0.0},
+      {"name": "measured", "pose_xy_m": 0.05, "pose_yaw_deg": 1.0, "range_m": 0.02, "dropout": 0.02},
+      {"name": "double", "pose_xy_m": 0.10, "pose_yaw_deg": 2.0, "range_m": 0.04, "dropout": 0.05}
+    ],
+    "unit": "per-scan Gaussian standard deviations; dropout = probability a beam returns nothing",
+    "reason": "PROVISIONAL. 'none' replays the recorded scans as they are. 'measured' uses the mean SLAM position error measured in the development Gazebo runs (0.04-0.05 m) as the per-scan pose noise and about twice the ~0.01 m lidar noise; 'double' doubles every term to test robustness beyond what was measured. Per-scan pose noise blurs and shifts obstacle edges in the rebuilt map, which is what the methods' margins must absorb."
+  }
+}
