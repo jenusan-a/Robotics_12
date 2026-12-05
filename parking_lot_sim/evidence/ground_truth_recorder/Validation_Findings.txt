@@ -1,0 +1,37 @@
+Independent ground-truth recorder: live validation
+Contributor: Yikun Yang (yikun79). Completed: 5 December 2026.
+Base: jenusan-a/Robotics_12 v0.7.4 import 4454b7d.
+
+Two sequential headless Gazebo runs used ROS_DOMAIN_ID=83 and distinct Gazebo
+partitions. Each ran until a moving observation window reached simulation
+time 25 s, then launch was intentionally interrupted to close the recordings.
+Neither run is a completed autonomous parking benchmark.
+
+1. Legacy source plus an independent recorder
+The unmodified 4454b7d control node wrote its original embedded world poses.
+The new standalone recorder subscribed independently to the same Gazebo topic.
+96 mission rows and 759 independent truth rows were captured. The full evaluator
+report was identical with embedded poses and with the external source-stamp
+recording: all 15 top-level fields, including nested structures, compared equal.
+The sidecar was recorded live, not reconstructed from the mission CSV.
+
+2. Separated production source
+The updated autonomous launch started its recorder in a separate process and
+shared the output folder with the mission. There were 93 mission rows and 726
+truth rows. All mission world-pose placeholders were empty. ros2 node info on
+the running mission confirmed no /parking/evaluation_pose subscription.
+The unchanged evaluation command loaded the sidecar and evaluated 93 samples.
+
+Method
+Ground truth is world-frame truth_rear_axle Odometry, with raw xyz/quaternion
+and nanosecond source stamps retained. New run rows are joined causally without
+interpolation; legacy dual recordings use their exact world_stamp_s references.
+The final strict causal reader was rerun on both recorded datasets and retained
+exact legacy parity. Invalid/missing frames, gaps and non-overlap have regression
+checks. No truth values feed the controller, planner or localizer.
+
+Limits
+This checks recording/evaluation separation and report parity on one moving
+window per source variant, not trajectory equivalence between separate runs,
+all scenarios or final parking success. Earlier tests and contributions remain
+version-specific. Result files deliberately retain status interrupted.

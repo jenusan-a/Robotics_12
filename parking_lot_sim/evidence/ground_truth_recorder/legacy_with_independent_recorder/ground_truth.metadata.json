@@ -1,0 +1,8 @@
+{
+  "topic": "/parking/evaluation_pose",
+  "frame": "world",
+  "reference": "truth_rear_axle",
+  "samples": 759,
+  "rejected": 0,
+  "alignment": "source stamp, causal zero-order hold; exact stamps for legacy comparisons"
+}
