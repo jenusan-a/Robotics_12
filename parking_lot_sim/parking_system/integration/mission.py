@@ -38,10 +38,8 @@ from ..wp2_space_assessment.candidates import candidate_poses, observed_row_bays
 from ..wp3_manoeuvre.recovery import observation_maneuver, retreat_path
 from ..wp3_manoeuvre.reverse_parking import analytical_parking, reverse_connections, reverse_entries
 from ..wp3_manoeuvre.swept_path import audit_path, audit_path_detail, split_path
-from ..wp5_mapping.exploration import local_survey_path, survey_goals
-from ..wp5_mapping.localization import (CourseLocalization, ScanLikelihood, bounded_particle_alignment,
-                                        localization_hits)
-from ..wp5_mapping.occupancy import OccupancyEvidence, OccupancySnapshot, scan_rays
+from ..wp5_mapping.occupancy import scan_rays
+from ..wp5_mapping.world_model import WorldModel
 from ..wp6_control.safety import MovingReturns, survey_motion_limit
 from ..wp6_control.tracking import PathFollower, survey_speed_profile
 
@@ -78,10 +76,9 @@ class ParkingMission(Node):
         self.path_publisher = self.create_publisher(RosPath, "/parking/active_path", latched)
         self.inspection_publisher = self.create_publisher(MarkerArray, "/parking/inspection_markers", latched)
         self.map_publisher = self.create_publisher(OccupancyGrid, "/parking/evidence_map", latched)
-        self.layers = {topic: OccupancyEvidence(self.settings["grid_resolution_m"]) for topic in SCAN_TOPICS}
-        self.pending_scans, self.scan_stamps = {}, {}
-        self.low_parking_scans = {}
-        self.axis_vote = 0j
+        self.world = WorldModel(self.settings["grid_resolution_m"], SCAN_TOPICS,
+                                self.get_parameter("localization_offset").value)
+        self.pending_scans = {}
         for topic in SCAN_TOPICS:
             self.create_subscription(LaserScan, topic, lambda msg, t=topic: self.on_scan(t, msg),
                                      qos_profile_sensor_data)
@@ -92,8 +89,7 @@ class ParkingMission(Node):
         self.create_subscription(Imu, "/imu", self.on_imu, qos_profile_sensor_data)
         self.create_subscription(Odometry, "/parking/evaluation_pose", self.on_truth, qos_profile_sensor_data)
         self.create_subscription(Twist, "/cmd_vel", self.on_final_command, qos_profile_sensor_data)
-        self.odom = self.slam_map = self.truth = self.imu = self.joints = self.final_command = None
-        self.slam_map_time = -math.inf
+        self.odom = self.truth = self.imu = self.joints = self.final_command = None
         self.guard = "starting"
         self.phase = "initializing"
         self.epoch = None
@@ -108,23 +104,13 @@ class ParkingMission(Node):
         if self.exploration:
             self.create_subscription(String, "/parking/opening_measurements", self.on_opening_measurement, 10)
         self.planning_map = self.create_publisher(OccupancyGrid, "/parking/planning_map", latched) if self.exploration else None
-        self.slam_alignment = None
-        self.snapshot_key = self.cached_grid = None
         self.last_planning_map = -math.inf
         self.last_safety_review = -math.inf
         self.inspection_marker_counts = {}
-        self.localization = None
-        self.localization_stamp = -math.inf
-        self.localization_report = -math.inf
-        self.localized_at = -math.inf
-        self.localization_streak = 0
         self.map_worker = ThreadPoolExecutor(max_workers=1) if self.exploration else None
         self.localization_job = None
-        self.next_model_refresh = -math.inf
         self.last_particles = -math.inf
         self.particles_pub = self.create_publisher(PoseArray, "/parking/pf_particles", 1)
-        self.using_particle_pose = False
-        self.navigation_alignment = None
         self.pending_bay = None
         self.next_slot_search = -math.inf
         self.bay_candidates = []
@@ -147,7 +133,6 @@ class ParkingMission(Node):
         self.known_slots = []
         self.survey_failures = 0
         self.traveled = []
-        self.survey_trace = []
         self.retreat_requested = False
         self.recover_until = -math.inf
         self.failed_parking = []
@@ -169,6 +154,34 @@ class ParkingMission(Node):
         self.create_timer(0.32, self.update_localization)
         self.create_timer(1.0, self.check_startup_timeout, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.get_logger().info(f"Parking run evidence: {self.output}")
+
+    @property
+    def scan_stamps(self):
+        return self.world.scan_stamps
+
+    @property
+    def axis_vote(self):
+        return self.world.axis_vote
+
+    @property
+    def survey_trace(self):
+        return self.world.survey_trace
+
+    @property
+    def using_particle_pose(self):
+        return self.world.using_particle_pose
+
+    @using_particle_pose.setter
+    def using_particle_pose(self, value):
+        self.world.using_particle_pose = value
+
+    @property
+    def navigation_alignment(self):
+        return self.world.navigation_alignment
+
+    @navigation_alignment.setter
+    def navigation_alignment(self, value):
+        self.world.navigation_alignment = value
 
     def now(self):
         return self.get_clock().now().nanoseconds*1e-9
@@ -217,33 +230,17 @@ class ParkingMission(Node):
             if pose is None:
                 continue
             del self.pending_scans[topic]
-            rays = list(scan_rays(scan, pose, 18.0 if topic == "/scan" else 6.0))
-            if len(rays) < 0.65*len(scan.ranges) or not rays:
-                continue
-            self.layers[topic].insert((pose.x, pose.y), rays)
-            if topic == SCAN_TOPICS[0]:
-                self.axis_vote = self.axis_vote*0.97+row_axis_vote(rays)
-            elif self.exploration:
-                self.low_parking_scans[topic] = (scan, pose)
-            self.scan_stamps[topic] = stamp
+            self.world.insert_scan(topic, stamp, scan, pose, exploration=self.exploration,
+                                   axis_voter=row_axis_vote)
 
     def on_odom(self, msg):
         self.odom = msg
 
     def on_map(self, msg):
-        self.slam_map, self.slam_map_time = msg, self.now()
-
-    def localization_map_args(self):
-        info = self.slam_map.info
+        info = msg.info
         origin = info.origin.position
-        return (self.slam_map.data, info.width, info.height, info.resolution,
-                (origin.x, origin.y, yaw(info.origin.orientation)))
-
-    def start_localization(self, model, alignment):
-        offset = self.get_parameter("localization_offset").value
-        self.localization = CourseLocalization(model, alignment, offset)
-        self.event("markov_localization_started", initial_offset=offset,
-                   map_size=list(reversed(model.data.shape)), map_resolution_m=model.resolution)
+        self.world.record_slam_map(msg.data, info.width, info.height, info.resolution,
+                                   (origin.x, origin.y, yaw(info.origin.orientation)), self.now())
 
     def prepare_online_localization(self, pose, now, slam_alignment):
         if self.localization_job is not None:
@@ -255,59 +252,39 @@ class ParkingMission(Node):
             except (ValueError, MemoryError) as error:
                 self.get_logger().warning(f"Could not prepare localization map: {error}")
                 return
-            if self.localization is None:
-                self.start_localization(model, slam_alignment)
-            elif self.kind != "parking" and self.pending_bay is None:
-                self.localization.model = model
+            started = self.world.apply_localization_model(
+                model, slam_alignment, allow_swap=(self.kind != "parking" and self.pending_bay is None))
+            if started is not None:
+                self.event(started[0], **started[1])
             return
-        if now < self.next_model_refresh or self.kind == "parking" or self.pending_bay is not None:
-            return
-        first_pose = self.survey_trace[0] if self.survey_trace else pose
-        if self.localization is None and distance(first_pose, pose) < 6.0:
-            return
-        self.localization_job = self.map_worker.submit(ScanLikelihood.from_map, *self.localization_map_args())
-        self.next_model_refresh = now+8.0
+        if self.world.should_refresh_model(pose, now, busy=(self.kind == "parking" or self.pending_bay is not None)):
+            fn, args = self.world.build_likelihood_args()
+            self.localization_job = self.map_worker.submit(fn, *args)
 
     def update_localization(self):
-        if self.complete or self.localization is None or self.motion_scan is None:
+        if self.complete or self.world.localization is None or self.motion_scan is None:
             return
         scan = self.motion_scan
         stamp = stamp_seconds(scan.header.stamp)
-        if stamp <= self.localization_stamp or not 0 <= self.now()-stamp <= 0.42:
+        if stamp <= self.world.localization_stamp or not 0 <= self.now()-stamp <= 0.42:
             return
         pose = scan_pose(self.buffer, scan)
         if pose is None:
             return
-        self.localization_stamp = stamp
-        hits = localization_hits(scan)
-        if len(hits) < 12:
-            if stamp-self.localization_report > 3.0:
-                self.localization_report = stamp
-                self.event("localization_waiting_for_laser_hits", valid_hits=len(hits))
+        outcome = self.world.update_localization_scan(stamp, scan, pose)
+        if outcome is None:
             return
-        was_ready = self.localization.alignment is not None
-        event, estimate, mass, match = self.localization.update(pose, hits)
-        if event == "particle_tracking":
-            self.localized_at = stamp
-            self.localization_streak += 1
-            if stamp-self.last_particles >= 0.6 and self.particles_pub.get_subscription_count():
-                particles = self.localization.particles
-                sample = particles.states[::4]
-                cloud = PoseArray()
-                cloud.header.frame_id = "map"
-                cloud.header.stamp = scan.header.stamp
-                cloud.poses = [pose_message(Point(float(x), float(y), float(angle), 0), "map",
-                                            scan.header.stamp).pose for x, y, angle in sample]
-                self.particles_pub.publish(cloud)
-                self.last_particles = stamp
-        else:
-            self.localization_streak = 0
-        if (event in ("markov_initialized_particles", "particle_relocalizing")
-                or (not was_ready and event == "particle_tracking") or stamp-self.localization_report > 2.0):
-            self.localization_report = stamp
-            self.event(event, sensor_stamp=stamp, map_laser_pose=estimate,
-                       odom_laser_pose=[pose.x, pose.y, pose.yaw], cluster_mass=mass, scan_match=match,
-                       active_map_from_odom=self.localization.alignment)
+        event, payload, sample = outcome
+        if sample is not None and stamp-self.last_particles >= 0.6 and self.particles_pub.get_subscription_count():
+            cloud = PoseArray()
+            cloud.header.frame_id = "map"
+            cloud.header.stamp = scan.header.stamp
+            cloud.poses = [pose_message(Point(float(x), float(y), float(angle), 0), "map",
+                                        scan.header.stamp).pose for x, y, angle in sample]
+            self.particles_pub.publish(cloud)
+            self.last_particles = stamp
+        if payload is not None:
+            self.event(event, **payload)
 
     def on_guard(self, msg):
         self.guard = msg.data
@@ -377,16 +354,7 @@ class ParkingMission(Node):
         self.samples_file.flush()
 
     def snapshot(self, now):
-        if self.exploration:
-            key = tuple(self.scan_stamps.values())
-            if key != self.snapshot_key:
-                self.snapshot_key = key
-                self.cached_grid = self.merge_slam_evidence(
-                    self.layers["/scan"].snapshot((self.layers[topic] for topic in SCAN_TOPICS[1:]),
-                                                  ground_coverage=True))
-            grid = self.cached_grid
-        else:
-            grid = self.layers["/scan"].snapshot(self.layers[topic] for topic in SCAN_TOPICS[1:])
+        grid = self.world.snapshot(exploration=self.exploration)
         if grid is not None and now-self.last_grid >= 1.0:
             self.map_publisher.publish(self.grid_message(grid, grid.probabilities()))
             self.last_grid = now
@@ -402,32 +370,6 @@ class ParkingMission(Node):
         msg.data = data
         return msg
 
-    def merge_slam_evidence(self, grid):
-        if grid is None or self.slam_alignment is None or self.slam_map is None:
-            return grid
-        info = self.slam_map.info
-        ox, oy, heading = self.slam_alignment
-        c, s = math.cos(heading), math.sin(heading)
-        y, x = np.nonzero(~grid.seen)
-        px = (x+grid.origin[0]+0.5)*grid.resolution
-        py = (y+grid.origin[1]+0.5)*grid.resolution
-        origin = info.origin.position
-        mx = np.floor((ox+c*px-s*py-origin.x)/info.resolution).astype(int)
-        my = np.floor((oy+s*px+c*py-origin.y)/info.resolution).astype(int)
-        valid = (mx >= 0) & (mx < info.width) & (my >= 0) & (my < info.height)
-        slam = np.asarray(self.slam_map.data, dtype=np.int8).reshape(info.height, info.width)
-        observed = np.full(len(x), -1, dtype=np.int8)
-        observed[valid] = slam[my[valid], mx[valid]]
-        known = (observed == 0) | (observed >= 65)
-        grid.odds[y[known], x[known]] = np.where(observed[known] == 0, -4, 8)
-        grid.seen[y[known], x[known]] = True
-        occupied = grid.odds >= 4
-        holes = np.zeros_like(occupied)
-        holes[:, 1:-1] |= occupied[:, :-2] & occupied[:, 2:]
-        holes[1:-1, :] |= occupied[:-2, :] & occupied[2:, :]
-        grid.odds[holes], grid.seen[holes] = 8, True
-        return OccupancySnapshot(grid.resolution, grid.origin, grid.odds, grid.seen, grid.ground)
-
     def update_planning_map(self):
         if self.complete:
             return
@@ -435,9 +377,7 @@ class ParkingMission(Node):
         grid = self.snapshot(now)
         if grid is None:
             return
-        data = np.full(grid.odds.shape, -1, dtype=np.int8)
-        data[grid.free], data[grid.occupied] = 0, 100
-        self.planning_map.publish(self.grid_message(grid, data.ravel().tolist()))
+        self.planning_map.publish(self.grid_message(grid, WorldModel.planning_costs(grid)))
         self.last_planning_map = now
 
     def map_alignment(self):
@@ -691,8 +631,7 @@ class ParkingMission(Node):
         if candidates:
             self.request_plan(pose, candidates[0], "parking", self.grid, alignment)
             return
-        rejected = [goal for goal, stamp in self.rejected if now-stamp < 20]
-        goals = survey_goals(self.grid, pose, self.footprint, self.visited[-35:], rejected)
+        goals = self.world.scenario_survey_goals(self.grid, pose, self.footprint, self.visited, self.rejected, now)
         if goals:
             self.request_plan(pose, goals[0], "survey", self.grid, alignment)
         else:
@@ -708,21 +647,9 @@ class ParkingMission(Node):
                 return
         if self.inspect_exploration_bays(pose, now, self.grid):
             return
-        rejected = [goal for goal, _ in self.survey_blockages]
-        history = self.survey_trace[::8]
-        goals = survey_goals(self.grid, pose, self.footprint, history, rejected,
-                             prefer_frontier=True, axis_vote=self.axis_vote)
-        # Near a blockage, offer Nav2 a pose already reachable by a short
-        # forward curve. This keeps the next goal out of a long turning shunt.
-        if self.survey_failures or abs(wrap(pose.yaw-aligned_aisle(pose.yaw, self.axis_vote))) > 0.20:
-            curve = local_survey_path(self.grid, pose, self.footprint, self.settings["planning_radius_m"],
-                                      self.settings["exploration_survey_margin_m"],
-                                      self.axis_vote, history, rejected, audit=audit_path,
-                                      require_ground=True)
-            if curve:
-                goals.insert(0, curve[-1])
-        goals = [goal for goal in goals if all(distance(goal, old) >= 2.0 for old in history)
-                 and all(distance(goal, bay) >= 2.8 for bay in self.bay_candidates)]
+        goals = self.world.exploration_survey_goals(
+            self.grid, pose, self.footprint, self.settings, self.survey_blockages,
+            self.survey_failures, self.bay_candidates, audit=audit_path)
         if goals:
             self.request_plan(pose, goals[0], "survey", self.grid, alignment)
         elif now-self.epoch < 8.0:
@@ -987,8 +914,7 @@ class ParkingMission(Node):
     def wall_aligned_target(self, target, grid):
         if grid is None:
             return None
-        heading = observed_back_wall_heading(target, self.footprint, (
-            scan_rays(scan, origin, 12.0) for scan, origin in self.low_parking_scans.values()))
+        heading = observed_back_wall_heading(target, self.footprint, self.world.low_wall_scans(12.0))
         if heading is None or abs(wrap(heading-target.yaw)) < math.radians(0.3):
             return None
         corrected = Point(target.x, target.y, heading, 0)
@@ -1044,8 +970,7 @@ class ParkingMission(Node):
         self.request_plan(pose, self.target, "parking", grid, self.navigation_alignment, staging=staging)
 
     def record_survey_pose(self, pose):
-        if not self.survey_trace or distance(pose, self.survey_trace[-1]) >= 0.20:
-            self.survey_trace.append(pose)
+        self.world.record_survey_pose(pose)
 
     def drive(self, pose, speed, now):
         if self.kind == "survey":
@@ -1191,9 +1116,8 @@ class ParkingMission(Node):
             self.finish("failed", "mission_timeout")
             return
         if (now <= 0 or self.odom is None or not 0 <= now-stamp_seconds(self.odom.header.stamp) < 0.34
-                or self.slam_map is None or now-self.slam_map_time > 8.0
-                or not all(topic in self.scan_stamps and 0 <= now-self.scan_stamps[topic] < 0.70
-                           for topic in SCAN_TOPICS) or not self.client.server_is_ready()):
+                or not self.world.has_fresh_slam_map(now)
+                or not self.world.has_fresh_scans(now) or not self.client.server_is_ready()):
             self.publish()
             return
         pose = from_pose(self.odom.pose.pose)
@@ -1240,21 +1164,14 @@ class ParkingMission(Node):
             self.navigation_alignment = None
             self.publish()
             return False
-        self.slam_alignment = slam_alignment
+        self.world.slam_alignment = slam_alignment
         self.prepare_online_localization(pose, now, slam_alignment)
-        particle_alignment = self.localization.alignment if self.localization is not None else None
-        ready = (particle_alignment is not None and now-self.localized_at <= 1.6
-                 and (self.using_particle_pose or self.localization_streak >= 3))
-        if ready and not self.using_particle_pose:
-            self.event("particle_pose_enabled_for_navigation", map_from_odom=particle_alignment)
-        elif not ready and self.using_particle_pose:
-            self.event("particle_pose_unavailable")
-        self.using_particle_pose = ready
-        self.navigation_alignment = (bounded_particle_alignment(pose, slam_alignment, particle_alignment)
-                                     if ready else slam_alignment)
+        ready, events = self.world.update_alignment(pose, now, slam_alignment)
+        for name, fields in events:
+            self.event(name, **fields)
         if not ready and self.kind == "parking" and (self.follower or self.phase == "verifying_park"):
             self.publish()
-            if now-self.localized_at > self.settings["obstacle_wait_s"]:
+            if now-self.world.localized_at > self.settings["obstacle_wait_s"]:
                 self.replan(pose, now, "parking_localization_lost")
             return False
         return True
