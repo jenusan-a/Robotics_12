@@ -1,1 +1,1 @@
-"""WP5: occupancy mapping, exploration goals, Markov/particle localisation and Nav2 setup."""
+"""WP5: occupancy mapping, exploration goals and Markov/particle localisation."""

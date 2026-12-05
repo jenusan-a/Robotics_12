@@ -8,7 +8,7 @@ from rclpy.executors import SingleThreadedExecutor
 from rclpy.time import Time
 from tf2_ros import TransformException
 
-from .geometry import Point
+from ..common.geometry import Point
 
 
 SCAN_TOPICS = ("/scan", "/scan_low_front", "/scan_low_rear")

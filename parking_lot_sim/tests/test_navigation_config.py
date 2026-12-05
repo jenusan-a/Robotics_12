@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from parking_system.wp5_mapping.navigation_config import parameters
+from parking_system.wp3_manoeuvre.navigation_config import parameters
 
 ROBOT = json.loads((ROOT/"config/limo.json").read_text())
 SETTINGS = json.loads((ROOT/"config/parking.json").read_text())

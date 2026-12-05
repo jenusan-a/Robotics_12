@@ -17,7 +17,7 @@ from ..common.vehicle import Footprint
 from ..wp2_space_assessment.assessment import measure_opening
 from ..wp2_space_assessment.candidates import observed_openings
 from ..wp5_mapping.occupancy import OccupancySnapshot
-from ..common.ros_io import from_pose, spin_until_stopped, stamp_seconds
+from .ros_io import from_pose, spin_until_stopped, stamp_seconds
 from .. import PROJECT_ROOT
 
 

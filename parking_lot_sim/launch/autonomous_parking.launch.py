@@ -24,7 +24,7 @@ def setup(context):
     scenario = LaunchConfiguration("scenario").perform(context)
     exploration = scenario == "overview" and LaunchConfiguration("autostart").perform(context) == "true"
     spec = importlib.util.spec_from_file_location("parking_navigation_config",
-                                                project/"parking_system/wp5_mapping/navigation_config.py")
+                                                project/"parking_system/wp3_manoeuvre/navigation_config.py")
     nav_config = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(nav_config)
     robot = json.loads((project/"config/limo.json").read_text())

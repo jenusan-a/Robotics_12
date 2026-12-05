@@ -19,8 +19,8 @@ from tf2_ros import Buffer, TransformListener
 from ..common.geometry import inverse
 from ..common.vehicle import Footprint
 from ..wp5_mapping.occupancy import scan_rays
-from .safety import can_stop, limit_command, MovingReturns
-from ..common.ros_io import SCAN_TOPICS, from_pose, scan_pose, spin_until_stopped, stamp_seconds, twist
+from ..wp6_control.safety import can_stop, limit_command, MovingReturns
+from .ros_io import SCAN_TOPICS, from_pose, scan_pose, spin_until_stopped, stamp_seconds, twist
 from .. import PROJECT_ROOT
 
 

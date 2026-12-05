@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from parking_system.wp1_simulation.generate_world import Builder  # noqa: E402
 from parking_system.wp1_simulation.scene_robot import (LIDAR_VISIBILITY_MASK, ROBOT_VISIBILITY_FLAGS,  # noqa: E402
                                                        add_robot)
-from parking_system.wp4_evaluation.diagnose_navigation import scan_summary  # noqa: E402
+from parking_system.integration.diagnose_navigation import scan_summary  # noqa: E402
 
 
 class LidarVisibilityTests(unittest.TestCase):

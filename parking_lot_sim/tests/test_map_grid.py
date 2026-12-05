@@ -72,7 +72,7 @@ class GridTests(unittest.TestCase):
 
 class MapAdapterTests(unittest.TestCase):
     def test_adapter_preserves_raw_map_and_publishes_matching_preview(self):
-        node = load_node_class("wp5_mapping/map_support.py", "MapSupport")()
+        node = load_node_class("integration/map_support.py", "MapSupport")()
         message = raw_grid(3, 2, 0.5, angle=0.7)
         message.data = array("b", [0, 100, -1, 0, 0, 100])
         node.map_received(message)

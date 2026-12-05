@@ -15,7 +15,7 @@ class MissionTests(unittest.TestCase):
 
 
     def test_exploration_rejects_a_bay_with_recent_motion_in_its_entrance(self):
-        mission = load_node_class("wp6_control/mission.py", "ParkingMission")
+        mission = load_node_class("integration/mission.py", "ParkingMission")
         confirm = mission.confirm_exploration_bay
         confirm.__globals__["in_box"] = in_box
         confirm.__globals__["distance"] = distance
@@ -41,7 +41,7 @@ class MissionTests(unittest.TestCase):
         self.assertEqual(events, [(bay, "moving_obstacle_in_mouth")])
 
     def test_exploration_reuses_its_bay_scoring_when_verifying_standstill(self):
-        validate = load_node_class("wp6_control/mission.py", "ParkingMission").validate_park
+        validate = load_node_class("integration/mission.py", "ParkingMission").validate_park
         checks, finished = [], []
         validate.__globals__["distance"] = distance
         bay = Point(1, 2, 0, 0)
@@ -61,7 +61,7 @@ class MissionTests(unittest.TestCase):
         self.assertEqual(finished, ["parked"])
 
     def test_committed_reverse_tracking_error_stops_before_rechecking(self):
-        mission = load_node_class("wp6_control/mission.py", "ParkingMission")
+        mission = load_node_class("integration/mission.py", "ParkingMission")
         changes, commands = [], []
         pose = Point(1, 2, 0, 0)
         node = SimpleNamespace(
@@ -76,7 +76,7 @@ class MissionTests(unittest.TestCase):
         self.assertFalse(node.retreat_requested)
 
     def test_stopped_vehicle_inside_bay_is_verified_or_held_without_a_new_path(self):
-        mission = load_node_class("wp6_control/mission.py", "ParkingMission")
+        mission = load_node_class("integration/mission.py", "ParkingMission")
         check = mission.recheck_committed_parking
         check.__globals__.update(distance=distance, behind_observed_bay_mouth=behind_observed_bay_mouth)
         target = Point(1, 2, 0, 0)
@@ -98,7 +98,7 @@ class MissionTests(unittest.TestCase):
                 self.assertEqual(decisions, [expected])
 
     def test_incomplete_insertion_retries_only_the_same_bay_in_reverse(self):
-        mission = load_node_class("wp6_control/mission.py", "ParkingMission")
+        mission = load_node_class("integration/mission.py", "ParkingMission")
         check = mission.recheck_committed_parking
         target = Point(1, 2, 0, 0)
         pose = Point(3, 2, 0, 0)

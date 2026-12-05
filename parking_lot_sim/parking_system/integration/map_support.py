@@ -11,7 +11,7 @@ from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
 from nav_msgs.msg import OccupancyGrid
 from sensor_msgs.msg import PointCloud2, PointField
 
-from .map_grid import pad_grid, padded_origin, preview_points
+from ..wp5_mapping.map_grid import pad_grid, padded_origin, preview_points
 from .. import PROJECT_ROOT
 
 
