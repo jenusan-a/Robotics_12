@@ -2,6 +2,7 @@
 """Static reference labels for the six v0.7.4 benchmark poses."""
 
 import argparse
+from contextlib import nullcontext
 from dataclasses import dataclass
 import json
 import math
@@ -11,7 +12,27 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = ROOT.parents[1] / "LIMO_Autonomous_Parking_v0.7.4.zip"
+PREFIX = "LIMO_Autonomous_Parking/parking_lot_sim/"
+
+
+class ExpandedSource:
+    def __init__(self, root):
+        self.root = root
+
+    def read(self, name):
+        if not name.startswith(PREFIX):
+            raise KeyError(name)
+        relative = Path(name.removeprefix(PREFIX))
+        if relative.is_absolute() or ".." in relative.parts:
+            raise KeyError(name)
+        return (self.root / relative).read_bytes()
+
+
+def open_source(root=ROOT, release=None):
+    """Read the expanded package or an explicitly supplied original ZIP."""
+    if release is not None:
+        return ZipFile(release)
+    return nullcontext(ExpandedSource(root))
 
 
 @dataclass(frozen=True)
@@ -317,14 +338,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--root", type=Path, help="Extracted release parking_lot_sim directory")
-    source.add_argument("--release", type=Path, default=RELEASE, help="v0.7.4 release ZIP")
+    source.add_argument("--release", type=Path, help="v0.7.4 release ZIP (default: expanded package)")
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
     args = parser.parse_args()
-    if args.root:
-        result = label(lambda path: (args.root / path).read_text())
-    else:
-        with ZipFile(args.release) as archive:
-            result = label(lambda path: archive.read(f"LIMO_Autonomous_Parking/parking_lot_sim/{path}"))
+    with open_source(root=args.root or ROOT, release=args.release) as source:
+        result = label(lambda path: source.read(PREFIX + path))
     if args.format == "json":
         print(json.dumps(result, indent=2))
     else:

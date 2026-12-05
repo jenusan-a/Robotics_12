@@ -2,13 +2,12 @@
 import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from zipfile import ZipFile
 
 import reference_labels as ref
 
 VARIANTS = {"B1": ("S3", 2.56), "B2": ("S3", 2.44), "B3": ("S3", 2.20),
             "B4": ("S5", 2.56), "B5": ("S5", 2.20)}
-PREFIX = "LIMO_Autonomous_Parking/parking_lot_sim/"
+PREFIX = ref.PREFIX
 
 
 def load_scenes(archive):
@@ -81,5 +80,5 @@ def load_scenes(archive):
 
 
 if __name__ == "__main__":
-    with ZipFile(ref.RELEASE) as archive:
+    with ref.open_source() as archive:
         print(json.dumps(load_scenes(archive)[3], indent=2))

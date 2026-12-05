@@ -2,23 +2,21 @@
 from collections import defaultdict
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import offline_decisions as harness
+import parking_core
 from offline_geometry import load_scenes, VARIANTS
-from reference_labels import RELEASE
+from patrol_route import Point
+from reference_labels import open_source
 
 
 class OfflineDecisions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        tmp = TemporaryDirectory()
-        cls.addClassCleanup(tmp.cleanup)
-        with ZipFile(RELEASE) as archive:
-            cls.core, cls.point = harness.release_core(archive, tmp.name)
+        cls.core, cls.point = parking_core, Point
+        with open_source() as archive:
             cls.data = load_scenes(archive)
         cls.rows = list(harness.trials(*cls.data, cls.core, cls.point, count=2, seed=19))
 
