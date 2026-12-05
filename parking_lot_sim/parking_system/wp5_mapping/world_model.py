@@ -90,7 +90,7 @@ class WorldModel:
         holes[:, 1:-1] |= occupied[:, :-2] & occupied[:, 2:]
         holes[1:-1, :] |= occupied[:-2, :] & occupied[2:, :]
         grid.odds[holes], grid.seen[holes] = 8, True
-        return OccupancySnapshot(grid.resolution, grid.origin, grid.odds, grid.seen, grid.ground)
+        return OccupancySnapshot(grid.resolution, grid.origin, grid.odds, grid.seen, grid.ground, grid.tall)
 
     def snapshot(self, *, exploration):
         primary = self.scan_topics[0]

@@ -41,6 +41,11 @@ def slot_score(grid, point, footprint, margin, survey_trace=()):
                                      origin), (-0.58, 0.95, 0.52))[0]), None)
         if nearest is None:
             return None
+        # Neighbours must be vehicle height, so a low wall at a row end is not a parked car.
+        if not any(grid.tall_occupied(transform(Point(0.30, side*(footprint.parked_half_width+offset), 0, 0),
+                                                origin), (-0.58, 0.95, 0.52))
+                   for offset in (0.85, 1.65, 2.45, 3.25, 4.05)):
+            return None
         supports.append(nearest)
         flank = side*(footprint.parked_half_width+nearest)
         # Require observable lane-facing ends. Otherwise a long wall

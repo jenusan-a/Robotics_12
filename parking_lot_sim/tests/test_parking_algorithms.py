@@ -86,6 +86,40 @@ class ParkingCoreTests(unittest.TestCase):
                                  np.ones_like(flanks))
         self.assertFalse(any(abs(bay.x) < 0.3 for bay in observed_row_bays(grid, pose, self.footprint, 0)))
 
+    def test_bay_neighbours_must_be_seen_by_the_roof_scan(self):
+        coordinates = (np.arange(168)-84+0.5)*0.12
+        x, y = np.meshgrid(coordinates, coordinates)
+        left = (-3.6 < x) & (x < -2.9) & (3.0 < y) & (y < 6.9)
+        right = (2.9 < x) & (x < 3.6) & (3.0 < y) & (y < 6.9)
+        rear = (7.6 < y) & (y < 7.86)
+        odds = np.where(left | right | rear, 8, -8)
+        pose = Point(0, 0, 0, 0)
+
+        base = OccupancySnapshot(0.12, (-84, -84), odds, np.ones_like(left))
+        bay = next(b for b in observed_row_bays(base, pose, self.footprint, 0) if abs(b.x) < 0.3)
+        target = observed_parking_pose(base, bay, self.footprint, 0.1, [])
+
+        def scored(tall):
+            grid = OccupancySnapshot(0.12, (-84, -84), odds, np.ones_like(left), tall=tall)
+            return slot_score(grid, target, self.footprint, 0.1) is not None
+
+        self.assertTrue(scored(None))
+        self.assertTrue(scored(left | right | rear))
+        # A flank the roof scan sees over is a low wall, not a parked car.
+        self.assertFalse(scored(left | rear))
+
+    def test_tall_layer_comes_from_the_primary_scan_only(self):
+        roof, low = OccupancyEvidence(0.12), OccupancyEvidence(0.12)
+        roof.insert((0.0, 0.0), [(3.0, 0.0, True), (0.0, 4.0, False)])
+        low.insert((0.0, 0.0), [(0.0, 3.0, True)])
+        grid = roof.snapshot((low,), ground_coverage=True)
+        box = (-0.2, 0.2, 0.2)
+        self.assertTrue(grid.area(Point(3.0, 0.0, 0, 0), box)[0])
+        self.assertTrue(grid.area(Point(0.0, 3.0, 0, 0), box)[0])
+        self.assertTrue(grid.tall_occupied(Point(3.0, 0.0, 0, 0), box))
+        self.assertFalse(grid.tall_occupied(Point(0.0, 3.0, 0, 0), box))
+        self.assertIsNone(roof.snapshot((low,)).tall)
+
     def test_high_scan_beyond_a_bay_does_not_prove_a_through_lane(self):
         odds = np.full((160, 160), -8, dtype=np.int8)
         seen = np.ones_like(odds, dtype=bool)

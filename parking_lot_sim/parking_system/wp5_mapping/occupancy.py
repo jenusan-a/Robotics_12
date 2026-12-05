@@ -58,6 +58,8 @@ class OccupancyEvidence:
         for (x, y), count in self.cells.items():
             odds[y-y0, x-x0] = count
             seen[y-y0, x-x0] = True
+        # Roof-scan obstacles only (vehicle height), before low-plane hits are merged.
+        tall = odds >= 4 if ground_coverage else None
         # Low-plane hits are independent of rays that pass above a curb.
         for layer in low:
             for (x, y), count in layer.cells.items():
@@ -68,13 +70,14 @@ class OccupancyEvidence:
                 if count >= 5:
                     odds[y-y0, x-x0] = max(odds[y-y0, x-x0], count)
                     seen[y-y0, x-x0] = True
-        return OccupancySnapshot(self.resolution, (x0, y0), odds, seen, ground)
+        return OccupancySnapshot(self.resolution, (x0, y0), odds, seen, ground, tall)
 
 class OccupancySnapshot:
-    def __init__(self, resolution, origin, odds, seen, ground=None):
+    def __init__(self, resolution, origin, odds, seen, ground=None, tall=None):
         self.resolution, self.origin = resolution, origin
         self.odds, self.seen = odds, seen
         self.ground = ground
+        self.tall = tall
         self.occupied = odds >= 4
         self.free = odds <= -2
         self.height, self.width = odds.shape
@@ -96,8 +99,8 @@ class OccupancySnapshot:
             return False
         return self.ground[max(y-1, 0):y+2, max(x-1, 0):x+2].any()
 
-    def area(self, pose, bounds):
-        """Occupied cell intersection and observed-free ratio of an oriented rectangle."""
+    def window(self, pose, bounds):
+        """Cells under an oriented rectangle: (mask, valid sub-mask, row slice, column slice)."""
         back, front, half_width = bounds
         # Expand by the cell's half diagonal so an intersecting occupied cell
         # cannot disappear between cell centres or when the rectangle rotates.
@@ -115,11 +118,24 @@ class OccupancySnapshot:
         ix0, iy0 = max(x0, 0), max(y0, 0)
         ix1, iy1 = min(x1+1, self.width), min(y1+1, self.height)
         if ix1 <= ix0 or iy1 <= iy0:
+            return mask, None, None, None
+        return mask, mask[iy0-y0:iy1-y0, ix0-x0:ix1-x0], slice(iy0, iy1), slice(ix0, ix1)
+
+    def area(self, pose, bounds):
+        """Occupied cell intersection and observed-free ratio of an oriented rectangle."""
+        mask, valid, rows, columns = self.window(pose, bounds)
+        if valid is None:
             return False, 0.0
-        valid = mask[iy0-y0:iy1-y0, ix0-x0:ix1-x0]
-        occupied = np.any(valid & self.occupied[iy0:iy1, ix0:ix1])
-        free = np.count_nonzero(valid & self.free[iy0:iy1, ix0:ix1])
+        occupied = np.any(valid & self.occupied[rows, columns])
+        free = np.count_nonzero(valid & self.free[rows, columns])
         return bool(occupied), float(free/max(1, np.count_nonzero(mask)))
+
+    def tall_occupied(self, pose, bounds):
+        """Whether the roof scan saw an obstacle in the rectangle (any obstacle if no tall layer)."""
+        if self.tall is None:
+            return self.area(pose, bounds)[0]
+        _, valid, rows, columns = self.window(pose, bounds)
+        return valid is not None and bool(np.any(valid & self.tall[rows, columns]))
 
     def probabilities(self):
         data = (100/(1+np.exp(-self.odds.astype(float)/4))).round().astype(int)
