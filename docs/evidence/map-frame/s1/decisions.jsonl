@@ -1,0 +1,490 @@
+{"sim_s": 0.6, "event": "choosing", "detail": "Laser, near-ground sensors, SLAM and planner are ready."}
+{"sim_s": 0.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 1.18, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 10.1, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 10.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 11.0, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 19.9, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 20.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 20.907, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 30.0, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 30.229, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 31.182, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 38.8, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 39.0, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 40.003, "event": "survey_target_rejected", "goal": [35.98956170544485, 0.27576068367933815, 0.02117646351875862], "reason": "planner_result_204"}
+{"sim_s": 40.003, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 40.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 41.237, "event": "survey_target_rejected", "goal": [33.99008652568116, 0.23341257274336374, 0.021176468966078194], "reason": "planner_result_204"}
+{"sim_s": 41.237, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 41.5, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 42.417, "event": "survey_target_rejected", "goal": [35.83871154478584, 1.662062740596952, 0.1957093941655138], "reason": "planner_result_204"}
+{"sim_s": 42.417, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 42.7, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 43.636, "event": "survey_target_rejected", "goal": [35.89754323137378, -1.1156851551014577, -0.15335645623335206], "reason": "planner_result_204"}
+{"sim_s": 43.636, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 43.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 44.832, "event": "survey_target_rejected", "goal": [33.87689161306486, 1.2731378693141955, 0.1957093941655138], "reason": "planner_result_204"}
+{"sim_s": 44.832, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 45.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 46.023, "event": "survey_target_rejected", "goal": [33.92101537800582, -0.8101730524596117, -0.15335645623335206], "reason": "planner_result_204"}
+{"sim_s": 46.023, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 46.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 47.249, "event": "survey_target_rejected", "goal": [35.449349352402336, 3.0010939939960966, 0.3702423193649467], "reason": "planner_result_204"}
+{"sim_s": 47.249, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 47.5, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 59.7, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 59.92, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 60.973, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 67.901, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 68.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 68.978, "event": "survey_target_rejected", "goal": [36.95066666721365, 0.3662293662308707, 0.027855615222518983], "reason": "planner_result_204"}
+{"sim_s": 68.978, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 69.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 70.202, "event": "survey_target_rejected", "goal": [34.951442552332715, 0.3105253402244391, 0.027855615222510476], "reason": "planner_result_204"}
+{"sim_s": 70.202, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 70.5, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 71.403, "event": "survey_target_rejected", "goal": [36.79048423062943, 1.7514907861265512, 0.20238854042193957], "reason": "planner_result_204"}
+{"sim_s": 71.403, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 71.7, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 72.604, "event": "survey_target_rejected", "goal": [36.8678674514584, -1.0258022082364258, -0.14667730997692632], "reason": "planner_result_204"}
+{"sim_s": 72.604, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 72.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 73.845, "event": "survey_target_rejected", "goal": [34.8313057248818, 1.3494714051459464, 0.20238854042193957], "reason": "planner_result_204"}
+{"sim_s": 73.845, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 74.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 75.02, "event": "survey_target_rejected", "goal": [34.88934314050142, -0.7334983406263367, -0.14667730997692632], "reason": "planner_result_204"}
+{"sim_s": 75.02, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 75.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 76.188, "event": "survey_target_rejected", "goal": [33.45202446613601, 0.2687473207187905, 0.027855615222506624], "reason": "occupied_sweep"}
+{"sim_s": 76.188, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 76.5, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 77.402, "event": "survey_target_rejected", "goal": [36.39218720400199, 3.087891584183883, 0.3769214656213725], "reason": "planner_result_204"}
+{"sim_s": 77.402, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 77.663, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 78.475, "event": "survey_target_rejected", "goal": [36.54460239566178, -2.3823077622862057, -0.32121023517635927], "reason": "planner_result_204"}
+{"sim_s": 78.475, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 78.834, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 91.2, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 91.423, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 92.519, "event": "survey_target_rejected", "goal": [33.3414243418743, 1.609405824901815, 0.19404940284632374], "reason": "occupied_sweep"}
+{"sim_s": 92.519, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 92.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 93.975, "event": "survey_target_rejected", "goal": [33.394562004098525, -1.1684487446744518, -0.15501539462593], "reason": "occupied_sweep"}
+{"sim_s": 93.975, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 94.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 95.488, "event": "survey_target_rejected", "goal": [32.95319760969195, 2.9490682533282246, 0.019517530574045892], "reason": "occupied_sweep"}
+{"sim_s": 95.488, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 95.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 96.897, "event": "survey_target_rejected", "goal": [33.059997046469924, -2.522211776159821, 0.019517530574045892], "reason": "occupied_sweep"}
+{"sim_s": 96.897, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 97.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 98.282, "event": "survey_target_rejected", "goal": [33.48896447218601, 0.22284404969841493, 0.019517530574045892], "reason": "occupied_sweep"}
+{"sim_s": 98.282, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 98.623, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 99.74, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 99.877, "event": "direction_change", "stopped_v": 0.0}
+{"sim_s": 109.0, "event": "direction_change", "stopped_v": -0.02432724267090991}
+{"sim_s": 118.8, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 119.028, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 119.93, "event": "survey_target_rejected", "goal": [34.42651072053599, -8.566845437312384, -0.7977545335373356], "reason": "occupied_sweep"}
+{"sim_s": 119.93, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 120.24, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 121.007, "event": "survey_target_rejected", "goal": [35.33643228299374, -7.510246011369933, -0.6232257688003667], "reason": "planner_result_204"}
+{"sim_s": 121.007, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 121.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 122.195, "event": "survey_target_rejected", "goal": [33.71243240223873, -6.34293097795109, -0.6232257688003667], "reason": "occupied_sweep"}
+{"sim_s": 122.195, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 122.5, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 123.253, "event": "survey_target_rejected", "goal": [36.04855196709588, -6.311290978877946, -0.4486928436009338], "reason": "planner_result_204"}
+{"sim_s": 123.253, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 123.529, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 124.432, "event": "survey_target_rejected", "goal": [34.24652216531106, -5.44371470358039, -0.4486928436009338], "reason": "occupied_sweep"}
+{"sim_s": 124.432, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 124.723, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 125.511, "event": "survey_target_rejected", "goal": [36.04855196710358, -6.311290978887637, -0.7977586939997997], "reason": "planner_result_204"}
+{"sim_s": 125.511, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 125.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 126.675, "event": "survey_target_rejected", "goal": [34.24652216531924, -5.443714703590686, -0.7977586939997997], "reason": "occupied_sweep"}
+{"sim_s": 126.675, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 127.0, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 139.2, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 139.424, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 140.507, "event": "survey_target_rejected", "goal": [33.78239797387282, -3.019524728591249, -0.26006942077183226], "reason": "occupied_sweep"}
+{"sim_s": 140.507, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 140.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 141.884, "event": "survey_target_rejected", "goal": [34.022169009743244, -1.645799686044478, -0.0855364955047766], "reason": "occupied_sweep"}
+{"sim_s": 141.884, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 142.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 143.277, "event": "survey_target_rejected", "goal": [34.022169009741724, -1.6457996860438633, -0.4346023459036425], "reason": "occupied_sweep"}
+{"sim_s": 143.277, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 143.635, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 144.836, "event": "survey_target_rejected", "goal": [33.69779739289415, 1.389863284319432, 0.29843593993397594], "reason": "occupied_sweep"}
+{"sim_s": 144.836, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 145.128, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 146.25, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 146.36, "event": "direction_change", "stopped_v": 0.0}
+{"sim_s": 157.3, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 157.5, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 158.318, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 168.0, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 168.227, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 169.18, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 169.3, "event": "direction_change", "stopped_v": 3.190266913026478e-12}
+{"sim_s": 176.1, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 176.31, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 177.224, "event": "survey_target_rejected", "goal": [34.062121208689284, -27.186976160533266, -1.0128465077619628], "reason": "occupied_sweep"}
+{"sim_s": 177.224, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 177.522, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 178.569, "event": "survey_target_rejected", "goal": [34.06212123667797, -27.18697602008174, -1.7458847930790522], "reason": "occupied_sweep"}
+{"sim_s": 178.569, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 178.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 179.649, "event": "survey_target_rejected", "goal": [35.48024754629939, -26.060233135542294, -0.7859537044821348], "reason": "planner_result_204"}
+{"sim_s": 179.649, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 179.917, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 180.825, "event": "survey_target_rejected", "goal": [34.06681985585376, -24.645234137704648, -0.7859537044821348], "reason": "occupied_sweep"}
+{"sim_s": 180.825, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 181.122, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 181.897, "event": "survey_target_rejected", "goal": [35.48024754629939, -26.060233135542294, -1.745884793079016], "reason": "planner_result_204"}
+{"sim_s": 181.897, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 182.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 182.957, "event": "survey_target_rejected", "goal": [36.75251678145649, -24.40408542827944, -0.5241543166829854], "reason": "planner_result_204"}
+{"sim_s": 182.957, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 183.226, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 184.004, "event": "survey_target_rejected", "goal": [35.02102178222159, -23.40312335725751, -0.5241543166829854], "reason": "planner_result_204"}
+{"sim_s": 184.004, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 184.3, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 196.8, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 197.021, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 197.866, "event": "survey_target_rejected", "goal": [35.45464355706058, -22.867558030226938, -0.8387284515096874], "reason": "planner_result_204"}
+{"sim_s": 197.866, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 198.23, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 199.278, "event": "survey_target_rejected", "goal": [34.11782590592739, -21.379685612599296, -0.8387283743220727], "reason": "occupied_sweep"}
+{"sim_s": 199.278, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 199.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 200.483, "event": "survey_target_rejected", "goal": [35.45464429305559, -22.867272467307835, -1.5717666601590725], "reason": "planner_result_204"}
+{"sim_s": 200.483, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 200.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 201.897, "event": "survey_target_rejected", "goal": [34.11782590656646, -21.379684956757746, -1.5717666601590725], "reason": "occupied_sweep"}
+{"sim_s": 201.897, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 202.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 203.151, "event": "executing_survey", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 208.8, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 209.025, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 209.823, "event": "survey_target_rejected", "goal": [35.44326937149094, -25.96062281108978, -0.8401967760455918], "reason": "planner_result_204"}
+{"sim_s": 209.823, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 210.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 211.122, "event": "survey_target_rejected", "goal": [34.10863680151925, -24.471073914391432, -0.8401967760453685], "reason": "occupied_sweep"}
+{"sim_s": 211.122, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 211.436, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 212.231, "event": "survey_target_rejected", "goal": [35.44326937150653, -25.960622805226823, -1.573235061882987], "reason": "planner_result_204"}
+{"sim_s": 212.231, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 212.5, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 213.531, "event": "survey_target_rejected", "goal": [34.10863680152344, -24.471073912729388, -1.573235061882987], "reason": "occupied_sweep"}
+{"sim_s": 213.531, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 213.878, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 214.669, "event": "survey_target_rejected", "goal": [36.64674556174594, -24.607006623653657, -0.6133039732861056], "reason": "planner_result_204"}
+{"sim_s": 214.669, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 215.03, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 215.835, "event": "survey_target_rejected", "goal": [36.64674556174594, -24.607006623653657, -1.573235061882987], "reason": "planner_result_204"}
+{"sim_s": 215.835, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 216.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 216.953, "event": "survey_target_rejected", "goal": [33.78461773104579, -22.592503141221403, -0.6133039732861056], "reason": "occupied_sweep"}
+{"sim_s": 216.953, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 217.3, "event": "executing_recovery", "detail": "Move slowly through observed clear space before choosing another route."}
+{"sim_s": 225.3, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 225.53, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 226.419, "event": "survey_target_rejected", "goal": [35.44168520366244, -23.835552815556184, -0.8419417781894399], "reason": "planner_result_204"}
+{"sim_s": 226.419, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 226.739, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 227.611, "event": "survey_target_rejected", "goal": [35.44168520366244, -23.835552815556184, -1.5749800640270584], "reason": "planner_result_204"}
+{"sim_s": 227.611, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 227.928, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 229.13, "event": "survey_target_rejected", "goal": [34.10965393037057, -22.343677255406334, -1.5749800640270584], "reason": "occupied_sweep"}
+{"sim_s": 229.13, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 229.429, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 230.29, "event": "survey_target_rejected", "goal": [36.64752162353061, -22.48403876235163, -0.6150489754301771], "reason": "planner_result_204"}
+{"sim_s": 230.29, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 230.634, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 231.537, "event": "survey_target_rejected", "goal": [35.014031245271696, -21.33004171550292, -0.6150489754301771], "reason": "planner_result_204"}
+{"sim_s": 231.537, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 231.833, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 235.131, "event": "survey_target_rejected", "goal": [23.54120361999223, -22.429205051813142, -2.5349111526239394], "reason": "planner_result_208"}
+{"sim_s": 235.131, "event": "choosing", "detail": "planner_result_208"}
+{"sim_s": 235.427, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 236.306, "event": "survey_target_rejected", "goal": [36.64752162353061, -22.48403876235163, -1.5749800640270584], "reason": "planner_result_204"}
+{"sim_s": 236.306, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 236.634, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 237.535, "event": "survey_target_rejected", "goal": [35.014031245271696, -21.33004171550292, -1.5749800640270584], "reason": "planner_result_204"}
+{"sim_s": 237.535, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 237.821, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 238.882, "event": "survey_target_rejected", "goal": [34.10965393037057, -22.343677255406334, -0.8419417781894399], "reason": "occupied_sweep"}
+{"sim_s": 238.882, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 239.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 240.228, "event": "survey_target_rejected", "goal": [33.78891346157751, -20.464543930366382, -0.6150489754301771], "reason": "occupied_sweep"}
+{"sim_s": 240.228, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 240.529, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 241.401, "event": "survey_target_rejected", "goal": [37.61958793878094, -20.635639099466218, -0.35324958763102776], "reason": "planner_result_204"}
+{"sim_s": 241.401, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 241.732, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 242.641, "event": "survey_target_rejected", "goal": [35.74308098170944, -19.94374196833886, -0.35324958763102776], "reason": "planner_result_204"}
+{"sim_s": 242.641, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 242.919, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 243.983, "event": "survey_target_rejected", "goal": [33.78891346157751, -20.464543930366382, -1.5749800640270584], "reason": "occupied_sweep"}
+{"sim_s": 243.983, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 244.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 245.117, "event": "survey_target_rejected", "goal": [37.61958793878094, -20.635639099466218, -1.5749800640270584], "reason": "planner_result_204"}
+{"sim_s": 245.117, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 245.4, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 246.34, "event": "survey_target_rejected", "goal": [35.74308098170944, -19.94374196833886, -1.5749800640270584], "reason": "planner_result_204"}
+{"sim_s": 246.34, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 246.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 247.558, "event": "survey_target_rejected", "goal": [35.44168520366244, -23.835552815556184, -0.8419417781894399], "reason": "planner_result_204"}
+{"sim_s": 247.558, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 247.9, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 254.8, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 255.0, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 255.912, "event": "survey_target_rejected", "goal": [35.43411419264828, -25.645173930876833, -0.8419417763799019], "reason": "planner_result_204"}
+{"sim_s": 255.912, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 256.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 257.193, "event": "survey_target_rejected", "goal": [34.102082916656805, -24.153298373137343, -0.8419417763799019], "reason": "occupied_sweep"}
+{"sim_s": 257.193, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 257.5, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 258.337, "event": "survey_target_rejected", "goal": [35.43411419264828, -25.645173930876833, -1.5749800622175203], "reason": "planner_result_204"}
+{"sim_s": 258.337, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 258.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 259.578, "event": "survey_target_rejected", "goal": [34.102082916656805, -24.153298373137343, -1.5749800622175203], "reason": "occupied_sweep"}
+{"sim_s": 259.578, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 259.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 260.597, "event": "survey_target_rejected", "goal": [36.639950610070834, -24.29365987549027, -0.615048973620639], "reason": "planner_result_204"}
+{"sim_s": 260.597, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 260.916, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 261.62, "event": "survey_target_rejected", "goal": [35.006460229723714, -23.13966283159742, -0.615048973620639], "reason": "planner_result_204"}
+{"sim_s": 261.62, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 261.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 262.618, "event": "survey_target_rejected", "goal": [36.639950610070834, -24.29365987549027, -1.5749800622175203], "reason": "planner_result_204"}
+{"sim_s": 262.618, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 262.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 263.578, "event": "survey_target_rejected", "goal": [35.006460229723714, -23.13966283159742, -1.5749800622175203], "reason": "planner_result_204"}
+{"sim_s": 263.578, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 263.912, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 264.706, "event": "survey_target_rejected", "goal": [33.78134244446338, -22.274165048677784, -0.615048973620639], "reason": "occupied_sweep"}
+{"sim_s": 264.706, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 265.0, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 265.651, "event": "survey_target_rejected", "goal": [37.61201692197641, -22.445260210845866, -0.3532495858214897], "reason": "planner_result_204"}
+{"sim_s": 265.651, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 266.011, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 266.668, "event": "survey_target_rejected", "goal": [35.7355099636529, -21.753363083114117, -0.3532495858214897], "reason": "planner_result_204"}
+{"sim_s": 266.668, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 267.0, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 267.833, "event": "survey_target_rejected", "goal": [33.78134244446338, -22.274165048677784, -1.5749800622175203], "reason": "occupied_sweep"}
+{"sim_s": 267.833, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 268.11, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 268.794, "event": "survey_target_rejected", "goal": [37.61201692197641, -22.445260210845866, -1.5749800622175203], "reason": "planner_result_204"}
+{"sim_s": 268.794, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 269.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 269.785, "event": "survey_target_rejected", "goal": [35.7355099636529, -21.753363083114117, -1.5749800622175203], "reason": "planner_result_204"}
+{"sim_s": 269.785, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 270.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 273.812, "event": "survey_target_rejected", "goal": [22.57706657355639, -22.38235758948704, -1.5749800622175203], "reason": "planner_result_208"}
+{"sim_s": 273.812, "event": "choosing", "detail": "planner_result_208"}
+{"sim_s": 274.112, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 274.826, "event": "survey_target_rejected", "goal": [34.32812974491027, -21.234440237315308, -0.3532495858214897], "reason": "occupied_sweep"}
+{"sim_s": 274.826, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 275.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 275.913, "event": "survey_target_rejected", "goal": [34.32812974491027, -21.234440237315308, -1.5749800622175203], "reason": "occupied_sweep"}
+{"sim_s": 275.913, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 276.212, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 276.922, "event": "survey_target_rejected", "goal": [35.43411419264828, -25.645173930876833, -0.8419417763799019], "reason": "planner_result_204"}
+{"sim_s": 276.922, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 277.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 278.015, "event": "survey_target_rejected", "goal": [34.102082916656805, -24.153298373137343, -0.8419417763799019], "reason": "occupied_sweep"}
+{"sim_s": 278.015, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 278.313, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 284.015, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 284.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 284.873, "event": "survey_target_rejected", "goal": [35.570952458374585, -24.04713323525052, -0.8212137068140833], "reason": "planner_result_204"}
+{"sim_s": 284.873, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 285.216, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 286.033, "event": "survey_target_rejected", "goal": [34.208285841688216, -22.58318662104189, -0.8212137068163637], "reason": "occupied_sweep"}
+{"sim_s": 286.033, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 286.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 286.981, "event": "survey_target_rejected", "goal": [35.570952458388554, -24.04713323680709, -1.5542519926539822], "reason": "planner_result_204"}
+{"sim_s": 286.981, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 287.317, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 288.056, "event": "survey_target_rejected", "goal": [36.74851756822055, -22.670916640741087, -0.5943209040571009], "reason": "planner_result_204"}
+{"sim_s": 288.056, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 288.4, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 289.269, "event": "survey_target_rejected", "goal": [34.20828584170355, -22.58318662185409, -1.5542519926539822], "reason": "occupied_sweep"}
+{"sim_s": 289.269, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 289.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 290.28, "event": "survey_target_rejected", "goal": [35.09145967407591, -21.551024174719046, -0.5943209040571009], "reason": "planner_result_204"}
+{"sim_s": 290.28, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 290.619, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 291.309, "event": "survey_target_rejected", "goal": [36.74851756822055, -22.670916640741087, -1.5542519926539822], "reason": "planner_result_204"}
+{"sim_s": 291.309, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 291.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 292.346, "event": "survey_target_rejected", "goal": [35.09145967407591, -21.551024174719046, -1.5542519926539822], "reason": "planner_result_204"}
+{"sim_s": 292.346, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 292.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 293.269, "event": "survey_target_rejected", "goal": [37.68206404877725, -20.802766431673454, -0.33252151625795157], "reason": "planner_result_204"}
+{"sim_s": 293.269, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 293.619, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 294.355, "event": "survey_target_rejected", "goal": [35.791619534493435, -20.149911517918323, -0.33252151625795157], "reason": "planner_result_204"}
+{"sim_s": 294.355, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 294.7, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 295.391, "event": "survey_target_rejected", "goal": [37.68206404877725, -20.802766431673454, -1.5542519926539822], "reason": "planner_result_204"}
+{"sim_s": 295.391, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 295.721, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 296.541, "event": "survey_target_rejected", "goal": [33.84866625346742, -20.711104825202515, -0.5943209040571009], "reason": "occupied_sweep"}
+{"sim_s": 296.541, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 296.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 297.668, "event": "survey_target_rejected", "goal": [33.84866625346742, -20.711104825202515, -1.5542519926539822], "reason": "occupied_sweep"}
+{"sim_s": 297.668, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 298.0, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 298.679, "event": "survey_target_rejected", "goal": [35.791619534493435, -20.149911517918323, -1.5542519926539822], "reason": "planner_result_204"}
+{"sim_s": 298.679, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 299.018, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 299.826, "event": "survey_target_rejected", "goal": [34.37378614878057, -19.66027033260197, -0.33252151625795157], "reason": "occupied_sweep"}
+{"sim_s": 299.826, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 300.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 301.029, "event": "survey_target_rejected", "goal": [34.37378614878057, -19.66027033260197, -1.5542519926539822], "reason": "occupied_sweep"}
+{"sim_s": 301.029, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 301.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 301.997, "event": "survey_target_rejected", "goal": [37.974687714411125, -16.67201350927506, 0.19107725934034733], "reason": "planner_result_204"}
+{"sim_s": 301.997, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 302.317, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 303.006, "event": "survey_target_rejected", "goal": [36.01108728371884, -17.05184682611953, 0.19107725934034733], "reason": "planner_result_204"}
+{"sim_s": 303.006, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 303.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 304.107, "event": "survey_target_rejected", "goal": [24.19501155056024, -17.247353769335906, 2.983604062531275], "reason": "occupied_sweep"}
+{"sim_s": 304.107, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 304.426, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 305.11, "event": "survey_target_rejected", "goal": [37.974687714411125, -16.67201350927506, -1.5542519926539822], "reason": "planner_result_204"}
+{"sim_s": 305.11, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 305.4, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 306.145, "event": "survey_target_rejected", "goal": [35.57095245839074, -24.04713323692114, -0.8212137068163637], "reason": "planner_result_204"}
+{"sim_s": 306.145, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 306.4, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 307.261, "event": "survey_target_rejected", "goal": [34.20828584170355, -22.58318662185409, -0.8212137068163637], "reason": "occupied_sweep"}
+{"sim_s": 307.261, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 307.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 308.285, "event": "survey_target_rejected", "goal": [35.57095245839074, -24.04713323692114, -1.5542519926539822], "reason": "planner_result_204"}
+{"sim_s": 308.285, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 308.616, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 309.307, "event": "survey_target_rejected", "goal": [36.74851756822055, -22.670916640741087, -0.5943209040571009], "reason": "planner_result_204"}
+{"sim_s": 309.307, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 309.6, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 314.5, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 314.7, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 315.417, "event": "survey_target_rejected", "goal": [35.314345358533195, -25.43112266035685, -0.8617529535863702], "reason": "planner_result_204"}
+{"sim_s": 315.417, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 315.7, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 316.482, "event": "survey_target_rejected", "goal": [34.012129351391955, -23.91315247804947, -0.8617529535859682], "reason": "occupied_sweep"}
+{"sim_s": 316.482, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 316.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 317.524, "event": "survey_target_rejected", "goal": [35.31434535858691, -25.431122658225735, -1.5947912394235866], "reason": "planner_result_204"}
+{"sim_s": 317.524, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 317.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 318.667, "event": "survey_target_rejected", "goal": [34.01212935141405, -23.91315247714033, -1.5947912394235866], "reason": "occupied_sweep"}
+{"sim_s": 318.667, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 319.0, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 319.624, "event": "survey_target_rejected", "goal": [36.54671848177937, -24.10376129344064, -0.6348601508267053], "reason": "planner_result_204"}
+{"sim_s": 319.624, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 319.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 320.535, "event": "survey_target_rejected", "goal": [34.936409193808416, -22.917631453551913, -0.6348601508267053], "reason": "planner_result_204"}
+{"sim_s": 320.535, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 320.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 321.472, "event": "survey_target_rejected", "goal": [36.54671848177937, -24.10376129344064, -1.5947912394235866], "reason": "planner_result_204"}
+{"sim_s": 321.472, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 321.814, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 322.512, "event": "survey_target_rejected", "goal": [34.936409193808416, -22.917631453551913, -1.5947912394235866], "reason": "planner_result_204"}
+{"sim_s": 322.512, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 322.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 323.526, "event": "survey_target_rejected", "goal": [37.5552106182632, -22.274980867678835, -0.37306076302755603], "reason": "planner_result_204"}
+{"sim_s": 323.526, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 323.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 324.459, "event": "survey_target_rejected", "goal": [35.692778296171284, -21.546046134230558, -0.37306076302755603], "reason": "planner_result_204"}
+{"sim_s": 324.459, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 324.814, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 325.522, "event": "survey_target_rejected", "goal": [37.5552106182632, -22.274980867678835, -1.5947912394235866], "reason": "planner_result_204"}
+{"sim_s": 325.522, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 325.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 326.508, "event": "survey_target_rejected", "goal": [35.692778296171284, -21.546046134230558, -1.5947912394235866], "reason": "planner_result_204"}
+{"sim_s": 326.508, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 326.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 330.515, "event": "survey_target_rejected", "goal": [22.52445674607793, -21.914250008149523, -1.5947912394235866], "reason": "planner_result_208"}
+{"sim_s": 330.515, "event": "choosing", "detail": "planner_result_208"}
+{"sim_s": 330.81, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 331.564, "event": "survey_target_rejected", "goal": [33.72867722783019, -22.028034073635364, -0.6348601508267053], "reason": "occupied_sweep"}
+{"sim_s": 331.564, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 331.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 332.631, "event": "survey_target_rejected", "goal": [34.29595405460235, -20.99934508414435, -0.37306076302755603], "reason": "occupied_sweep"}
+{"sim_s": 332.631, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 332.915, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 333.719, "event": "survey_target_rejected", "goal": [34.29595405460235, -20.99934508414435, -1.5947912394235866], "reason": "occupied_sweep"}
+{"sim_s": 333.719, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 334.0, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 334.659, "event": "survey_target_rejected", "goal": [38.015005611835456, -18.159481277170077, 0.15053801257074295], "reason": "planner_result_204"}
+{"sim_s": 334.659, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 335.015, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 335.789, "event": "survey_target_rejected", "goal": [22.262617416463243, -17.781431541163734, 2.943064815761671], "reason": "occupied_sweep"}
+{"sim_s": 335.789, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 336.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 336.804, "event": "survey_target_rejected", "goal": [35.3143453585869, -25.431122658225195, -0.8617529535859682], "reason": "planner_result_204"}
+{"sim_s": 336.804, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 337.118, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 337.91, "event": "survey_target_rejected", "goal": [34.01212935141405, -23.91315247714033, -0.8617529535859682], "reason": "occupied_sweep"}
+{"sim_s": 337.91, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 338.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 338.865, "event": "survey_target_rejected", "goal": [35.3143453585869, -25.431122658225195, -1.5947912394235866], "reason": "planner_result_204"}
+{"sim_s": 338.865, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 339.216, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 340.046, "event": "survey_target_rejected", "goal": [34.01212935141405, -23.91315247714033, -1.5947912394235866], "reason": "occupied_sweep"}
+{"sim_s": 340.046, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 340.3, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 343.9, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 344.1, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 344.851, "event": "survey_target_rejected", "goal": [35.496066631725014, -24.481147762671135, -0.8349040565001368], "reason": "planner_result_204"}
+{"sim_s": 344.851, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 345.218, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 346.034, "event": "survey_target_rejected", "goal": [34.15356902742002, -22.998683538271038, -0.8349040565014479], "reason": "occupied_sweep"}
+{"sim_s": 346.034, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 346.3, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 347.011, "event": "survey_target_rejected", "goal": [35.49606663172998, -24.481147766857774, -1.5679423423390664], "reason": "planner_result_204"}
+{"sim_s": 347.011, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 347.314, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 348.221, "event": "survey_target_rejected", "goal": [34.153569027427274, -22.998683540498597, -1.5679423423390664], "reason": "occupied_sweep"}
+{"sim_s": 348.221, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 348.516, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 349.254, "event": "survey_target_rejected", "goal": [36.69236168822126, -23.12118091237252, -0.6080112537421851], "reason": "planner_result_204"}
+{"sim_s": 349.254, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 349.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 350.265, "event": "survey_target_rejected", "goal": [35.05079031979569, -21.978708399632986, -0.6080112537421851], "reason": "planner_result_204"}
+{"sim_s": 350.265, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 350.619, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 351.346, "event": "survey_target_rejected", "goal": [36.69236168822126, -23.12118091237252, -1.5679423423390664], "reason": "planner_result_204"}
+{"sim_s": 351.346, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 351.6, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 352.351, "event": "survey_target_rejected", "goal": [35.05079031979569, -21.978708399632986, -1.5679423423390664], "reason": "planner_result_204"}
+{"sim_s": 352.351, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 352.711, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 353.516, "event": "survey_target_rejected", "goal": [33.819611793476504, -21.121854015078334, -0.6080112537421851], "reason": "occupied_sweep"}
+{"sim_s": 353.516, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 353.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 354.48, "event": "survey_target_rejected", "goal": [37.65139551556726, -21.265985948762133, -0.34621186594303577], "reason": "planner_result_204"}
+{"sim_s": 354.48, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 354.814, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 355.508, "event": "survey_target_rejected", "goal": [35.77006569030519, -20.587312176925195, -0.34621186594303577], "reason": "planner_result_204"}
+{"sim_s": 355.508, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 355.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 356.697, "event": "survey_target_rejected", "goal": [33.819611793476504, -21.121854015078334, -1.5679423423390664], "reason": "occupied_sweep"}
+{"sim_s": 356.697, "event": "choosing", "detail": "occupied_sweep"}
+{"sim_s": 357.0, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 357.758, "event": "survey_target_rejected", "goal": [37.65139551556726, -21.265985948762133, -1.5679423423390664], "reason": "planner_result_204"}
+{"sim_s": 357.758, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 358.118, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 358.857, "event": "survey_target_rejected", "goal": [35.77006569030519, -20.587312176925195, -1.5679423423390664], "reason": "planner_result_204"}
+{"sim_s": 358.857, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 359.2, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 362.25, "event": "interrupted", "detail": "launch_stopped_before_completion"}

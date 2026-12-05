@@ -1,0 +1,19 @@
+{"sim_s": 1.402, "event": "choosing", "detail": "Laser, near-ground sensors, SLAM and planner are ready."}
+{"sim_s": 1.402, "event": "planning_parking", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 1.889, "event": "comparison", "goal": [-0.07524280221368186, 6.0000615430772894, -1.571589188984817], "final_pose_only": true, "swept_path": "accepted", "direction_changes": 4, "staged_reverse": false}
+{"sim_s": 1.889, "event": "executing_parking", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 5.0, "event": "direction_change", "stopped_v": -0.026692179754917986}
+{"sim_s": 8.1, "event": "direction_change", "stopped_v": 0.029808455075930232}
+{"sim_s": 10.5, "event": "direction_change", "stopped_v": 2.4142718723731743e-08}
+{"sim_s": 14.6, "event": "execution_interrupted", "task": "parking", "reason": "tracking_error"}
+{"sim_s": 14.6, "event": "choosing", "detail": "tracking_error"}
+{"sim_s": 15.2, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 20.7, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 20.9, "event": "planning_parking", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 21.367, "event": "direct_parking_plan_rejected", "goal": [-0.7379361488657618, 6.373902079818231, -1.5709107429755087], "reason": "occupied_sweep"}
+{"sim_s": 21.507, "event": "comparison", "goal": [-0.7379361488657618, 6.373902079818231, -1.5709107429755087], "final_pose_only": true, "swept_path": "accepted", "direction_changes": 2, "staged_reverse": true}
+{"sim_s": 21.507, "event": "executing_parking", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 21.6, "event": "direction_change", "stopped_v": -0.00032870660455372816}
+{"sim_s": 28.3, "event": "direction_change", "stopped_v": 0.024790371029079564}
+{"sim_s": 51.2, "event": "verifying_park", "detail": "Confirming position, heading and stable standstill."}
+{"sim_s": 52.8, "event": "parked", "detail": "Parking bay, perpendicular reverse entry and standstill verified."}

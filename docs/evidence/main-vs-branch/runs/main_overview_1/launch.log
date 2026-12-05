@@ -1,0 +1,506 @@
+Runtime dependencies and bundled scene resources are available.
+Starting Gazebo, SLAM and autonomous parking. Stop this terminal with Ctrl+C.
+[INFO] [launch]: All log files can be found below /home/jenusan/.ros/log/2026-12-05-18-34-26-729246-toolbx-127611
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: Attaching mapping to the existing Gazebo world; no world is spawned.
+[INFO] [gz-1]: process started with pid [127770]
+[INFO] [parameter_bridge-2]: process started with pid [127780]
+[INFO] [robot_state_publisher-3]: process started with pid [127787]
+[INFO] [async_slam_toolbox_node-4]: process started with pid [127794]
+[INFO] [python3-5]: process started with pid [127797]
+[INFO] [planner_server-6]: process started with pid [127810]
+[INFO] [lifecycle_manager-7]: process started with pid [127811]
+[INFO] [python3-8]: process started with pid [127819]
+[INFO] [python3-9]: process started with pid [127820]
+[INFO] [python3-10]: process started with pid [127821]
+[async_slam_toolbox_node-4] [INFO] [1796495667.137419705] [slam_toolbox]: Node using stack size 40000000
+[planner_server-6] [INFO] [1796495667.175376333] [planner_server]: 
+[planner_server-6] 	planner_server lifecycle node launched. 
+[planner_server-6] 	Waiting on external lifecycle transitions to activate
+[planner_server-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-6] [INFO] [1796495667.178033883] [planner_server]: Creating
+[planner_server-6] [INFO] [1796495667.201654185] [global_costmap.global_costmap]: 
+[planner_server-6] 	global_costmap lifecycle node launched. 
+[planner_server-6] 	Waiting on external lifecycle transitions to activate
+[planner_server-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-6] [INFO] [1796495667.206756086] [global_costmap.global_costmap]: Creating Costmap
+[async_slam_toolbox_node-4] [INFO] [1796495667.266659832] [slam_toolbox]: Configuring
+[lifecycle_manager-7] [INFO] [1796495667.275450749] [parking_navigation_lifecycle]: Creating
+[robot_state_publisher-3] [INFO] [1796495667.279359434] [parking_mapping_state_publisher]: Robot initialized
+[lifecycle_manager-7] [INFO] [1796495667.286512058] [parking_navigation_lifecycle]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[async_slam_toolbox_node-4] [INFO] [1796495667.310084400] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[async_slam_toolbox_node-4] [INFO] [1796495667.310304409] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[lifecycle_manager-7] [INFO] [1796495667.408262113] [parking_navigation_lifecycle]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-7] [INFO] [1796495667.408312393] [parking_navigation_lifecycle]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-6] [INFO] [1796495667.408862611] [planner_server]: Configuring
+[planner_server-6] [INFO] [1796495667.408897201] [global_costmap.global_costmap]: Configuring
+[INFO] [launch.user]: [LifecycleLaunch] Slamtoolbox node is activating.
+[async_slam_toolbox_node-4] [INFO] [1796495667.428690687] [slam_toolbox]: Activating
+[planner_server-6] [INFO] [1796495667.443125303] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-6] [INFO] [1796495667.448606883] [global_costmap.global_costmap]: Subscribing to the map topic (/parking/planning_map) with transient local durability
+[planner_server-6] [INFO] [1796495667.451187563] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-6] [INFO] [1796495667.451539772] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-6] [INFO] [1796495667.453158636] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-6] [INFO] [1796495667.536254065] [planner_server]: Created global planner plugin GridBased of type nav2_smac_planner::SmacPlannerHybrid
+[planner_server-6] [INFO] [1796495667.537323801] [planner_server]: Configuring GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796495667.541579226] [planner_server]: Even sized heuristic lookup table size set 66.000000, increasing size by 1 to make odd
+[planner_server-6] [INFO] [1796495668.161454451] [planner_server]: Configured plugin GridBased of type SmacPlannerHybrid with maximum iterations 1000000, max on approach iterations 1000, and allowing unknown traversal. Tolerance 0.13.Using motion model: Reeds-Shepp.
+[planner_server-6] [INFO] [1796495668.161840730] [planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-7] [INFO] [1796495668.183624738] [parking_navigation_lifecycle]: [34m[1mActivating planner_server[0m[0m
+[planner_server-6] [INFO] [1796495668.184271896] [planner_server]: Activating
+[planner_server-6] [INFO] [1796495668.184311335] [global_costmap.global_costmap]: Activating
+[planner_server-6] [INFO] [1796495668.184321585] [global_costmap.global_costmap]: Checking transform
+[planner_server-6] [INFO] [1796495668.184356235] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[parameter_bridge-2] [INFO] [1796495668.359705321] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.364099124] [parking_mapping_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /robot/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.370051602] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.375287243] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/tf (gz.msgs.Pose_V) -> /tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.381048181] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.383592972] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.389021851] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.394296301] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan_low_front (gz.msgs.LaserScan) -> /scan_low_front (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.397204561] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan_low_rear (gz.msgs.LaserScan) -> /scan_low_rear (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.399151604] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/contacts (gz.msgs.Contacts) -> /bumper_contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796495668.403268958] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/evaluation_pose (gz.msgs.Odometry) -> /parking/evaluation_pose (nav_msgs/msg/Odometry)] (Lazy 0)
+[planner_server-6] [INFO] [1796495668.684431358] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="base_link"]/sensor[@name="low_front"]/gz_frame_id:/tmp/parking_static_nz4nkbna.sdf:L14379]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="base_link"]/sensor[@name="low_rear"]/gz_frame_id:/tmp/parking_static_nz4nkbna.sdf:L14402]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="lidar_link"]/sensor[@name="lidar"]/gz_frame_id:/tmp/parking_static_nz4nkbna.sdf:L14728]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="lidar_link"]/sensor[@name="lidar"]/lidar/noise[@type="gaussian"]:/tmp/parking_static_nz4nkbna.sdf:L14746]: XML Attribute[type] in element[noise] not defined in SDF.
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="camera_link"]/sensor[@name="front_camera"]/gz_frame_id:/tmp/parking_static_nz4nkbna.sdf:L14774]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="imu_link"]/sensor[@name="imu"]/gz_frame_id:/tmp/parking_static_nz4nkbna.sdf:L14812]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[python3-5] [INFO] [1796495668.880216137] [parking_map_support]: Navigation map adds 4.0 m of unknown border. Raw SLAM /map is preserved.
+[planner_server-6] [INFO] [1796495669.184410062] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[planner_server-6] [INFO] [1796495669.684412285] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[python3-10] [INFO] [1796495669.695850092] [parking_mission]: Parking run evidence: /tmp/claude-1000/s/493598951006/scratchpad/cmp/runs/main_overview_1/20261205T183428_960352Z
+[gz-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[planner_server-6] [INFO] [1796495670.184414338] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[async_slam_toolbox_node-4] Registering sensor: [Custom Described Lidar]
+[planner_server-6] [INFO] [1796495670.684629600] [global_costmap.global_costmap]: start
+[planner_server-6] [WARN] [1796495670.684808579] [nav2_costmap_2d]: Robot is out of bounds of the costmap
+[planner_server-6] [INFO] [1796495670.734783693] [planner_server]: Activating plugin GridBased of type SmacPlannerHybrid
+[parameter_bridge-2] [INFO] [1796495670.985984035] [parking_mapping_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[planner_server-6] [INFO] [1796495671.319142661] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[python3-10] [INFO] [1796495671.398432695] [parking_mission]: choosing: Laser, near-ground sensors, SLAM and planner are ready.
+[lifecycle_manager-7] [INFO] [1796495671.442088792] [parking_navigation_lifecycle]: Server planner_server connected with bond.
+[lifecycle_manager-7] [INFO] [1796495671.442124112] [parking_navigation_lifecycle]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-7] [INFO] [1796495671.442134752] [parking_navigation_lifecycle]: [34m[1mCreating bond timer...[0m[0m
+[planner_server-6] [INFO] [1796495671.801495000] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 301 X 300 at 0.120000 m/pix
+[python3-10] [INFO] [1796495675.256268050] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495675.414996408] [parking_mission]: choosing: unobserved_ground
+[python3-10] [INFO] [1796495676.800180776] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495676.864631245] [parking_mission]: choosing: unobserved_ground
+[python3-10] [INFO] [1796495677.913437669] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495677.949045586] [parking_mission]: choosing: unobserved_ground
+[python3-10] [INFO] [1796495679.166599530] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495679.195579882] [parking_mission]: choosing: unobserved_ground
+[python3-10] [INFO] [1796495680.280493961] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495680.419361303] [parking_mission]: choosing: initial_motion_must_be_forward
+[python3-10] [INFO] [1796495681.517699702] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495681.637588464] [parking_mission]: choosing: unobserved_ground
+[python3-10] [INFO] [1796495683.399465786] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495683.501135156] [parking_mission]: choosing: initial_motion_must_be_forward
+[python3-10] [INFO] [1796495684.523652368] [parking_mission]: executing_recovery: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495686.684791579] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 302 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495687.434892998] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 303 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495689.684987997] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 306 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495690.435410125] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 307 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495692.685406964] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 310 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495693.434803676] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 311 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495694.684812998] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 312 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495695.934794661] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 313 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495696.934788778] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 314 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495698.434939316] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 316 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495699.434793743] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 317 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495700.436097585] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 319 X 300 at 0.120000 m/pix
+[python3-10] [INFO] [1796495701.075846656] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796495701.784292721] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495701.976326753] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495704.434793034] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 320 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495705.434829700] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 321 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495707.684790950] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 324 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495708.684799596] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 325 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495709.434792746] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 327 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495710.436152557] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 333 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495711.184814781] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 336 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495712.434790504] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 343 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495713.184986613] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 347 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495714.184783400] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 351 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495715.434760423] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 360 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495716.684788366] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 364 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495718.184793805] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 371 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495718.934827184] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 374 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495719.934809311] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 376 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495720.934878747] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 380 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495721.684838406] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 383 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495722.934799219] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 385 X 300 at 0.120000 m/pix
+[python3-10] [INFO] [1796495723.630001554] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796495724.290528037] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495724.466518470] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495724.685944041] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 386 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495728.184795037] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 387 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495729.434794580] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 388 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495730.184841199] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 389 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495731.434827642] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 391 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495733.934751288] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 394 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495734.684951757] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 395 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495736.684916549] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 399 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495737.685039465] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 403 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495738.935891625] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 406 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495740.188470138] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 413 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495741.434792405] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 416 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495742.934797284] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 426 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495743.435344175] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 429 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495744.434795523] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 433 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495745.685108295] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 440 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495746.435022885] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 442 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495747.684842398] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 446 X 300 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495748.935089450] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 448 X 300 at 0.120000 m/pix
+[python3-10] [INFO] [1796495751.298337765] [parking_mission]: choosing: Survey waypoint reached.
+[planner_server-6] [INFO] [1796495751.436334583] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 451 X 300 at 0.120000 m/pix
+[python3-10] [INFO] [1796495751.849646850] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [INFO] [1796495751.957547403] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 452 X 300 at 0.120000 m/pix
+[python3-10] [INFO] [1796495752.164957444] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495753.934803368] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 452 X 301 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495756.934831483] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 453 X 301 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495758.184810333] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 456 X 302 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495758.934917217] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 458 X 302 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495760.184793947] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 459 X 302 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495761.434794447] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 461 X 302 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495764.184795725] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 462 X 302 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495766.184791709] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 464 X 304 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495767.434790248] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 467 X 305 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495769.685036299] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 469 X 306 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495770.434805684] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 471 X 307 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495771.934802112] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 473 X 308 at 0.120000 m/pix
+[python3-9] [WARN] [1796495772.751360468] [parking_motion_guard]: Motion stopped: braking_clearance
+[planner_server-6] [INFO] [1796495773.684796858] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 475 X 308 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495775.434795363] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 477 X 309 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495778.684815367] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 479 X 309 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495779.934839217] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 480 X 309 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495781.184797957] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 482 X 309 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495782.434797336] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 487 X 309 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495783.434938068] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 489 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495784.685040738] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 493 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495785.934804828] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 495 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495786.934793100] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 497 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495788.184797600] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 500 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495789.434831940] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 501 X 310 at 0.120000 m/pix
+[python3-10] [INFO] [1796495790.118631541] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796495791.010088502] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495791.135748229] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495791.185450204] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 502 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495794.185422139] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 503 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495795.184795513] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 504 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495796.434780243] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 507 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495797.934870131] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 510 X 310 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495798.935480901] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 512 X 311 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495800.184792683] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 519 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495801.434794493] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 522 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495802.685390260] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 527 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495803.435208045] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 530 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495805.185181771] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 532 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495806.684816360] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 534 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495807.434803104] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 535 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495808.685229102] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 539 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495809.684794176] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 541 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495811.185173302] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 545 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495811.934864327] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 548 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495812.934867039] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 550 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495814.184835339] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 556 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495815.434919739] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 558 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495817.184802025] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 563 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495817.685030340] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 564 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495819.184816239] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 566 X 312 at 0.120000 m/pix
+[python3-10] [INFO] [1796495820.783583107] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796495820.887135974] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [INFO] [1796495820.941826262] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 568 X 312 at 0.120000 m/pix
+[python3-10] [INFO] [1796495821.195785838] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495826.184835042] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 570 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495826.935392854] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 571 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495828.434789694] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 572 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495829.435222594] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 574 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495830.184793609] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 575 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495831.684797097] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 577 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495833.686432386] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 579 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495836.434803369] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 580 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495837.934793227] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 582 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495839.184795897] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 583 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495843.184787944] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 584 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495846.434793407] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 587 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495847.434778119] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 588 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495848.184795603] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 589 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495850.684871583] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 591 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495851.684831995] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 593 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495852.934869585] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 597 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495853.935795023] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 599 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495855.184796866] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 600 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495856.435655844] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 604 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495857.185437768] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 606 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495858.937250278] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 607 X 312 at 0.120000 m/pix
+[python3-10] [INFO] [1796495859.332124713] [parking_mission]: choosing: live_map_clearance
+[python3-10] [INFO] [1796495861.618462491] [parking_mission]: executing_recovery: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495865.684844181] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 609 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495866.684949313] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 610 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495867.684810595] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 611 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495868.934952095] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 612 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495869.934792827] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 613 X 312 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495870.935228547] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 615 X 313 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495872.184793848] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 615 X 314 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495873.187123203] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 616 X 315 at 0.120000 m/pix
+[python3-10] [INFO] [1796495873.645768518] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796495874.017152997] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495874.139864033] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495874.184832782] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 617 X 315 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495877.184871868] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 617 X 316 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495878.184791350] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 618 X 316 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495879.434803240] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 621 X 316 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495880.434822352] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 622 X 316 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495882.184812758] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 627 X 316 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495882.934791765] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 629 X 318 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495884.184796085] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 631 X 318 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495885.184788537] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 636 X 318 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495886.435076536] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 636 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495887.434802249] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 638 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495890.434793745] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 639 X 319 at 0.120000 m/pix
+[python3-9] [WARN] [1796495891.434645707] [parking_motion_guard]: Motion stopped: braking_clearance
+[planner_server-6] [INFO] [1796495893.435246019] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 640 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495894.934795718] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 641 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495898.434820240] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 644 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495901.184793348] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 645 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495903.935123164] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 646 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495905.934872979] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 649 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495906.434976404] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 650 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495907.434796127] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 651 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495908.684826647] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 652 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495909.935384605] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 654 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495910.934794708] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 656 X 319 at 0.120000 m/pix
+[python3-10] [INFO] [1796495911.216058129] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796495913.370489079] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495913.813170155] [parking_mission]: choosing: occupied_sweep
+[planner_server-6] [INFO] [1796495913.934862504] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 657 X 319 at 0.120000 m/pix
+[python3-10] [INFO] [1796495915.178777393] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495915.677209694] [parking_mission]: choosing: occupied_sweep
+[python3-10] [INFO] [1796495916.654138348] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796495916.839851357] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495920.684796659] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 658 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495922.434796425] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 660 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495924.184827281] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 661 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495925.685040758] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 663 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495930.434790870] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 664 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495933.434792826] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 665 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495934.435344736] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 666 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495937.185327404] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 667 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495938.684795953] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 668 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495939.684904335] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 670 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495940.435105488] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 672 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495943.934812061] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 674 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495945.684802717] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 675 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495948.684793682] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 676 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495950.934792254] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 677 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495951.935064575] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 678 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495953.434789564] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 680 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495954.685565251] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 681 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495956.185209380] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 684 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495956.936251351] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 685 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495957.935317456] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 686 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495959.684826833] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 687 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495960.934810313] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 688 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495962.184792523] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 692 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495963.934798538] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 695 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495965.184808548] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 696 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495966.434793758] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 699 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495967.934790486] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 701 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495973.936473532] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 702 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495975.184824407] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 703 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495978.934808867] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 704 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495983.685293297] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 705 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495988.684798588] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 706 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495989.934938238] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 707 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495991.184822898] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 708 X 319 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495993.184790721] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 710 X 320 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495993.934797645] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 712 X 320 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495995.434855043] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 716 X 320 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495997.684782525] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 720 X 320 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796495998.934807175] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 721 X 320 at 0.120000 m/pix
+[python3-10] [INFO] [1796495999.428309951] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796496000.123216617] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [INFO] [1796496000.184824355] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 320 at 0.120000 m/pix
+[python3-10] [INFO] [1796496000.610235934] [parking_mission]: choosing: occupied_sweep
+[python3-10] [INFO] [1796496001.977055798] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496002.050652218] [parking_mission]: choosing: occupied_sweep
+[python3-10] [INFO] [1796496003.587938149] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496003.645379250] [parking_mission]: choosing: occupied_sweep
+[python3-10] [INFO] [1796496005.800258589] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496005.902170720] [parking_mission]: choosing: occupied_sweep
+[python3-10] [INFO] [1796496007.677863596] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496007.834334176] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796496023.184820948] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 321 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496031.934796917] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 322 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496045.434819988] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 323 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496047.434786652] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 328 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496047.934802948] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 329 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496049.185346746] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 331 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496049.934793072] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 332 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496050.684785976] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 334 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496051.936353141] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 337 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496052.434784351] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 338 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496053.686140007] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 342 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496054.435773982] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 343 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496055.685462583] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 347 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496056.434793789] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 349 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496056.934896225] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 351 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496058.184791815] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 354 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496059.434783395] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 356 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496060.434946196] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 358 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496062.934830366] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 359 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496064.184789696] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 362 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496064.934798860] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 363 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496065.437027049] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 365 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496066.684795156] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 368 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496067.184815132] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 369 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496068.434872242] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 371 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496068.934782718] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 372 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496069.684820962] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 373 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496071.684791435] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 374 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496075.434785305] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 375 at 0.120000 m/pix
+[python3-10] [INFO] [1796496076.037408740] [parking_mission]: choosing: tracking_error
+[planner_server-6] [INFO] [1796496077.184971670] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 376 at 0.120000 m/pix
+[python3-10] [INFO] [1796496078.309018144] [parking_mission]: executing_recovery: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796496080.684785762] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 377 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496081.434792006] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 379 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496082.184816480] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 380 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496083.185341010] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 381 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496084.936345833] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 382 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496085.684794842] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 383 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496087.684813755] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 384 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496089.184793513] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 386 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496091.184938017] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 389 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496091.934795331] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 390 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496092.684785785] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 391 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496094.434778841] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 393 at 0.120000 m/pix
+[python3-10] [INFO] [1796496094.544458578] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796496095.245163266] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [INFO] [1796496095.434786623] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 394 at 0.120000 m/pix
+[python3-10] [INFO] [1796496095.760689203] [parking_mission]: choosing: occupied_sweep
+[python3-10] [INFO] [1796496097.444102517] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496097.552762787] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796496101.184803036] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 395 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496102.434795056] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 397 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496103.934798994] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 402 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496104.934811006] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 404 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496105.434790502] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 405 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496107.184794318] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 407 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496108.435358386] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 409 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496109.184791851] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 412 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496110.934820697] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 414 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496111.434789633] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 415 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496112.190345890] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 416 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496113.434788277] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 419 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496114.934903884] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 427 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496115.685346287] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 429 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496116.184788605] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 431 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496117.684795372] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 433 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496118.934786852] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 437 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496120.184817932] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 440 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496122.184798786] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 442 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496123.684785414] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 443 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496125.184790322] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 444 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496126.184792843] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 445 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496126.688340338] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 446 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496128.436400530] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 447 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496130.184797571] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 451 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496130.934793245] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 452 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496132.184792635] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 454 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496133.434786615] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 456 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496134.684792245] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 458 at 0.120000 m/pix
+[python3-10] [INFO] [1796496136.377087381] [parking_mission]: choosing: Survey waypoint reached.
+[planner_server-6] [INFO] [1796496136.434787420] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 459 at 0.120000 m/pix
+[python3-10] [INFO] [1796496136.448146778] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496136.597633391] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[python3-10] [INFO] [1796496169.463997071] [parking_mission]: choosing: commanded_stop
+[python3-10] [INFO] [1796496170.350192719] [parking_mission]: executing_recovery: Path accepted after full-footprint inspection.
+[python3-10] [INFO] [1796496182.222456023] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796496182.663416274] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496182.708502222] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[python3-10] [INFO] [1796496186.278152006] [parking_mission]: choosing: no_progress
+[python3-10] [INFO] [1796496187.264425111] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496187.300440408] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[python3-10] [INFO] [1796496190.993785975] [parking_mission]: choosing: commanded_stop
+[python3-10] [INFO] [1796496192.220200479] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496192.269482985] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[python3-10] [INFO] [1796496199.239834531] [parking_mission]: choosing: waiting_for_command_or_odometry
+[python3-10] [INFO] [1796496200.479868902] [parking_mission]: executing_recovery: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796496206.184792196] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 460 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496206.684786982] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 461 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496209.184783462] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 463 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496212.185331386] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 464 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496213.934777993] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 465 at 0.120000 m/pix
+[python3-10] [INFO] [1796496215.502617049] [parking_mission]: choosing: Survey waypoint reached.
+[planner_server-6] [INFO] [1796496215.684787419] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 466 at 0.120000 m/pix
+[python3-10] [INFO] [1796496215.801830013] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496216.596993475] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796496227.684775162] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 467 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496232.184755955] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 468 at 0.120000 m/pix
+[python3-10] [INFO] [1796496238.421465626] [parking_mission]: choosing: commanded_stop
+[planner_server-6] [INFO] [1796496238.934793151] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 469 at 0.120000 m/pix
+[python3-10] [INFO] [1796496239.515157185] [parking_mission]: executing_recovery: Path accepted after full-footprint inspection.
+[python3-10] [INFO] [1796496251.206189724] [parking_mission]: choosing: Survey waypoint reached.
+[python3-10] [INFO] [1796496251.665904646] [parking_mission]: confirming_bay: Stopping to confirm the observed bay and reverse path.
+[python3-10] [INFO] [1796496254.514458016] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[python3-10] [INFO] [1796496254.895947712] [parking_mission]: executing_parking: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796496298.934780134] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 470 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496300.184780104] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 472 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496301.434780174] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 473 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496302.434774046] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 476 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496303.434774558] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 478 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496303.934783364] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 479 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496305.684784439] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 480 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496306.684773211] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 481 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496308.934781833] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 483 at 0.120000 m/pix
+[planner_server-6] [INFO] [1796496310.184775413] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 488 at 0.120000 m/pix
+[python3-10] [INFO] [1796496311.013064352] [parking_mission]: verifying_park: Confirming position, heading and stable standstill.
+[planner_server-6] [INFO] [1796496311.184793425] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 722 X 490 at 0.120000 m/pix
+[python3-10] [INFO] [1796496313.206449291] [parking_mission]: parked: Parking bay, perpendicular reverse entry and standstill verified.
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [python3-10]: sending signal 'SIGINT' to process[python3-10]
+[INFO] [python3-9]: sending signal 'SIGINT' to process[python3-9]
+[INFO] [python3-8]: sending signal 'SIGINT' to process[python3-8]
+[INFO] [lifecycle_manager-7]: sending signal 'SIGINT' to process[lifecycle_manager-7]
+[INFO] [planner_server-6]: sending signal 'SIGINT' to process[planner_server-6]
+[INFO] [python3-5]: sending signal 'SIGINT' to process[python3-5]
+[INFO] [async_slam_toolbox_node-4]: sending signal 'SIGINT' to process[async_slam_toolbox_node-4]
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [parameter_bridge-2]: sending signal 'SIGINT' to process[parameter_bridge-2]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[lifecycle_manager-7] [INFO] [1796496317.882716003] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-7] [INFO] [1796496317.882803083] [parking_navigation_lifecycle]: Running Nav2 LifecycleManager rcl preshutdown (parking_navigation_lifecycle)
+[lifecycle_manager-7] [INFO] [1796496317.882833512] [parking_navigation_lifecycle]: [34m[1mTerminating bond timer...[0m[0m
+[planner_server-6] [INFO] [1796496317.884560607] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner_server-6] [INFO] [1796496317.884603227] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[planner_server-6] [INFO] [1796496317.884641797] [planner_server]: Deactivating
+[planner_server-6] [INFO] [1796496317.884668307] [global_costmap.global_costmap]: Deactivating
+[async_slam_toolbox_node-4] [INFO] [1796496317.886251872] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-3] [INFO] [1796496317.887593298] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-2] [INFO] [1796496317.888749614] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[async_slam_toolbox_node-4] Unregistering sensor: Custom Described Lidar
+[lifecycle_manager-7] [INFO] [1796496317.895901252] [parking_navigation_lifecycle]: Destroying parking_navigation_lifecycle
+[planner_server-6] [INFO] [1796496317.934837570] [planner_server]: Deactivating plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796496317.934886690] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-6] [INFO] [1796496317.945053128] [planner_server]: Cleaning up
+[planner_server-6] [INFO] [1796496317.948018099] [global_costmap.global_costmap]: Cleaning up
+[planner_server-6] [INFO] [1796496317.949121745] [planner_server]: Cleaning up plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796496317.949189865] [planner_server]: Destroying plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796496317.952084796] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-6] [INFO] [1796496317.953512711] [global_costmap.global_costmap]: Destroying
+[planner_server-6] [INFO] [1796496317.955966384] [planner_server]: Destroying
+[INFO] [parameter_bridge-2]: process has finished cleanly [pid 127780]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 127787]
+[INFO] [lifecycle_manager-7]: process has finished cleanly [pid 127811]
+[INFO] [async_slam_toolbox_node-4]: process has finished cleanly [pid 127794]
+[INFO] [python3-5]: process has finished cleanly [pid 127797]
+[INFO] [python3-9]: process has finished cleanly [pid 127820]
+[INFO] [python3-8]: process has finished cleanly [pid 127819]
+[INFO] [planner_server-6]: process has finished cleanly [pid 127810]
+[INFO] [python3-10]: process has finished cleanly [pid 127821]
+[INFO] [gz-1]: process has finished cleanly [pid 127770]

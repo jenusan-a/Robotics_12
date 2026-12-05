@@ -1,0 +1,1910 @@
+{
+ "limits": {
+  "steering_limit_rad": 0.45,
+  "wheelbase_m": 1.8651692055989213,
+  "min_radius_m": 3.8611937610429417,
+  "planning_radius_m": 4.75
+ },
+ "runs": [
+  {
+   "run": "20261205T172014_561484Z",
+   "overall": {
+    "samples": 1682,
+    "max_steering_rad": 0.43162494447513783,
+    "over_limit": 0,
+    "min_radius_m": 4.00455074428451,
+    "below_min_radius": 0,
+    "turning": 306
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 224,
+     "max_steering_rad": 0.0026802557227169708,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 712,
+     "max_steering_rad": 0.43162494447513783,
+     "over_limit": 0,
+     "min_radius_m": 4.00455074428451,
+     "below_min_radius": 0,
+     "turning": 243
+    },
+    "choosing": {
+     "samples": 230,
+     "max_steering_rad": 0.3364926499348455,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 514,
+     "max_steering_rad": 0.40220586400985914,
+     "over_limit": 0,
+     "min_radius_m": 4.296343985978291,
+     "below_min_radius": 0,
+     "turning": 63
+    }
+   }
+  },
+  {
+   "run": "20261205T172014_598934Z",
+   "overall": {
+    "samples": 1559,
+    "max_steering_rad": 0.4113245767108686,
+    "over_limit": 0,
+    "min_radius_m": 4.127170934689471,
+    "below_min_radius": 0,
+    "turning": 308
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 231,
+     "max_steering_rad": 0.29393574559270497,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 526,
+     "max_steering_rad": 0.4058581977290957,
+     "over_limit": 0,
+     "min_radius_m": 4.256918982005874,
+     "below_min_radius": 0,
+     "turning": 106
+    },
+    "choosing": {
+     "samples": 308,
+     "max_steering_rad": 0.29393602500515653,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 492,
+     "max_steering_rad": 0.4113245767108686,
+     "over_limit": 0,
+     "min_radius_m": 4.127170934689471,
+     "below_min_radius": 0,
+     "turning": 202
+    }
+   }
+  },
+  {
+   "run": "20261205T173219_635115Z",
+   "overall": {
+    "samples": 2078,
+    "max_steering_rad": 0.42707360207038286,
+    "over_limit": 0,
+    "min_radius_m": 3.961976271118715,
+    "below_min_radius": 0,
+    "turning": 399
+   },
+   "phases": {
+    "initializing": {
+     "samples": 4,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 225,
+     "max_steering_rad": 0.35298728751549086,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 1229,
+     "max_steering_rad": 0.42707360207038286,
+     "over_limit": 0,
+     "min_radius_m": 3.961976271118715,
+     "below_min_radius": 0,
+     "turning": 300
+    },
+    "choosing": {
+     "samples": 259,
+     "max_steering_rad": 0.3529877701341245,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 360,
+     "max_steering_rad": 0.40293388776486616,
+     "over_limit": 0,
+     "min_radius_m": 4.293540679148606,
+     "below_min_radius": 0,
+     "turning": 99
+    },
+    "planning_parking": {
+     "samples": 1,
+     "max_steering_rad": 0.3529850920064502,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T175625_601224Z",
+   "overall": {
+    "samples": 1242,
+    "max_steering_rad": 0.40594321561622504,
+    "over_limit": 0,
+    "min_radius_m": 4.255286929997077,
+    "below_min_radius": 0,
+    "turning": 254
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 151,
+     "max_steering_rad": 0.004471206750593927,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 189,
+     "max_steering_rad": 0.026381649261252495,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 508,
+     "max_steering_rad": 0.40594321561622504,
+     "over_limit": 0,
+     "min_radius_m": 4.255286929997077,
+     "below_min_radius": 0,
+     "turning": 165
+    },
+    "executing_recovery": {
+     "samples": 391,
+     "max_steering_rad": 0.39143869029967393,
+     "over_limit": 0,
+     "min_radius_m": 4.438768977581181,
+     "below_min_radius": 0,
+     "turning": 89
+    },
+    "planning_parking": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T175625_502920Z",
+   "overall": {
+    "samples": 1189,
+    "max_steering_rad": 0.4349525667876581,
+    "over_limit": 0,
+    "min_radius_m": 3.999904840987833,
+    "below_min_radius": 0,
+    "turning": 263
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 179,
+     "max_steering_rad": 0.006407265315614026,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 218,
+     "max_steering_rad": 0.33969084973618086,
+     "over_limit": 0,
+     "min_radius_m": 4.846279448668538,
+     "below_min_radius": 0,
+     "turning": 1
+    },
+    "executing_survey": {
+     "samples": 420,
+     "max_steering_rad": 0.40592100085658656,
+     "over_limit": 0,
+     "min_radius_m": 4.255661423507223,
+     "below_min_radius": 0,
+     "turning": 218
+    },
+    "executing_recovery": {
+     "samples": 368,
+     "max_steering_rad": 0.4349525667876581,
+     "over_limit": 0,
+     "min_radius_m": 3.999904840987833,
+     "below_min_radius": 0,
+     "turning": 44
+    },
+    "planning_parking": {
+     "samples": 2,
+     "max_steering_rad": 0.002803783807936587,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T181019_526192Z",
+   "overall": {
+    "samples": 1471,
+    "max_steering_rad": 0.43280464518174216,
+    "over_limit": 0,
+    "min_radius_m": 4.0265301726013485,
+    "below_min_radius": 0,
+    "turning": 328
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 211,
+     "max_steering_rad": 0.0039198858767308265,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 474,
+     "max_steering_rad": 0.4061078969945805,
+     "over_limit": 0,
+     "min_radius_m": 4.256840423636487,
+     "below_min_radius": 0,
+     "turning": 172
+    },
+    "choosing": {
+     "samples": 246,
+     "max_steering_rad": 0.15604713018640914,
+     "over_limit": 0,
+     "min_radius_m": 11.083687646442792,
+     "below_min_radius": 0,
+     "turning": 1
+    },
+    "executing_recovery": {
+     "samples": 517,
+     "max_steering_rad": 0.43280464518174216,
+     "over_limit": 0,
+     "min_radius_m": 4.0265301726013485,
+     "below_min_radius": 0,
+     "turning": 155
+    },
+    "planning_parking": {
+     "samples": 21,
+     "max_steering_rad": 0.00016654672597465336,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T181019_525672Z",
+   "overall": {
+    "samples": 1211,
+    "max_steering_rad": 0.4313479344402354,
+    "over_limit": 0,
+    "min_radius_m": 3.993978756216572,
+    "below_min_radius": 0,
+    "turning": 499
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 42,
+     "max_steering_rad": 0.004390130381891476,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 474,
+     "max_steering_rad": 0.4040341869589964,
+     "over_limit": 0,
+     "min_radius_m": 4.281772278098049,
+     "below_min_radius": 0,
+     "turning": 138
+    },
+    "choosing": {
+     "samples": 56,
+     "max_steering_rad": 0.38700302745151594,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 308,
+     "max_steering_rad": 0.4021503090920615,
+     "over_limit": 0,
+     "min_radius_m": 4.304593717247284,
+     "below_min_radius": 0,
+     "turning": 111
+    },
+    "planning_parking": {
+     "samples": 4,
+     "max_steering_rad": 0.0013616749780487934,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 319,
+     "max_steering_rad": 0.4313479344402354,
+     "over_limit": 0,
+     "min_radius_m": 3.993978756216572,
+     "below_min_radius": 0,
+     "turning": 250
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.006472332248126238,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T182224_047965Z",
+   "overall": {
+    "samples": 1073,
+    "max_steering_rad": 0.4494619713073254,
+    "over_limit": 0,
+    "min_radius_m": 3.8030532829692736,
+    "below_min_radius": 1,
+    "turning": 480
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 30,
+     "max_steering_rad": 0.0007862528454234386,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 342,
+     "max_steering_rad": 0.406310209457735,
+     "over_limit": 0,
+     "min_radius_m": 4.24997406812897,
+     "below_min_radius": 0,
+     "turning": 136
+    },
+    "choosing": {
+     "samples": 46,
+     "max_steering_rad": 0.3791379213260357,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 303,
+     "max_steering_rad": 0.40410795017476264,
+     "over_limit": 0,
+     "min_radius_m": 4.275727128425014,
+     "below_min_radius": 0,
+     "turning": 137
+    },
+    "planning_parking": {
+     "samples": 4,
+     "max_steering_rad": 0.0002629121667996298,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 340,
+     "max_steering_rad": 0.4494619713073254,
+     "over_limit": 0,
+     "min_radius_m": 3.8030532829692736,
+     "below_min_radius": 1,
+     "turning": 207
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.0004281842690801558,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T182224_015778Z",
+   "overall": {
+    "samples": 872,
+    "max_steering_rad": 0.4106902947750537,
+    "over_limit": 0,
+    "min_radius_m": 4.2528728591937135,
+    "below_min_radius": 0,
+    "turning": 416
+   },
+   "phases": {
+    "initializing": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 27,
+     "max_steering_rad": 0.002425630170192793,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 372,
+     "max_steering_rad": 0.4062947278695447,
+     "over_limit": 0,
+     "min_radius_m": 4.2528728591937135,
+     "below_min_radius": 0,
+     "turning": 179
+    },
+    "choosing": {
+     "samples": 45,
+     "max_steering_rad": 0.35064868268308935,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 300,
+     "max_steering_rad": 0.39124310360838566,
+     "over_limit": 0,
+     "min_radius_m": 4.428699513728708,
+     "below_min_radius": 0,
+     "turning": 138
+    },
+    "planning_parking": {
+     "samples": 1,
+     "max_steering_rad": 0.0008294475757359638,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 120,
+     "max_steering_rad": 0.4106902947750537,
+     "over_limit": 0,
+     "min_radius_m": 4.264695470270459,
+     "below_min_radius": 0,
+     "turning": 99
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.0015996232363059532,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T173219_619266Z",
+   "overall": {
+    "samples": 164,
+    "max_steering_rad": 0.4318696475421198,
+    "over_limit": 0,
+    "min_radius_m": 3.994366651467135,
+    "below_min_radius": 0,
+    "turning": 84
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 7,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 9,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 36,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 103,
+     "max_steering_rad": 0.4318696475421198,
+     "over_limit": 0,
+     "min_radius_m": 3.994366651467135,
+     "below_min_radius": 0,
+     "turning": 84
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.029898473777635794,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T174421_072106Z",
+   "overall": {
+    "samples": 293,
+    "max_steering_rad": 0.41179327722317033,
+    "over_limit": 0,
+    "min_radius_m": 4.209193163782996,
+    "below_min_radius": 0,
+    "turning": 180
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 9,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 14,
+     "max_steering_rad": 0.4056432048774829,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 83,
+     "max_steering_rad": 0.38360510253944285,
+     "over_limit": 0,
+     "min_radius_m": 4.5447075407885045,
+     "below_min_radius": 0,
+     "turning": 46
+    },
+    "planning_parking": {
+     "samples": 8,
+     "max_steering_rad": 0.027728190365540962,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 170,
+     "max_steering_rad": 0.41179327722317033,
+     "over_limit": 0,
+     "min_radius_m": 4.209193163782996,
+     "below_min_radius": 0,
+     "turning": 134
+    },
+    "verifying_park": {
+     "samples": 7,
+     "max_steering_rad": 0.004644634423310821,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T174421_085090Z",
+   "overall": {
+    "samples": 2271,
+    "max_steering_rad": 0.4942496931486466,
+    "over_limit": 2,
+    "min_radius_m": 3.4470843785688556,
+    "below_min_radius": 2,
+    "turning": 683
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 142,
+     "max_steering_rad": 0.007783959459415911,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 155,
+     "max_steering_rad": 0.2853261969031325,
+     "over_limit": 0,
+     "min_radius_m": 6.206626094891545,
+     "below_min_radius": 0,
+     "turning": 3
+    },
+    "executing_recovery": {
+     "samples": 367,
+     "max_steering_rad": 0.4039047486925155,
+     "over_limit": 0,
+     "min_radius_m": 4.224613525616353,
+     "below_min_radius": 0,
+     "turning": 124
+    },
+    "executing_survey": {
+     "samples": 1470,
+     "max_steering_rad": 0.4942496931486466,
+     "over_limit": 2,
+     "min_radius_m": 3.4470843785688556,
+     "below_min_radius": 2,
+     "turning": 461
+    },
+    "planning_parking": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 133,
+     "max_steering_rad": 0.41477190967777244,
+     "over_limit": 0,
+     "min_radius_m": 4.211588825041114,
+     "below_min_radius": 0,
+     "turning": 95
+    }
+   }
+  },
+  {
+   "run": "20261205T183428_960352Z",
+   "overall": {
+    "samples": 1211,
+    "max_steering_rad": 0.42665759271060716,
+    "over_limit": 0,
+    "min_radius_m": 4.188372189907128,
+    "below_min_radius": 0,
+    "turning": 322
+   },
+   "phases": {
+    "initializing": {
+     "samples": 3,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 68,
+     "max_steering_rad": 0.3109889941990715,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 10,
+     "max_steering_rad": 0.0006801124000998488,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 180,
+     "max_steering_rad": 0.40358483496535463,
+     "over_limit": 0,
+     "min_radius_m": 4.289042522572921,
+     "below_min_radius": 0,
+     "turning": 49
+    },
+    "executing_survey": {
+     "samples": 767,
+     "max_steering_rad": 0.4063866467311147,
+     "over_limit": 0,
+     "min_radius_m": 4.249453599123063,
+     "below_min_radius": 0,
+     "turning": 195
+    },
+    "confirming_bay": {
+     "samples": 9,
+     "max_steering_rad": 0.008017476285935245,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 167,
+     "max_steering_rad": 0.42665759271060716,
+     "over_limit": 0,
+     "min_radius_m": 4.188372189907128,
+     "below_min_radius": 0,
+     "turning": 78
+    },
+    "verifying_park": {
+     "samples": 5,
+     "max_steering_rad": 0.0043461586771408505,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T183428_708139Z",
+   "overall": {
+    "samples": 493,
+    "max_steering_rad": 0.4057045914337303,
+    "over_limit": 0,
+    "min_radius_m": 4.25930434613211,
+    "below_min_radius": 0,
+    "turning": 169
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 42,
+     "max_steering_rad": 0.03554413061485741,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 9,
+     "max_steering_rad": 0.0004574365508520503,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 207,
+     "max_steering_rad": 0.4038669183037232,
+     "over_limit": 0,
+     "min_radius_m": 4.284117925974813,
+     "below_min_radius": 0,
+     "turning": 65
+    },
+    "executing_survey": {
+     "samples": 233,
+     "max_steering_rad": 0.4057045914337303,
+     "over_limit": 0,
+     "min_radius_m": 4.25930434613211,
+     "below_min_radius": 0,
+     "turning": 104
+    }
+   }
+  },
+  {
+   "run": "20261205T172015_040002Z",
+   "overall": {
+    "samples": 199,
+    "max_steering_rad": 0.42611461185629623,
+    "over_limit": 0,
+    "min_radius_m": 4.084112352755306,
+    "below_min_radius": 0,
+    "turning": 151
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 2,
+     "max_steering_rad": 0.0010880095188254273,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 142,
+     "max_steering_rad": 0.42611461185629623,
+     "over_limit": 0,
+     "min_radius_m": 4.084112352755306,
+     "below_min_radius": 0,
+     "turning": 120
+    },
+    "choosing": {
+     "samples": 2,
+     "max_steering_rad": 0.0015797541473336948,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 46,
+     "max_steering_rad": 0.32173395357934576,
+     "over_limit": 0,
+     "min_radius_m": 5.572274397059888,
+     "below_min_radius": 0,
+     "turning": 31
+    },
+    "verifying_park": {
+     "samples": 5,
+     "max_steering_rad": 0.009101840353159385,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T172014_589558Z",
+   "overall": {
+    "samples": 345,
+    "max_steering_rad": 0.4425472598177755,
+    "over_limit": 0,
+    "min_radius_m": 3.8470550537688113,
+    "below_min_radius": 0,
+    "turning": 245
+   },
+   "phases": {
+    "initializing": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 14,
+     "max_steering_rad": 0.0006200714583052658,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 266,
+     "max_steering_rad": 0.4425472598177755,
+     "over_limit": 0,
+     "min_radius_m": 3.8470550537688113,
+     "below_min_radius": 0,
+     "turning": 212
+    },
+    "choosing": {
+     "samples": 9,
+     "max_steering_rad": 0.3972783124851858,
+     "over_limit": 0,
+     "min_radius_m": 10.53535550161909,
+     "below_min_radius": 0,
+     "turning": 1
+    },
+    "executing_recovery": {
+     "samples": 49,
+     "max_steering_rad": 0.402371624258301,
+     "over_limit": 0,
+     "min_radius_m": 4.296738179119256,
+     "below_min_radius": 0,
+     "turning": 32
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.015296386684800335,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T173219_586968Z",
+   "overall": {
+    "samples": 129,
+    "max_steering_rad": 0.4201314635203578,
+    "over_limit": 0,
+    "min_radius_m": 4.109127629800218,
+    "below_min_radius": 0,
+    "turning": 100
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 3,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 118,
+     "max_steering_rad": 0.4201314635203578,
+     "over_limit": 0,
+     "min_radius_m": 4.109127629800218,
+     "below_min_radius": 0,
+     "turning": 100
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T175625_798510Z",
+   "overall": {
+    "samples": 464,
+    "max_steering_rad": 0.4182400570344781,
+    "over_limit": 0,
+    "min_radius_m": 4.051473208588446,
+    "below_min_radius": 0,
+    "turning": 157
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 30,
+     "max_steering_rad": 0.000600347550989842,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 40,
+     "max_steering_rad": 0.01378026780323421,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 200,
+     "max_steering_rad": 0.4023474780391052,
+     "over_limit": 0,
+     "min_radius_m": 4.30024444167199,
+     "below_min_radius": 0,
+     "turning": 51
+    },
+    "executing_recovery": {
+     "samples": 79,
+     "max_steering_rad": 0.4182400570344781,
+     "over_limit": 0,
+     "min_radius_m": 4.051473208588446,
+     "below_min_radius": 0,
+     "turning": 29
+    },
+    "planning_parking": {
+     "samples": 8,
+     "max_steering_rad": 0.0008299523697233929,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 99,
+     "max_steering_rad": 0.40287695452796474,
+     "over_limit": 0,
+     "min_radius_m": 4.294878340319601,
+     "below_min_radius": 0,
+     "turning": 77
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.003723916183661112,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T175625_823438Z",
+   "overall": {
+    "samples": 1103,
+    "max_steering_rad": 0.40659517451613836,
+    "over_limit": 0,
+    "min_radius_m": 4.248198922874224,
+    "below_min_radius": 0,
+    "turning": 225
+   },
+   "phases": {
+    "initializing": {
+     "samples": 3,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 202,
+     "max_steering_rad": 0.06890473184013862,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 206,
+     "max_steering_rad": 0.06890504614134542,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 366,
+     "max_steering_rad": 0.40659517451613836,
+     "over_limit": 0,
+     "min_radius_m": 4.248198922874224,
+     "below_min_radius": 0,
+     "turning": 177
+    },
+    "planning_parking": {
+     "samples": 34,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 292,
+     "max_steering_rad": 0.40294104159227023,
+     "over_limit": 0,
+     "min_radius_m": 4.293437463144663,
+     "below_min_radius": 0,
+     "turning": 48
+    }
+   }
+  },
+  {
+   "run": "20261205T181019_335194Z",
+   "overall": {
+    "samples": 242,
+    "max_steering_rad": 0.44408134897460405,
+    "over_limit": 0,
+    "min_radius_m": 3.83883191696857,
+    "below_min_radius": 0,
+    "turning": 75
+   },
+   "phases": {
+    "initializing": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 4,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 125,
+     "max_steering_rad": 0.12287195531239951,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 6,
+     "max_steering_rad": 0.006610228300003785,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 3,
+     "max_steering_rad": 0.00033999923044588065,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 97,
+     "max_steering_rad": 0.44408134897460405,
+     "over_limit": 0,
+     "min_radius_m": 3.83883191696857,
+     "below_min_radius": 0,
+     "turning": 75
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.020947266604512686,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T181019_583738Z",
+   "overall": {
+    "samples": 976,
+    "max_steering_rad": 0.4428925597147537,
+    "over_limit": 0,
+    "min_radius_m": 3.9252939743148088,
+    "below_min_radius": 0,
+    "turning": 387
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 45,
+     "max_steering_rad": 0.02292849131288872,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 376,
+     "max_steering_rad": 0.424605184939652,
+     "over_limit": 0,
+     "min_radius_m": 4.077114957744475,
+     "below_min_radius": 0,
+     "turning": 119
+    },
+    "choosing": {
+     "samples": 64,
+     "max_steering_rad": 0.23603007045881427,
+     "over_limit": 0,
+     "min_radius_m": 7.028640746053944,
+     "below_min_radius": 0,
+     "turning": 1
+    },
+    "executing_recovery": {
+     "samples": 224,
+     "max_steering_rad": 0.4029426578035696,
+     "over_limit": 0,
+     "min_radius_m": 4.293419957431547,
+     "below_min_radius": 0,
+     "turning": 64
+    },
+    "planning_parking": {
+     "samples": 31,
+     "max_steering_rad": 0.001671352886041681,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 228,
+     "max_steering_rad": 0.4428925597147537,
+     "over_limit": 0,
+     "min_radius_m": 3.9252939743148088,
+     "below_min_radius": 0,
+     "turning": 203
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.015428948869051764,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T182224_033845Z",
+   "overall": {
+    "samples": 1457,
+    "max_steering_rad": 0.4060927076977508,
+    "over_limit": 0,
+    "min_radius_m": 4.2530661593926995,
+    "below_min_radius": 0,
+    "turning": 316
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 364,
+     "max_steering_rad": 0.24590226112114147,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 311,
+     "max_steering_rad": 0.28174326735517174,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 263,
+     "max_steering_rad": 0.4060927076977508,
+     "over_limit": 0,
+     "min_radius_m": 4.2530661593926995,
+     "below_min_radius": 0,
+     "turning": 111
+    },
+    "planning_parking": {
+     "samples": 65,
+     "max_steering_rad": 0.14765867268504387,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 452,
+     "max_steering_rad": 0.3907368702339942,
+     "over_limit": 0,
+     "min_radius_m": 4.455562377696547,
+     "below_min_radius": 0,
+     "turning": 205
+    }
+   }
+  },
+  {
+   "run": "20261205T182224_488825Z",
+   "overall": {
+    "samples": 222,
+    "max_steering_rad": 0.42016747303433444,
+    "over_limit": 0,
+    "min_radius_m": 4.106213319338894,
+    "below_min_radius": 0,
+    "turning": 105
+   },
+   "phases": {
+    "initializing": {
+     "samples": 3,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 8,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 31,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 8,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 43,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 121,
+     "max_steering_rad": 0.42016747303433444,
+     "over_limit": 0,
+     "min_radius_m": 4.106213319338894,
+     "below_min_radius": 0,
+     "turning": 105
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.00034645237430080993,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T173219_737974Z",
+   "overall": {
+    "samples": 227,
+    "max_steering_rad": 0.42763650630528566,
+    "over_limit": 0,
+    "min_radius_m": 4.015926331922966,
+    "below_min_radius": 0,
+    "turning": 65
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 27,
+     "max_steering_rad": 0.016796598388696862,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 29,
+     "max_steering_rad": 0.016796971541187474,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 67,
+     "max_steering_rad": 0.024345204988215786,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_survey": {
+     "samples": 21,
+     "max_steering_rad": 0.026377169038307457,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 73,
+     "max_steering_rad": 0.42763650630528566,
+     "over_limit": 0,
+     "min_radius_m": 4.015926331922966,
+     "below_min_radius": 0,
+     "turning": 65
+    },
+    "verifying_park": {
+     "samples": 7,
+     "max_steering_rad": 0.004839156397762654,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T174421_229738Z",
+   "overall": {
+    "samples": 191,
+    "max_steering_rad": 0.4246750294977726,
+    "over_limit": 0,
+    "min_radius_m": 4.065702286732309,
+    "below_min_radius": 0,
+    "turning": 90
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 7,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 11,
+     "max_steering_rad": 0.2154286976564333,
+     "over_limit": 0,
+     "min_radius_m": 5.906928265949394,
+     "below_min_radius": 0,
+     "turning": 1
+    },
+    "executing_recovery": {
+     "samples": 28,
+     "max_steering_rad": 0.023036635414062562,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 7,
+     "max_steering_rad": 0.01562293640844553,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 130,
+     "max_steering_rad": 0.4246750294977726,
+     "over_limit": 0,
+     "min_radius_m": 4.065702286732309,
+     "below_min_radius": 0,
+     "turning": 89
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.037270452278471804,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T174421_024589Z",
+   "overall": {
+    "samples": 155,
+    "max_steering_rad": 0.42374017289937305,
+    "over_limit": 0,
+    "min_radius_m": 4.11876516262072,
+    "below_min_radius": 0,
+    "turning": 70
+   },
+   "phases": {
+    "initializing": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 7,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 9,
+     "max_steering_rad": 0.0164119581401478,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 27,
+     "max_steering_rad": 0.02312081317614662,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_parking": {
+     "samples": 7,
+     "max_steering_rad": 0.016411648951358764,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 98,
+     "max_steering_rad": 0.42374017289937305,
+     "over_limit": 0,
+     "min_radius_m": 4.11876516262072,
+     "below_min_radius": 0,
+     "turning": 70
+    },
+    "verifying_park": {
+     "samples": 6,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T183429_366541Z",
+   "overall": {
+    "samples": 649,
+    "max_steering_rad": 0.41695085604683074,
+    "over_limit": 0,
+    "min_radius_m": 4.2336214746089755,
+    "below_min_radius": 0,
+    "turning": 318
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 36,
+     "max_steering_rad": 0.27512982319341645,
+     "over_limit": 0,
+     "min_radius_m": 8.90819201799852,
+     "below_min_radius": 0,
+     "turning": 1
+    },
+    "planning_survey": {
+     "samples": 6,
+     "max_steering_rad": 0.0007006731986896317,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 44,
+     "max_steering_rad": 0.28323753498837256,
+     "over_limit": 0,
+     "min_radius_m": 6.1552694644130925,
+     "below_min_radius": 0,
+     "turning": 6
+    },
+    "executing_survey": {
+     "samples": 466,
+     "max_steering_rad": 0.41128853073812877,
+     "over_limit": 0,
+     "min_radius_m": 4.244311728623548,
+     "below_min_radius": 0,
+     "turning": 253
+    },
+    "confirming_bay": {
+     "samples": 11,
+     "max_steering_rad": 0.10312564981305203,
+     "over_limit": 0,
+     "min_radius_m": 17.54463477336602,
+     "below_min_radius": 0,
+     "turning": 2
+    },
+    "planning_parking": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 78,
+     "max_steering_rad": 0.41695085604683074,
+     "over_limit": 0,
+     "min_radius_m": 4.2336214746089755,
+     "below_min_radius": 0,
+     "turning": 56
+    },
+    "verifying_park": {
+     "samples": 5,
+     "max_steering_rad": 0.0011086307496229885,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  },
+  {
+   "run": "20261205T183429_695255Z",
+   "overall": {
+    "samples": 793,
+    "max_steering_rad": 0.42524540392726606,
+    "over_limit": 0,
+    "min_radius_m": 4.016265684713214,
+    "below_min_radius": 0,
+    "turning": 253
+   },
+   "phases": {
+    "initializing": {
+     "samples": 2,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "choosing": {
+     "samples": 36,
+     "max_steering_rad": 0.08450602676305496,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "planning_survey": {
+     "samples": 11,
+     "max_steering_rad": 0.002088938292219037,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_recovery": {
+     "samples": 77,
+     "max_steering_rad": 0.20984507182569984,
+     "over_limit": 0,
+     "min_radius_m": 8.86320476188671,
+     "below_min_radius": 0,
+     "turning": 11
+    },
+    "executing_survey": {
+     "samples": 525,
+     "max_steering_rad": 0.42524540392726606,
+     "over_limit": 0,
+     "min_radius_m": 4.016265684713214,
+     "below_min_radius": 0,
+     "turning": 183
+    },
+    "confirming_bay": {
+     "samples": 9,
+     "max_steering_rad": 0.014998715625223924,
+     "over_limit": 0,
+     "min_radius_m": 27.938781927881664,
+     "below_min_radius": 0,
+     "turning": 1
+    },
+    "planning_parking": {
+     "samples": 1,
+     "max_steering_rad": 0.0,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    },
+    "executing_parking": {
+     "samples": 127,
+     "max_steering_rad": 0.40913203159657124,
+     "over_limit": 0,
+     "min_radius_m": 4.174733556888006,
+     "below_min_radius": 0,
+     "turning": 58
+    },
+    "verifying_park": {
+     "samples": 5,
+     "max_steering_rad": 0.007960942327681299,
+     "over_limit": 0,
+     "min_radius_m": Infinity,
+     "below_min_radius": 0,
+     "turning": 0
+    }
+   }
+  }
+ ]
+}

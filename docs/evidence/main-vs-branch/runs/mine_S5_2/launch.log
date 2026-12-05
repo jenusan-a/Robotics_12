@@ -1,0 +1,199 @@
+Runtime dependencies and bundled scene resources are available.
+Starting Gazebo, SLAM and autonomous parking. Stop this terminal with Ctrl+C.
+[INFO] [launch]: All log files can be found below /home/jenusan/.ros/log/2026-12-05-18-22-22-321407-toolbx-113852
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: Attaching mapping to the existing Gazebo world; no world is spawned.
+[INFO] [gz-1]: process started with pid [113993]
+[INFO] [parameter_bridge-2]: process started with pid [113995]
+[INFO] [robot_state_publisher-3]: process started with pid [113998]
+[INFO] [async_slam_toolbox_node-4]: process started with pid [114000]
+[INFO] [python3-5]: process started with pid [114002]
+[INFO] [planner_server-6]: process started with pid [114004]
+[INFO] [lifecycle_manager-7]: process started with pid [114007]
+[INFO] [python3-8]: process started with pid [114009]
+[INFO] [python3-9]: process started with pid [114010]
+[robot_state_publisher-3] [INFO] [1796494942.688948458] [parking_mapping_state_publisher]: Robot initialized
+[planner_server-6] [INFO] [1796494942.724421456] [planner_server]: 
+[planner_server-6] 	planner_server lifecycle node launched. 
+[planner_server-6] 	Waiting on external lifecycle transitions to activate
+[planner_server-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-6] [INFO] [1796494942.732258106] [planner_server]: Creating
+[async_slam_toolbox_node-4] [INFO] [1796494942.732718145] [slam_toolbox]: Node using stack size 40000000
+[planner_server-6] [INFO] [1796494942.792557892] [global_costmap.global_costmap]: 
+[planner_server-6] 	global_costmap lifecycle node launched. 
+[planner_server-6] 	Waiting on external lifecycle transitions to activate
+[planner_server-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-6] [INFO] [1796494942.792996420] [global_costmap.global_costmap]: Creating Costmap
+[lifecycle_manager-7] [INFO] [1796494942.969255261] [parking_navigation_lifecycle]: Creating
+[lifecycle_manager-7] [INFO] [1796494942.986623447] [parking_navigation_lifecycle]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[lifecycle_manager-7] [INFO] [1796494942.992513135] [parking_navigation_lifecycle]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-7] [INFO] [1796494942.995924502] [parking_navigation_lifecycle]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-6] [INFO] [1796494942.999526599] [planner_server]: Configuring
+[planner_server-6] [INFO] [1796494942.999567738] [global_costmap.global_costmap]: Configuring
+[planner_server-6] [INFO] [1796494943.042847157] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-6] [INFO] [1796494943.051026286] [global_costmap.global_costmap]: Subscribing to the map topic (/navigation_map) with transient local durability
+[async_slam_toolbox_node-4] [INFO] [1796494943.054076785] [slam_toolbox]: Configuring
+[planner_server-6] [INFO] [1796494943.060204932] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-6] [INFO] [1796494943.060234652] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[planner_server-6] [INFO] [1796494943.060496341] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[planner_server-6] [INFO] [1796494943.063056252] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[planner_server-6] [INFO] [1796494943.063073221] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-6] [INFO] [1796494943.074951277] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[async_slam_toolbox_node-4] [INFO] [1796494943.077979366] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[async_slam_toolbox_node-4] [INFO] [1796494943.080375377] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[INFO] [launch.user]: [LifecycleLaunch] Slamtoolbox node is activating.
+[async_slam_toolbox_node-4] [INFO] [1796494943.173667078] [slam_toolbox]: Activating
+[planner_server-6] [INFO] [1796494943.178800379] [planner_server]: Created global planner plugin GridBased of type nav2_smac_planner::SmacPlannerHybrid
+[planner_server-6] [INFO] [1796494943.178854729] [planner_server]: Configuring GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796494943.191885850] [planner_server]: Even sized heuristic lookup table size set 160.000000, increasing size by 1 to make odd
+[python3-5] [INFO] [1796494943.744576907] [parking_map_support]: Navigation map adds 4.0 m of unknown border. Raw SLAM /map is preserved.
+[parameter_bridge-2] [INFO] [1796494944.038794288] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.044870786] [parking_mapping_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /robot/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.056387913] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.060385458] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/tf (gz.msgs.Pose_V) -> /tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.065478069] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.070337680] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.074935643] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.076022009] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan_low_front (gz.msgs.LaserScan) -> /scan_low_front (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.077278564] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan_low_rear (gz.msgs.LaserScan) -> /scan_low_rear (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.080922951] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/contacts (gz.msgs.Contacts) -> /bumper_contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796494944.085945542] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/evaluation_pose (gz.msgs.Odometry) -> /parking/evaluation_pose (nav_msgs/msg/Odometry)] (Lazy 0)
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="base_link"]/sensor[@name="low_front"]/gz_frame_id:/tmp/parking_static_9gls48yj.sdf:L14117]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="base_link"]/sensor[@name="low_rear"]/gz_frame_id:/tmp/parking_static_9gls48yj.sdf:L14140]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="lidar_link"]/sensor[@name="lidar"]/gz_frame_id:/tmp/parking_static_9gls48yj.sdf:L14466]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="lidar_link"]/sensor[@name="lidar"]/lidar/noise[@type="gaussian"]:/tmp/parking_static_9gls48yj.sdf:L14484]: XML Attribute[type] in element[noise] not defined in SDF.
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="camera_link"]/sensor[@name="front_camera"]/gz_frame_id:/tmp/parking_static_9gls48yj.sdf:L14512]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="imu_link"]/sensor[@name="imu"]/gz_frame_id:/tmp/parking_static_9gls48yj.sdf:L14550]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[python3-9] [INFO] [1796494944.535905832] [parking_mission]: Parking run evidence: /tmp/claude-1000/s/493598951006/scratchpad/cmp/runs/mine_S5_2/20261205T182224_488825Z
+[gz-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[async_slam_toolbox_node-4] Registering sensor: [Custom Described Lidar]
+[planner_server-6] [INFO] [1796494945.876213238] [planner_server]: Configured plugin GridBased of type SmacPlannerHybrid with maximum iterations 1000000, max on approach iterations 1000, and allowing unknown traversal. Tolerance 0.13.Using motion model: Reeds-Shepp.
+[planner_server-6] [INFO] [1796494945.876350497] [planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-7] [INFO] [1796494945.891432251] [parking_navigation_lifecycle]: [34m[1mActivating planner_server[0m[0m
+[planner_server-6] [INFO] [1796494945.891840679] [planner_server]: Activating
+[planner_server-6] [INFO] [1796494945.891865299] [global_costmap.global_costmap]: Activating
+[planner_server-6] [INFO] [1796494945.891873659] [global_costmap.global_costmap]: Checking transform
+[planner_server-6] [INFO] [1796494945.891926319] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to map to become available, tf error: Lookup would require extrapolation at time 0.136000, but only time 0.400000 is in the buffer, when looking up transform from frame [rear_axle] to frame [map]
+[planner_server-6] [INFO] [1796494946.392037772] [global_costmap.global_costmap]: start
+[parameter_bridge-2] [INFO] [1796494946.604468859] [parking_mapping_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[planner_server-6] [WARN] [1796494946.892447453] [nav2_costmap_2d]: Robot is out of bounds of the costmap
+[planner_server-6] [WARN] [1796494946.892525023] [global_costmap.global_costmap]: Sensor origin at (1.89, -0.00) is out of map bounds (0.00, 0.00) to (4.98, 4.98). The costmap cannot raytrace for it.
+[planner_server-6] [INFO] [1796494946.928910347] [planner_server]: Activating plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796494946.935550692] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-7] [INFO] [1796494947.050312094] [parking_navigation_lifecycle]: Server planner_server connected with bond.
+[lifecycle_manager-7] [INFO] [1796494947.050354674] [parking_navigation_lifecycle]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-7] [INFO] [1796494947.050364434] [parking_navigation_lifecycle]: [34m[1mCreating bond timer...[0m[0m
+[planner_server-6] [WARN] [1796494947.392747975] [global_costmap.global_costmap]: Sensor origin at (1.89, -0.00) is out of map bounds (0.00, 0.00) to (4.98, 4.98). The costmap cannot raytrace for it.
+[python3-9] [INFO] [1796494947.500138404] [parking_mission]: choosing: Laser, near-ground sensors, SLAM and planner are ready.
+[planner_server-6] [INFO] [1796494947.593901634] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 785 X 550 at 0.050000 m/pix
+[python3-9] [INFO] [1796494948.039860619] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494948.250841031] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796494952.392646087] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 786 X 796 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796494953.392227055] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 817 X 796 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796494954.392205751] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 842 X 796 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796494955.392201547] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 843 X 934 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796494956.392297693] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 843 X 934 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796494961.393359020] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 844 X 934 at 0.050000 m/pix
+[python3-9] [INFO] [1796494964.972019778] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796494966.310256582] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494966.312309874] [planner_server]: GridBased plugin failed to plan from (5.86, 0.00) to (13.86, 0.00): "Goal Coordinates of(13.855980, 0.000000) was outside bounds"
+[planner_server-6] [WARN] [1796494966.312697013] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494966.562501920] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494968.158959199] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494968.389498558] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494969.958685349] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494969.960266293] [planner_server]: GridBased plugin failed to plan from (5.86, 0.00) to (13.73, 1.39): "Goal Coordinates of(13.734442, 1.389185) was outside bounds"
+[planner_server-6] [WARN] [1796494969.960320413] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494970.093714115] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494971.674831641] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494971.676994123] [planner_server]: GridBased plugin failed to plan from (5.86, 0.00) to (13.73, -1.39): "Goal Coordinates of(13.734442, -1.389185) was outside bounds"
+[planner_server-6] [WARN] [1796494971.677045743] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494971.782079231] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494973.578129185] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494973.868170162] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494975.400468180] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494975.611914801] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494977.118606326] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494977.121404845] [planner_server]: GridBased plugin failed to plan from (5.86, 0.00) to (13.37, 2.74): "Goal Coordinates of(13.373521, 2.736161) was outside bounds"
+[planner_server-6] [WARN] [1796494977.121464195] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494977.230182549] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494977.805054003] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[python3-9] [INFO] [1796495003.610729250] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796495004.569166601] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796495005.407251872] [parking_mission]: executing_parking: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796495023.392227100] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 847 X 934 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495025.392202123] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 853 X 934 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495026.392391718] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 856 X 934 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495027.392194905] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 859 X 935 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495028.393492706] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 861 X 935 at 0.050000 m/pix
+[python3-8] [WARN] [1796495029.317147738] [parking_motion_guard]: Motion stopped: braking_clearance
+[planner_server-6] [INFO] [1796495029.392594216] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 864 X 935 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495030.392355283] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 866 X 935 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495032.392195236] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 869 X 935 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495033.393689677] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 870 X 936 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495057.392210762] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 870 X 1076 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495058.392271077] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 870 X 1077 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796495072.393386531] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 870 X 1078 at 0.050000 m/pix
+[python3-9] [INFO] [1796495076.747924352] [parking_mission]: verifying_park: Confirming position, heading and stable standstill.
+[python3-9] [INFO] [1796495080.726839505] [parking_mission]: parked: Parking bay, perpendicular reverse entry and standstill verified.
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [python3-9]: sending signal 'SIGINT' to process[python3-9]
+[INFO] [python3-8]: sending signal 'SIGINT' to process[python3-8]
+[INFO] [lifecycle_manager-7]: sending signal 'SIGINT' to process[lifecycle_manager-7]
+[INFO] [planner_server-6]: sending signal 'SIGINT' to process[planner_server-6]
+[INFO] [python3-5]: sending signal 'SIGINT' to process[python3-5]
+[INFO] [async_slam_toolbox_node-4]: sending signal 'SIGINT' to process[async_slam_toolbox_node-4]
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [parameter_bridge-2]: sending signal 'SIGINT' to process[parameter_bridge-2]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[lifecycle_manager-7] [INFO] [1796495085.337065432] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-7] [INFO] [1796495085.337144272] [parking_navigation_lifecycle]: Running Nav2 LifecycleManager rcl preshutdown (parking_navigation_lifecycle)
+[lifecycle_manager-7] [INFO] [1796495085.337178981] [parking_navigation_lifecycle]: [34m[1mTerminating bond timer...[0m[0m
+[planner_server-6] [INFO] [1796495085.339124834] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner_server-6] [INFO] [1796495085.339178264] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[planner_server-6] [INFO] [1796495085.339219243] [planner_server]: Deactivating
+[planner_server-6] [INFO] [1796495085.339252333] [global_costmap.global_costmap]: Deactivating
+[async_slam_toolbox_node-4] [INFO] [1796495085.341030987] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-3] [INFO] [1796495085.341737084] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-2] [INFO] [1796495085.344391664] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-7] [INFO] [1796495085.359297579] [parking_navigation_lifecycle]: Destroying parking_navigation_lifecycle
+[async_slam_toolbox_node-4] Unregistering sensor: Custom Described Lidar
+[python3-5] Traceback (most recent call last):
+[python3-5]   File "/tmp/claude-1000/s/493598951006/scratchpad/cmp-mine/parking_lot_sim/scripts/map_support.py", line 11, in <module>
+[python3-5]     main()
+[python3-5]   File "/tmp/claude-1000/s/493598951006/scratchpad/cmp-mine/parking_lot_sim/parking_system/integration/map_support.py", line 64, in main
+[python3-5]     rclpy.spin(node)
+[python3-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[python3-5]     executor.spin_once()
+[python3-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[python3-5]     self._spin_once_impl(timeout_sec)
+[python3-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[python3-5]     raise handler.exception()
+[python3-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[python3-5]     result = coro.send(None)
+[python3-5]              ^^^^^^^^^^^^^^^
+[python3-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[python3-5]     call_coroutine = take_from_wait_list(entity)
+[python3-5]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[python3-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+[python3-5]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[python3-5]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[python3-5] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[planner_server-6] [INFO] [1796495085.393315272] [planner_server]: Deactivating plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796495085.393368471] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-6] [INFO] [1796495085.404041782] [planner_server]: Cleaning up
+[planner_server-6] [INFO] [1796495085.421628496] [global_costmap.global_costmap]: Cleaning up
+[planner_server-6] [INFO] [1796495085.432947094] [planner_server]: Cleaning up plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796495085.433175763] [planner_server]: Destroying plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796495085.449504302] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-6] [INFO] [1796495085.453115748] [global_costmap.global_costmap]: Destroying
+[planner_server-6] [INFO] [1796495085.457702161] [planner_server]: Destroying
+[INFO] [lifecycle_manager-7]: process has finished cleanly [pid 114007]
+[INFO] [parameter_bridge-2]: process has finished cleanly [pid 113995]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 113998]
+[INFO] [async_slam_toolbox_node-4]: process has finished cleanly [pid 114000]
+[ERROR] [python3-5]: process has died [pid 114002, exit code 1, cmd '/usr/bin/python3 /tmp/claude-1000/s/493598951006/scratchpad/cmp-mine/parking_lot_sim/scripts/map_support.py'].
+[INFO] [planner_server-6]: process has finished cleanly [pid 114004]
+[INFO] [python3-8]: process has finished cleanly [pid 114009]
+[INFO] [python3-9]: process has finished cleanly [pid 114010]
+[INFO] [gz-1]: process has finished cleanly [pid 113993]

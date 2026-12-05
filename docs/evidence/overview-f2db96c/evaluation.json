@@ -1,0 +1,160 @@
+{
+  "mission_status": "parked",
+  "samples_with_gazebo_pose": 556,
+  "baseline_accepted_attempts": 2,
+  "sweep_outcomes": {
+    "planner_result_208": 1,
+    "accepted": 1
+  },
+  "braking_guard_samples": 1,
+  "reported_chassis_contact": false,
+  "opening_evidence_by_experiment_case": {
+    "1": [
+      {
+        "sim_s": 48.404,
+        "event": "opening_measured",
+        "measured_sim_s": 48.400000000000006,
+        "mouth_odom": [
+          30.74406683205329,
+          -3.667222184055279,
+          1.6282381570770315
+        ],
+        "result": "perpendicular_footprints_blocked",
+        "observed_width_m": 3.8399999141693115,
+        "required_width_m": 2.3200000000000003,
+        "final_samples": 18,
+        "final_blocked": 18,
+        "final_clear": 0,
+        "straight_sweeps_blocked": 0,
+        "mouth_world": [
+          -0.13510276742211835,
+          -12.565896527050882,
+          1.6384335479166618
+        ]
+      },
+      {
+        "sim_s": 56.138,
+        "event": "opening_measured",
+        "measured_sim_s": 56.1,
+        "mouth_odom": [
+          31.442318142637095,
+          -3.150184866017908,
+          1.306701943567508
+        ],
+        "result": "straight_reverse_probes_blocked",
+        "observed_width_m": 4.799999892711639,
+        "required_width_m": 2.3200000000000003,
+        "final_samples": 27,
+        "final_blocked": 24,
+        "final_clear": 3,
+        "straight_sweeps_blocked": 3,
+        "mouth_world": [
+          0.7302792485414515,
+          -11.901498579947557,
+          1.3747556889920491
+        ]
+      }
+    ],
+    "2": [
+      {
+        "sim_s": 89.261,
+        "event": "opening_measured",
+        "measured_sim_s": 89.10000000000001,
+        "mouth_odom": [
+          44.615178629464864,
+          -1.885451617377031,
+          1.5142093525205556
+        ],
+        "result": "straight_reverse_probes_blocked",
+        "observed_width_m": 3.1199999302625656,
+        "required_width_m": 2.3200000000000003,
+        "final_samples": 12,
+        "final_blocked": 4,
+        "final_clear": 8,
+        "straight_sweeps_blocked": 8,
+        "mouth_world": [
+          14.017412726328903,
+          -9.673811123266235,
+          1.6025399216274745
+        ]
+      },
+      {
+        "sim_s": 89.261,
+        "event": "opening_measured",
+        "measured_sim_s": 89.10000000000001,
+        "mouth_odom": [
+          43.25657059109403,
+          -2.5296442104798498,
+          1.5142093525205556
+        ],
+        "result": "straight_reverse_probes_blocked",
+        "observed_width_m": 5.819999869912863,
+        "required_width_m": 2.3200000000000003,
+        "final_samples": 33,
+        "final_blocked": 27,
+        "final_clear": 6,
+        "straight_sweeps_blocked": 6,
+        "mouth_world": [
+          12.720929302379284,
+          -10.435342889089728,
+          1.6025399216274745
+        ]
+      }
+    ],
+    "4": []
+  },
+  "started_at_overview_entrance": true,
+  "world_error_from_start_alignment_m": 1.7940543179302844,
+  "world_heading_error_from_start_alignment_deg": 1.3739601691156529,
+  "world_position_error_m": 0.21530342997055293,
+  "world_heading_error_deg": 2.0830869930535063,
+  "final_world_rear_pose": [
+    15.496597311663914,
+    15.383054313819606,
+    -1.5722082054587256
+  ],
+  "matched_reference_zones": [
+    "S6"
+  ],
+  "sampled_pedestrian_corridor_clearance_m": 0.0,
+  "route_angular_extent_deg": 208.5666914747427,
+  "sampled_static_clearance_m": 0.17072494189578974,
+  "limiting_static_object": "car_C12",
+  "navigation_localization": {
+    "alignment": "Initial SLAM navigation pose aligned to Gazebo; includes map distortion after startup",
+    "markov_to_particle_handoffs": 1,
+    "particle_navigation_activations": 4,
+    "particle_relocalizations": 0,
+    "particle_samples": 467,
+    "position_rmse_m": 0.07628593694128803,
+    "heading_rmse_deg": 0.4052896322505962
+  },
+  "recorded_forward_speed_peaks_m_s": {
+    "executing_survey": 1.7437536623027472
+  },
+  "demonstration": {
+    "course_mode": "explore",
+    "first_commit_sim_s": 137.069,
+    "time_to_first_parking_commit_s": 135.76899999999998,
+    "survey_distance_m": 73.04935523069152,
+    "survey_interruptions": 0,
+    "candidate_confirmations": 2,
+    "moving_obstacle_rejections": 0,
+    "checks": {
+      "committed_during_live_exploration": true,
+      "markov_seeded_particle_navigation_before_parking": true,
+      "recorded_reverse_motion": true,
+      "parked_inside_reference_bay": false,
+      "independent_position_and_heading": true,
+      "stationary_at_finish": true,
+      "saved_observed_map": true,
+      "recorded_clearance_without_contact": true,
+      "started_without_map_or_route": true,
+      "used_sensor_generated_survey_path": true,
+      "started_at_overview_entrance": true,
+      "no_complete_extra_circuit": true,
+      "clear_of_entire_pedestrian_corridor": false
+    },
+    "passed": false
+  }
+}

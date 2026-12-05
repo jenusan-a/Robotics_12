@@ -1,0 +1,46 @@
+{"sim_s": 0.813, "event": "choosing", "detail": "Laser, near-ground sensors, SLAM and planner are ready."}
+{"sim_s": 0.813, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 1.513, "event": "survey_target_rejected", "goal": [7.99999999999999, -6.53952175096018e-23, -8.17440218870023e-24], "reason": "planner_result_204"}
+{"sim_s": 1.513, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 1.8, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 2.555, "event": "survey_target_rejected", "goal": [5.999999999999989, -5.2509895680015694e-23, -8.751649280002623e-24], "reason": "planner_result_204"}
+{"sim_s": 2.555, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 2.921, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 3.633, "event": "survey_target_rejected", "goal": [7.8784620240976535, 1.3891854213354426, 0.17453292519943295], "reason": "planner_result_204"}
+{"sim_s": 3.633, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 3.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 4.635, "event": "survey_target_rejected", "goal": [7.8784620240976535, -1.3891854213354426, -0.17453292519943295], "reason": "planner_result_204"}
+{"sim_s": 4.635, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 4.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 5.628, "event": "survey_target_rejected", "goal": [5.908846518073237, 1.041889066001582, 0.17453292519943295], "reason": "planner_result_204"}
+{"sim_s": 5.628, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 5.914, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 6.594, "event": "survey_target_rejected", "goal": [5.908846518073237, -1.041889066001582, -0.17453292519943295], "reason": "planner_result_204"}
+{"sim_s": 6.594, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 6.9, "event": "planning_survey", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 7.662, "event": "survey_target_rejected", "goal": [7.517540966287257, 2.7361611466053497, 0.3490658503988659], "reason": "planner_result_204"}
+{"sim_s": 7.662, "event": "choosing", "detail": "planner_result_204"}
+{"sim_s": 8.025, "event": "executing_recovery", "detail": "Move slowly through observed clear space before choosing another route."}
+{"sim_s": 16.2, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 16.422, "event": "planning_parking", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 18.829, "event": "comparison", "goal": [-5.326797262673064, 4.8145273472354555, -1.5733419878284651], "final_pose_only": true, "swept_path": "accepted", "direction_changes": 4, "staged_reverse": false}
+{"sim_s": 18.829, "event": "executing_parking", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 20.55, "event": "map_frame_correction", "shift_m": 0.051, "heading_deg": 0.4}
+{"sim_s": 25.302, "event": "direction_change", "stopped_v": -0.01492150415897033}
+{"sim_s": 28.6, "event": "execution_interrupted", "task": "parking", "reason": "tracking_error"}
+{"sim_s": 28.6, "event": "choosing", "detail": "tracking_error"}
+{"sim_s": 29.2, "event": "planning_parking", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 30.269, "event": "comparison", "goal": [-4.606799595612238, 4.812694473270911, -1.5733419878284651], "final_pose_only": true, "swept_path": "accepted", "direction_changes": 1, "staged_reverse": false}
+{"sim_s": 30.269, "event": "executing_parking", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 32.627, "event": "direction_change", "stopped_v": 0.0017317618587329678}
+{"sim_s": 34.35, "event": "map_frame_correction", "shift_m": 0.088, "heading_deg": 0.4}
+{"sim_s": 48.1, "event": "execution_interrupted", "task": "parking", "reason": "tracking_error"}
+{"sim_s": 48.1, "event": "choosing", "detail": "tracking_error"}
+{"sim_s": 48.816, "event": "executing_recovery", "detail": "Retrace a short, observed portion of the previous route."}
+{"sim_s": 62.1, "event": "choosing", "detail": "Survey waypoint reached."}
+{"sim_s": 62.306, "event": "planning_parking", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 63.044, "event": "comparison", "goal": [-5.269108829551957, 5.627540634766353, -1.5464199677081085], "final_pose_only": true, "swept_path": "accepted", "direction_changes": 1, "staged_reverse": false}
+{"sim_s": 63.044, "event": "executing_parking", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 63.1, "event": "direction_change", "stopped_v": 0.0}
+{"sim_s": 75.3, "event": "verifying_park", "detail": "Confirming position, heading and stable standstill."}
+{"sim_s": 76.902, "event": "parked", "detail": "Parking bay, perpendicular reverse entry and standstill verified."}

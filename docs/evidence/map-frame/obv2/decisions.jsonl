@@ -1,0 +1,8 @@
+{"sim_s": 0.5, "event": "choosing", "detail": "Laser, near-ground sensors, SLAM and planner are ready."}
+{"sim_s": 0.5, "event": "planning_parking", "detail": "The vehicle is held while the route is planned."}
+{"sim_s": 1.018, "event": "comparison", "goal": [-0.0664819015667566, 6.000165010794626, -1.5730493112668595], "final_pose_only": true, "swept_path": "accepted", "direction_changes": 2, "staged_reverse": false}
+{"sim_s": 1.018, "event": "executing_parking", "detail": "Path accepted after full-footprint inspection."}
+{"sim_s": 1.1, "event": "direction_change", "stopped_v": -6.368487728485435e-16}
+{"sim_s": 10.4, "event": "direction_change", "stopped_v": 0.01506025829904198}
+{"sim_s": 33.0, "event": "verifying_park", "detail": "Confirming position, heading and stable standstill."}
+{"sim_s": 34.6, "event": "parked", "detail": "Parking bay, perpendicular reverse entry and standstill verified."}

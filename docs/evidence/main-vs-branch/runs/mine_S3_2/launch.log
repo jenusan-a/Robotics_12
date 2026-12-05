@@ -1,0 +1,664 @@
+Runtime dependencies and bundled scene resources are available.
+Starting Gazebo, SLAM and autonomous parking. Stop this terminal with Ctrl+C.
+[INFO] [launch]: All log files can be found below /home/jenusan/.ros/log/2026-12-05-17-56-23-664533-toolbx-80659
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: Attaching mapping to the existing Gazebo world; no world is spawned.
+[INFO] [gz-1]: process started with pid [80933]
+[INFO] [parameter_bridge-2]: process started with pid [80934]
+[INFO] [robot_state_publisher-3]: process started with pid [80941]
+[INFO] [async_slam_toolbox_node-4]: process started with pid [80949]
+[INFO] [python3-5]: process started with pid [80963]
+[INFO] [planner_server-6]: process started with pid [80964]
+[INFO] [lifecycle_manager-7]: process started with pid [80966]
+[INFO] [python3-8]: process started with pid [80980]
+[INFO] [python3-9]: process started with pid [80985]
+[robot_state_publisher-3] [INFO] [1796493384.213169028] [parking_mapping_state_publisher]: Robot initialized
+[planner_server-6] [INFO] [1796493384.246155795] [planner_server]: 
+[planner_server-6] 	planner_server lifecycle node launched. 
+[planner_server-6] 	Waiting on external lifecycle transitions to activate
+[planner_server-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-6] [INFO] [1796493384.251881674] [planner_server]: Creating
+[lifecycle_manager-7] [INFO] [1796493384.271624291] [parking_navigation_lifecycle]: Creating
+[planner_server-6] [INFO] [1796493384.275532726] [global_costmap.global_costmap]: 
+[planner_server-6] 	global_costmap lifecycle node launched. 
+[planner_server-6] 	Waiting on external lifecycle transitions to activate
+[planner_server-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-6] [INFO] [1796493384.275982154] [global_costmap.global_costmap]: Creating Costmap
+[lifecycle_manager-7] [INFO] [1796493384.283830655] [parking_navigation_lifecycle]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[lifecycle_manager-7] [INFO] [1796493384.291365747] [parking_navigation_lifecycle]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-7] [INFO] [1796493384.291414177] [parking_navigation_lifecycle]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-6] [INFO] [1796493384.294609605] [planner_server]: Configuring
+[planner_server-6] [INFO] [1796493384.294644005] [global_costmap.global_costmap]: Configuring
+[planner_server-6] [INFO] [1796493384.308002095] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-6] [INFO] [1796493384.320749158] [global_costmap.global_costmap]: Subscribing to the map topic (/navigation_map) with transient local durability
+[async_slam_toolbox_node-4] [INFO] [1796493384.330055203] [slam_toolbox]: Node using stack size 40000000
+[planner_server-6] [INFO] [1796493384.333374031] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-6] [INFO] [1796493384.333403151] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[planner_server-6] [INFO] [1796493384.335915132] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[planner_server-6] [INFO] [1796493384.344816719] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[planner_server-6] [INFO] [1796493384.344848648] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-6] [INFO] [1796493384.346629302] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-6] [INFO] [1796493384.397164914] [planner_server]: Created global planner plugin GridBased of type nav2_smac_planner::SmacPlannerHybrid
+[planner_server-6] [INFO] [1796493384.400636581] [planner_server]: Configuring GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796493384.402133006] [planner_server]: Even sized heuristic lookup table size set 160.000000, increasing size by 1 to make odd
+[async_slam_toolbox_node-4] [INFO] [1796493384.541967356] [slam_toolbox]: Configuring
+[async_slam_toolbox_node-4] [INFO] [1796493384.572055304] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[async_slam_toolbox_node-4] [INFO] [1796493384.575755040] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[INFO] [launch.user]: [LifecycleLaunch] Slamtoolbox node is activating.
+[async_slam_toolbox_node-4] [INFO] [1796493384.656952389] [slam_toolbox]: Activating
+[parameter_bridge-2] [INFO] [1796493385.341429225] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.342872589] [parking_mapping_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /robot/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.350412941] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.352737253] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/tf (gz.msgs.Pose_V) -> /tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.358105023] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.364201950] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.364930137] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.365869434] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan_low_front (gz.msgs.LaserScan) -> /scan_low_front (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.367699167] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/scan_low_rear (gz.msgs.LaserScan) -> /scan_low_rear (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.370440767] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/contacts (gz.msgs.Contacts) -> /bumper_contacts (ros_gz_interfaces/msg/Contacts)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796493385.375703257] [parking_mapping_bridge]: Creating GZ->ROS Bridge: [/robot/evaluation_pose (gz.msgs.Odometry) -> /parking/evaluation_pose (nav_msgs/msg/Odometry)] (Lazy 0)
+[python3-5] [INFO] [1796493385.606508920] [parking_map_support]: Navigation map adds 4.0 m of unknown border. Raw SLAM /map is preserved.
+[python3-9] [INFO] [1796493385.900967885] [parking_mission]: Parking run evidence: /tmp/claude-1000/s/493598951006/scratchpad/cmp/runs/mine_S3_2/20261205T175625_823438Z
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="base_link"]/sensor[@name="low_front"]/gz_frame_id:/tmp/parking_static_0r90ex89.sdf:L14117]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="base_link"]/sensor[@name="low_rear"]/gz_frame_id:/tmp/parking_static_0r90ex89.sdf:L14140]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="lidar_link"]/sensor[@name="lidar"]/gz_frame_id:/tmp/parking_static_0r90ex89.sdf:L14466]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="lidar_link"]/sensor[@name="lidar"]/lidar/noise[@type="gaussian"]:/tmp/parking_static_0r90ex89.sdf:L14484]: XML Attribute[type] in element[noise] not defined in SDF.
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="camera_link"]/sensor[@name="front_camera"]/gz_frame_id:/tmp/parking_static_0r90ex89.sdf:L14512]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/world[@name="parking_lot"]/model[@name="parking_robot"]/link[@name="imu_link"]/sensor[@name="imu"]/gz_frame_id:/tmp/parking_static_0r90ex89.sdf:L14550]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[planner_server-6] [INFO] [1796493387.291995966] [planner_server]: Configured plugin GridBased of type SmacPlannerHybrid with maximum iterations 1000000, max on approach iterations 1000, and allowing unknown traversal. Tolerance 0.13.Using motion model: Reeds-Shepp.
+[planner_server-6] [INFO] [1796493387.292039376] [planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-7] [INFO] [1796493387.301366611] [parking_navigation_lifecycle]: [34m[1mActivating planner_server[0m[0m
+[planner_server-6] [INFO] [1796493387.301572850] [planner_server]: Activating
+[planner_server-6] [INFO] [1796493387.301598810] [global_costmap.global_costmap]: Activating
+[planner_server-6] [INFO] [1796493387.301605260] [global_costmap.global_costmap]: Checking transform
+[planner_server-6] [INFO] [1796493387.301629780] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[gz-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[async_slam_toolbox_node-4] Registering sensor: [Custom Described Lidar]
+[planner_server-6] [INFO] [1796493387.802354169] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to map to become available, tf error: Lookup would require extrapolation at time 0.170000, but only time 0.400000 is in the buffer, when looking up transform from frame [rear_axle] to frame [map]
+[planner_server-6] [INFO] [1796493388.301716953] [global_costmap.global_costmap]: Timed out waiting for transform from rear_axle to map to become available, tf error: Lookup would require extrapolation at time 0.170000, but only time 0.400000 is in the buffer, when looking up transform from frame [rear_axle] to frame [map]
+[parameter_bridge-2] [INFO] [1796493388.536871479] [parking_mapping_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[planner_server-6] [INFO] [1796493388.690044350] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 891 X 710 at 0.050000 m/pix
+[python3-9] [INFO] [1796493388.694705192] [parking_mission]: choosing: Laser, near-ground sensors, SLAM and planner are ready.
+[planner_server-6] [INFO] [1796493388.801793934] [global_costmap.global_costmap]: start
+[planner_server-6] [INFO] [1796493389.352708287] [planner_server]: Activating plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796493389.354210472] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[python3-9] [INFO] [1796493389.401345947] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[lifecycle_manager-7] [INFO] [1796493389.464974160] [parking_navigation_lifecycle]: Server planner_server connected with bond.
+[lifecycle_manager-7] [INFO] [1796493389.465014520] [parking_navigation_lifecycle]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-7] [INFO] [1796493389.465027260] [parking_navigation_lifecycle]: [34m[1mCreating bond timer...[0m[0m
+[python3-9] [INFO] [1796493389.674163272] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493390.950306160] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493391.165083091] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493392.547795413] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493392.848389866] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493394.161481586] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493394.471329014] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796493397.802638494] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 898 X 710 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493398.803560514] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 900 X 711 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493399.805798269] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 937 X 924 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493400.803393181] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 978 X 924 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493401.802639768] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 987 X 929 at 0.050000 m/pix
+[python3-8] [WARN] [1796493404.779834193] [parking_motion_guard]: Motion stopped: braking_clearance
+[planner_server-6] [INFO] [1796493405.803372159] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 987 X 929 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493407.802531589] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 987 X 929 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493411.802473284] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 987 X 936 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493413.802473561] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 987 X 936 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493415.802693287] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 988 X 936 at 0.050000 m/pix
+[python3-9] [INFO] [1796493419.308493558] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493420.322375020] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493420.682133303] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796493422.802498513] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 988 X 936 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493426.803466954] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 988 X 938 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493430.803343038] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 988 X 940 at 0.050000 m/pix
+[python3-9] [INFO] [1796493437.661867129] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493438.923474040] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493439.167482933] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493440.356025516] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493442.448013141] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493443.573431349] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493445.032857425] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493446.254709864] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493448.025317593] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493449.315425029] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493449.510113645] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493450.687775289] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493450.953854240] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493452.188439271] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493452.488537806] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493453.769813334] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493454.138990922] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[python3-8] [WARN] [1796493458.210858209] [parking_motion_guard]: Motion stopped: braking_clearance
+[python3-8] [WARN] [1796493466.122641536] [parking_motion_guard]: Motion stopped: braking_clearance
+[python3-8] [WARN] [1796493473.321752881] [parking_motion_guard]: Motion stopped: braking_clearance
+[python3-8] [WARN] [1796493475.530914961] [parking_motion_guard]: Motion stopped: braking_clearance
+[python3-9] [INFO] [1796493484.797739531] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493486.232826258] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493486.572832604] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796493495.034672146] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1000 X 940 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493497.034626063] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1001 X 940 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493503.035424372] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1002 X 1078 at 0.050000 m/pix
+[python3-9] [INFO] [1796493506.846079740] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493508.440255405] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493508.444098401] [planner_server]: GridBased plugin failed to plan from (26.99, 3.75) to (34.99, 3.94): "Goal Coordinates of(34.991407, 3.940998) was outside bounds"
+[planner_server-6] [WARN] [1796493508.444160381] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493508.450346327] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493510.013707247] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493510.273090393] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493511.774338044] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493511.777475692] [planner_server]: GridBased plugin failed to plan from (26.99, 3.75) to (34.84, 5.33): "Goal Coordinates of(34.836132, 5.326818) was outside bounds"
+[planner_server-6] [WARN] [1796493511.777531952] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493511.888678399] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493513.346147852] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493513.351234903] [planner_server]: GridBased plugin failed to plan from (26.99, 3.75) to (34.90, 2.55): "Goal Coordinates of(34.903679, 2.549268) was outside bounds"
+[planner_server-6] [WARN] [1796493513.351321083] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493513.369683775] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493514.934085701] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493515.075104517] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493516.817113793] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493516.817888460] [planner_server]: GridBased plugin failed to plan from (26.99, 3.75) to (34.44, 6.66): "Goal Coordinates of(34.442570, 6.664621) was outside bounds"
+[planner_server-6] [WARN] [1796493516.817937560] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493516.938570481] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493518.846354951] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493518.847491807] [planner_server]: GridBased plugin failed to plan from (26.99, 3.75) to (34.58, 1.19): "Goal Coordinates of(34.575612, 1.193916) was outside bounds"
+[planner_server-6] [WARN] [1796493518.847545617] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493518.856689973] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493519.958363439] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[planner_server-6] [INFO] [1796493526.034585377] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1002 X 1080 at 0.050000 m/pix
+[python3-9] [INFO] [1796493546.889893909] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493548.219757807] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493551.412338412] [planner_server]: GridBased plugin failed to plan from (23.64, 3.67) to (22.34, -2.32): "no valid path found"
+[planner_server-6] [WARN] [1796493551.412406931] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493551.416155338] [parking_mission]: choosing: planner_result_208
+[python3-9] [INFO] [1796493552.685765919] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493555.754323585] [planner_server]: GridBased plugin failed to plan from (23.64, 3.67) to (22.36, -1.53): "no valid path found"
+[planner_server-6] [WARN] [1796493555.754940533] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493555.757128284] [parking_mission]: choosing: planner_result_208
+[python3-9] [INFO] [1796493557.653416327] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493558.035758946] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796493567.296034331] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1002 X 1081 at 0.050000 m/pix
+[python3-8] [WARN] [1796493568.182920905] [parking_motion_guard]: Motion stopped: braking_clearance
+[planner_server-6] [INFO] [1796493572.295600380] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1009 X 1081 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493572.795749152] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1016 X 1081 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493575.295547631] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1025 X 1081 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493575.795586993] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1029 X 1081 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493577.296647874] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1033 X 1081 at 0.050000 m/pix
+[planner_server-6] [INFO] [1796493578.295647861] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1038 X 1081 at 0.050000 m/pix
+[python3-8] [WARN] [1796493579.029690742] [parking_motion_guard]: Motion stopped: braking_clearance
+[python3-9] [INFO] [1796493594.558095602] [parking_mission]: choosing: braking_clearance
+[python3-9] [INFO] [1796493596.200508278] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[python3-9] [INFO] [1796493623.246840282] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493624.733895985] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493625.004751169] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493626.605677049] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493626.906489081] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493628.562849695] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493631.749714751] [planner_server]: GridBased plugin failed to plan from (26.29, 4.64) to (22.34, -2.32): "no valid path found"
+[planner_server-6] [WARN] [1796493631.750097600] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493631.751977113] [parking_mission]: choosing: planner_result_208
+[python3-9] [INFO] [1796493633.366593922] [parking_mission]: planning_parking: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493636.577241900] [planner_server]: GridBased plugin failed to plan from (26.29, 4.64) to (22.35, -1.52): "no valid path found"
+[planner_server-6] [WARN] [1796493636.577340100] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493636.585890178] [parking_mission]: choosing: planner_result_208
+[python3-9] [INFO] [1796493638.133430817] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493638.436815539] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796493643.114903403] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1038 X 1082 at 0.050000 m/pix
+[python3-9] [INFO] [1796493653.466676772] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493655.002034375] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493655.364341329] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796493659.115358298] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1038 X 1083 at 0.050000 m/pix
+[python3-8] [WARN] [1796493660.950729387] [parking_motion_guard]: Motion stopped: braking_clearance
+[planner_server-6] [INFO] [1796493668.115337230] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1038 X 1084 at 0.050000 m/pix
+[python3-9] [INFO] [1796493678.275564117] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493680.096844065] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493680.260943226] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493681.839220957] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493681.998226326] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[planner_server-6] [INFO] [1796493686.114652611] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1038 X 1085 at 0.050000 m/pix
+[python3-8] [WARN] [1796493688.015121755] [parking_motion_guard]: Motion stopped: braking_clearance
+[python3-9] [INFO] [1796493693.938637928] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493695.402087552] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493695.588958931] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493697.188541096] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493697.338433177] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493698.916274030] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493699.217502598] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493700.824398786] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493701.160697868] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493702.854705344] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493705.916674856] [planner_server]: GridBased plugin failed to plan from (29.62, 20.51) to (25.31, 24.68): "no valid path found"
+[planner_server-6] [WARN] [1796493705.918319400] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493705.919636975] [parking_mission]: choosing: planner_result_208
+[python3-9] [INFO] [1796493707.532572272] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493707.943889064] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493709.610707838] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493709.825062487] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493710.546520376] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[python3-9] [INFO] [1796493731.397365924] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493732.886954334] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493733.148303245] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[python3-8] [WARN] [1796493741.175736692] [parking_motion_guard]: Motion stopped: braking_clearance
+[python3-8] [WARN] [1796493745.439635997] [parking_motion_guard]: Motion stopped: braking_clearance
+[planner_server-6] [INFO] [1796493746.954519856] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 1038 X 1086 at 0.050000 m/pix
+[python3-8] [WARN] [1796493748.543573149] [parking_motion_guard]: Motion stopped: braking_clearance
+[python3-9] [INFO] [1796493750.084913342] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493751.544061532] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493751.748526517] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493753.294840863] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493753.522470085] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493755.156045388] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493755.405843981] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493757.038854335] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493757.278496535] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493758.925560389] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493759.046200795] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493760.627410776] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493760.631567681] [planner_server]: GridBased plugin failed to plan from (30.07, 24.96) to (35.53, 30.81): "Goal Coordinates of(35.528362, 30.805495) was outside bounds"
+[planner_server-6] [WARN] [1796493760.631671671] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493760.637158991] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493762.192562464] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493762.468929892] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493764.063893983] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493764.292726391] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493765.086152571] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[python3-9] [INFO] [1796493787.141200454] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493788.661561223] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493789.029831900] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493790.770716797] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493790.771696294] [planner_server]: GridBased plugin failed to plan from (29.97, 21.50) to (35.50, 27.28): "Goal Coordinates of(35.504644, 27.283781) was outside bounds"
+[planner_server-6] [WARN] [1796493790.771743823] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493790.779447136] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493792.307759636] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493792.560198840] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493794.187459025] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493794.188549761] [planner_server]: GridBased plugin failed to plan from (29.97, 21.50) to (35.50, 27.28): "Goal Coordinates of(35.504644, 27.283781) was outside bounds"
+[planner_server-6] [WARN] [1796493794.188597071] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493794.193994181] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493795.948619409] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493796.266594037] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493797.978876307] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493798.108926440] [parking_mission]: executing_survey: Path accepted after full-footprint inspection.
+[python3-9] [INFO] [1796493808.983683660] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493810.735359378] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493811.058036299] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493812.909675848] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493813.135634967] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493814.867772835] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493815.163085774] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493816.855326877] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493817.138241680] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493818.954602326] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493819.120320961] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493820.793898470] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493820.795083315] [planner_server]: GridBased plugin failed to plan from (30.06, 24.61) to (35.64, 30.34): "Goal Coordinates of(35.642929, 30.339186) was outside bounds"
+[planner_server-6] [WARN] [1796493820.795127605] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493820.800218377] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493822.508645651] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493822.836745762] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493823.700804029] [parking_mission]: executing_recovery: Move slowly through observed clear space before choosing another route.
+[python3-9] [INFO] [1796493838.491934942] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493839.968445698] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493840.303174476] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493842.094299113] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493842.290941197] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493844.103469116] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493844.104673052] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (35.62, 28.14): "Goal Coordinates of(35.620686, 28.143618) was outside bounds"
+[planner_server-6] [WARN] [1796493844.104719432] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493844.110543411] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493845.911768881] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493846.203749433] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493848.175875129] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493848.178800869] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (35.62, 28.14): "Goal Coordinates of(35.620686, 28.143618) was outside bounds"
+[planner_server-6] [WARN] [1796493848.178855878] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493848.187644957] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493849.876212672] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493850.186288258] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493851.972396763] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493852.007670206] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (36.75, 26.73): "Goal Coordinates of(36.751467, 26.728710) was outside bounds"
+[planner_server-6] [WARN] [1796493852.007727806] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493852.009237530] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493853.548109573] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493853.549314329] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (35.06, 25.66): "Goal Coordinates of(35.057807, 25.664982) was outside bounds"
+[planner_server-6] [WARN] [1796493853.549484358] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493853.657642550] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493855.360889792] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493855.362427037] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (36.75, 26.73): "Goal Coordinates of(36.751467, 26.728710) was outside bounds"
+[planner_server-6] [WARN] [1796493855.362471696] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493855.370093739] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493857.122554434] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493857.123619501] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (35.06, 25.66): "Goal Coordinates of(35.057807, 25.664982) was outside bounds"
+[planner_server-6] [WARN] [1796493857.123673920] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493857.128816552] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493858.649457050] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493859.002677751] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493860.596516887] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493861.050408936] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493862.685699993] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493862.686728929] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (37.62, 24.83): "Goal Coordinates of(37.621879, 24.830321) was outside bounds"
+[planner_server-6] [WARN] [1796493862.686778119] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493862.693829064] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493864.287324890] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493867.339811816] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (24.45, 24.81): "no valid path found"
+[planner_server-6] [WARN] [1796493867.339871856] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493867.341842899] [parking_mission]: choosing: planner_result_208
+[python3-9] [INFO] [1796493869.007220957] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493869.029981325] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (35.71, 24.24): "Goal Coordinates of(35.710616, 24.241191) was outside bounds"
+[planner_server-6] [WARN] [1796493869.030044785] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493869.118143529] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493870.748026255] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493871.098588415] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493872.731913919] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493873.392277387] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493875.102743413] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493875.103893959] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (37.62, 24.83): "Goal Coordinates of(37.621879, 24.830321) was outside bounds"
+[planner_server-6] [WARN] [1796493875.103977849] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493875.111634141] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493876.652974575] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493879.700043261] [planner_server]: GridBased plugin failed to plan from (29.98, 22.47) to (24.45, 24.81): "no valid path found"
+[planner_server-6] [WARN] [1796493879.700108190] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493879.701769505] [parking_mission]: choosing: planner_result_208
+[python3-9] [INFO] [1796493880.423635642] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[python3-9] [INFO] [1796493892.174614895] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493893.640930828] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493893.947930965] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493895.597140871] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493895.829322408] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493897.371491969] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493897.604385472] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493899.166956689] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493899.420848878] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493901.031746681] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493901.240924250] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493902.841246632] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493902.842726697] [planner_server]: GridBased plugin failed to plan from (30.05, 24.25) to (35.66, 29.96): "Goal Coordinates of(35.656204, 29.955001) was outside bounds"
+[planner_server-6] [WARN] [1796493902.842774917] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493902.849401763] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493904.443662877] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493904.713060379] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493906.372690798] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493906.650968179] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493908.401151942] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493908.407800248] [planner_server]: GridBased plugin failed to plan from (30.05, 24.25) to (35.66, 29.96): "Goal Coordinates of(35.656204, 29.955001) was outside bounds"
+[planner_server-6] [WARN] [1796493908.408278526] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493908.413712157] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493910.122599679] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493910.434184960] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493912.011831523] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493912.351465394] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493913.956851547] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493914.148716398] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493915.837790151] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493915.838543559] [planner_server]: GridBased plugin failed to plan from (30.05, 24.25) to (36.80, 28.55): "Goal Coordinates of(36.795115, 28.546628) was outside bounds"
+[planner_server-6] [WARN] [1796493915.838605508] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493915.847329787] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493917.602379313] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493917.603487329] [planner_server]: GridBased plugin failed to plan from (30.05, 24.25) to (35.11, 27.47): "Goal Coordinates of(35.107610, 27.473163) was outside bounds"
+[planner_server-6] [WARN] [1796493917.603947628] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493917.726949616] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493919.375509044] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493919.560712179] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493921.120240588] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493921.120983445] [planner_server]: GridBased plugin failed to plan from (30.05, 24.25) to (36.80, 28.55): "Goal Coordinates of(36.795115, 28.546628) was outside bounds"
+[planner_server-6] [WARN] [1796493921.121019665] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493921.228269210] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493922.863500156] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493922.864626012] [planner_server]: GridBased plugin failed to plan from (30.05, 24.25) to (35.11, 27.47): "Goal Coordinates of(35.107610, 27.473163) was outside bounds"
+[planner_server-6] [WARN] [1796493922.864696602] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493922.986679124] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493924.599865600] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493924.928809508] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493926.534473961] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493926.782441570] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493928.293202094] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493928.302821219] [planner_server]: GridBased plugin failed to plan from (30.05, 24.25) to (37.68, 26.65): "Goal Coordinates of(37.676447, 26.653285) was outside bounds"
+[planner_server-6] [WARN] [1796493928.302883339] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493928.307611322] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493929.801941245] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493930.037455809] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493931.652698377] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493931.893965251] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493933.527778633] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493933.742248622] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493934.455967209] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[python3-9] [INFO] [1796493944.293305245] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493945.753712980] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493946.021363838] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493947.660267411] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493947.913094673] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493949.507680186] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493949.508730852] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (35.65, 28.43): "Goal Coordinates of(35.649414, 28.434139) was outside bounds"
+[planner_server-6] [WARN] [1796493949.508788502] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493949.514811950] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493951.193087862] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493951.349743510] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493952.971906413] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493952.974694763] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (35.65, 28.43): "Goal Coordinates of(35.649414, 28.434139) was outside bounds"
+[planner_server-6] [WARN] [1796493952.974742143] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493952.981682688] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493954.719391906] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493955.090255434] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493956.674756283] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493956.677939072] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (36.78, 27.02): "Goal Coordinates of(36.776520, 27.016301) was outside bounds"
+[planner_server-6] [WARN] [1796493956.677984512] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493956.683270413] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493958.161677393] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493958.162578349] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (35.08, 25.96): "Goal Coordinates of(35.080106, 25.956971) was outside bounds"
+[planner_server-6] [WARN] [1796493958.162618559] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493958.298097423] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493959.956932414] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493959.959345236] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (36.78, 27.02): "Goal Coordinates of(36.776520, 27.016301) was outside bounds"
+[planner_server-6] [WARN] [1796493959.959393886] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493959.966934188] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493961.806257282] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493962.113354889] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493963.857788003] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493963.859756776] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (35.08, 25.96): "Goal Coordinates of(35.080106, 25.956971) was outside bounds"
+[planner_server-6] [WARN] [1796493963.860323884] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493963.866455702] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493965.600474214] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493965.940628942] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493967.844800503] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493968.218458821] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493969.740006456] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493969.782910171] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (37.64, 25.12): "Goal Coordinates of(37.642004, 25.115661) was outside bounds"
+[planner_server-6] [WARN] [1796493969.782972901] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493969.784955344] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493971.297275952] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493974.320325764] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (24.47, 25.13): "no valid path found"
+[planner_server-6] [WARN] [1796493974.320381054] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493974.322644036] [parking_mission]: choosing: planner_result_208
+[python3-9] [INFO] [1796493976.015870244] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493976.033046392] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (35.73, 24.53): "Goal Coordinates of(35.729219, 24.531491) was outside bounds"
+[planner_server-6] [WARN] [1796493976.033102662] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493976.035774322] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493977.911714154] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493978.301396545] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493979.866229974] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493980.747839998] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493982.532451868] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493982.533816203] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (37.64, 25.12): "Goal Coordinates of(37.642004, 25.115661) was outside bounds"
+[planner_server-6] [WARN] [1796493982.533860273] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493982.540030481] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493984.294930907] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493984.693510876] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493986.379653420] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796493986.389637354] [planner_server]: GridBased plugin failed to plan from (29.99, 22.78) to (35.65, 28.43): "Goal Coordinates of(35.649414, 28.434139) was outside bounds"
+[planner_server-6] [WARN] [1796493986.389704843] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796493986.485058501] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796493988.268198586] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493988.467772529] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796493989.245908254] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[python3-9] [INFO] [1796493997.142197952] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796493998.620553683] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796493998.841827718] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494000.393138686] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494000.637075389] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494002.150839483] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494002.383271208] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494003.981757246] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494004.208580842] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494005.775826852] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494006.105664617] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494007.676354136] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494007.678289289] [planner_server]: GridBased plugin failed to plan from (30.03, 23.93) to (35.55, 29.73): "Goal Coordinates of(35.548565, 29.725731) was outside bounds"
+[planner_server-6] [WARN] [1796494007.678946597] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494007.776800635] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494009.296613566] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494009.520984290] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494011.109702954] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494011.363971381] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494013.077245417] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494013.081923840] [planner_server]: GridBased plugin failed to plan from (30.03, 23.93) to (35.55, 29.73): "Goal Coordinates of(35.548565, 29.725731) was outside bounds"
+[planner_server-6] [WARN] [1796494013.081979750] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494013.088872455] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494014.918219834] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494015.276725207] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494016.858702755] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494017.120918823] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494018.696870713] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494018.698139588] [planner_server]: GridBased plugin failed to plan from (30.03, 23.93) to (36.71, 28.34): "Goal Coordinates of(36.710435, 28.336239) was outside bounds"
+[planner_server-6] [WARN] [1796494018.698182408] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494018.705176943] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494020.216525804] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494020.217176182] [planner_server]: GridBased plugin failed to plan from (30.03, 23.93) to (35.04, 27.24): "Goal Coordinates of(35.040773, 27.235225) was outside bounds"
+[planner_server-6] [WARN] [1796494020.217227262] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494020.222848441] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494021.707320280] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494021.708583905] [planner_server]: GridBased plugin failed to plan from (30.03, 23.93) to (36.71, 28.34): "Goal Coordinates of(36.710435, 28.336239) was outside bounds"
+[planner_server-6] [WARN] [1796494021.708627015] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494021.715725689] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494023.270422095] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494023.271200852] [planner_server]: GridBased plugin failed to plan from (30.03, 23.93) to (35.04, 27.24): "Goal Coordinates of(35.040773, 27.235225) was outside bounds"
+[planner_server-6] [WARN] [1796494023.271241972] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494023.276696303] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494024.873236038] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494025.235654186] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494026.934107376] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494027.259663347] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494028.902212767] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494028.903082564] [planner_server]: GridBased plugin failed to plan from (30.03, 23.93) to (37.62, 26.46): "Goal Coordinates of(37.622719, 26.457614) was outside bounds"
+[planner_server-6] [WARN] [1796494028.903128524] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494028.917641402] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494030.420849992] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494030.935253155] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494032.545250672] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494032.548313181] [planner_server]: GridBased plugin failed to plan from (30.03, 23.93) to (35.72, 25.83): "Goal Coordinates of(35.724986, 25.826256) was outside bounds"
+[planner_server-6] [WARN] [1796494032.548369601] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494032.556918920] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494034.263088542] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494034.504384225] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494036.332578689] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494036.660231422] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494038.236541140] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494038.509835818] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494040.167833813] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494040.427699700] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494041.925950698] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494042.141525154] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494042.840863182] [parking_mission]: executing_recovery: Retrace a short, observed portion of the previous route.
+[python3-9] [INFO] [1796494048.851347804] [parking_mission]: choosing: Survey waypoint reached.
+[python3-9] [INFO] [1796494050.247243040] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494050.436327331] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494052.039384743] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494052.040167130] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (35.57, 28.86): "Goal Coordinates of(35.568003, 28.857138) was outside bounds"
+[planner_server-6] [WARN] [1796494052.040210530] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494052.046053909] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494053.661890745] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494053.947471280] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494055.580858173] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494055.834971750] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494057.383366019] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494057.397615827] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (35.57, 28.86): "Goal Coordinates of(35.568003, 28.857138) was outside bounds"
+[planner_server-6] [WARN] [1796494057.397676417] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494057.400547777] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494059.088977002] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494059.450807273] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494061.131513526] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494061.132872041] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (36.72, 27.46): "Goal Coordinates of(36.718831, 27.458486) was outside bounds"
+[planner_server-6] [WARN] [1796494061.132970061] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494061.137768873] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494062.960707426] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494062.961570823] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (35.04, 26.37): "Goal Coordinates of(35.040501, 26.370732) was outside bounds"
+[planner_server-6] [WARN] [1796494062.961613123] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494062.970057232] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494064.715293834] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494064.717468926] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (36.72, 27.46): "Goal Coordinates of(36.718831, 27.458486) was outside bounds"
+[planner_server-6] [WARN] [1796494064.717516316] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494064.836521798] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494066.493562977] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494066.494208334] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (35.04, 26.37): "Goal Coordinates of(35.040501, 26.370732) was outside bounds"
+[planner_server-6] [WARN] [1796494066.494275374] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494066.501135249] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494068.166776147] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494068.476719564] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494070.051407788] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494070.504870919] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494072.160767751] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494072.161568558] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (37.62, 25.57): "Goal Coordinates of(37.616206, 25.572693) was outside bounds"
+[planner_server-6] [WARN] [1796494072.161641128] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494072.258806589] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494073.869611093] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494077.136721999] [planner_server]: Planner loop missed its desired rate of 1.0000 Hz. Current loop rate is 0.4955 Hz
+[python3-9] [INFO] [1796494077.222129662] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494078.918609478] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494078.921882056] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (35.71, 24.96): "Goal Coordinates of(35.713532, 24.956387) was outside bounds"
+[planner_server-6] [WARN] [1796494078.921992036] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494078.926009251] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494080.576780882] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494080.824479973] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494082.485550156] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494082.916814807] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494084.537549686] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494084.538919701] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (37.62, 25.57): "Goal Coordinates of(37.616206, 25.572693) was outside bounds"
+[planner_server-6] [WARN] [1796494084.538973541] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494084.545107419] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494086.206717091] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494086.211550333] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (35.71, 24.96): "Goal Coordinates of(35.713532, 24.956387) was outside bounds"
+[planner_server-6] [WARN] [1796494086.211610813] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494086.219219775] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494087.992969585] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494088.166297612] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494089.807648597] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494089.808474274] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (35.57, 28.86): "Goal Coordinates of(35.568003, 28.857138) was outside bounds"
+[planner_server-6] [WARN] [1796494089.809702420] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494089.818799027] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494091.353621064] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494091.605181370] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494093.271299109] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[python3-9] [INFO] [1796494093.581092276] [parking_mission]: choosing: occupied_sweep
+[python3-9] [INFO] [1796494095.158932269] [parking_mission]: planning_survey: The vehicle is held while the route is planned.
+[planner_server-6] [WARN] [1796494095.159786786] [planner_server]: GridBased plugin failed to plan from (30.01, 23.11) to (35.57, 28.86): "Goal Coordinates of(35.568003, 28.857138) was outside bounds"
+[planner_server-6] [WARN] [1796494095.160359744] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[python3-9] [INFO] [1796494095.271096286] [parking_mission]: choosing: planner_result_204
+[python3-9] [INFO] [1796494096.060343171] [parking_mission]: executing_recovery: Move slowly through observed clear space before choosing another route.
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[async_slam_toolbox_node-4] [INFO] [1796494103.083737465] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [parameter_bridge-2]: process has finished cleanly [pid 80934]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 80941]
+[INFO] [lifecycle_manager-7]: process has finished cleanly [pid 80966]
+[INFO] [async_slam_toolbox_node-4]: process has finished cleanly [pid 80949]
+[INFO] [python3-5]: process has finished cleanly [pid 80963]
+[INFO] [python3-8]: process has finished cleanly [pid 80980]
+[INFO] [planner_server-6]: process has finished cleanly [pid 80964]
+[INFO] [gz-1]: process has finished cleanly [pid 80933]
+[INFO] [python3-9]: process has finished cleanly [pid 80985]
+[lifecycle_manager-7] [INFO] [1796494103.083834804] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-7] [INFO] [1796494103.083932704] [parking_navigation_lifecycle]: Running Nav2 LifecycleManager rcl preshutdown (parking_navigation_lifecycle)
+[lifecycle_manager-7] [INFO] [1796494103.083969574] [parking_navigation_lifecycle]: [34m[1mTerminating bond timer...[0m[0m
+[robot_state_publisher-3] [INFO] [1796494103.085357409] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[python3-9] [INFO] [1796494103.085575678] [parking_mission]: interrupted: launch_stopped_before_completion
+[parameter_bridge-2] [INFO] [1796494103.085757447] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner_server-6] [INFO] [1796494103.086557695] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner_server-6] [INFO] [1796494103.086608124] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[planner_server-6] [INFO] [1796494103.086655194] [planner_server]: Deactivating
+[planner_server-6] [INFO] [1796494103.086686414] [global_costmap.global_costmap]: Deactivating
+[planner_server-6] [INFO] [1796494103.178610754] [planner_server]: Deactivating plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796494103.178654684] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-6] [INFO] [1796494103.188823827] [planner_server]: Cleaning up
+[planner_server-6] [INFO] [1796494103.192254615] [global_costmap.global_costmap]: Cleaning up
+[planner_server-6] [INFO] [1796494103.194077808] [planner_server]: Cleaning up plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796494103.194137188] [planner_server]: Destroying plugin GridBased of type SmacPlannerHybrid
+[planner_server-6] [INFO] [1796494103.199027890] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-6] [INFO] [1796494103.201146453] [global_costmap.global_costmap]: Destroying
+[planner_server-6] [INFO] [1796494103.204810320] [planner_server]: Destroying
+[async_slam_toolbox_node-4] Unregistering sensor: Custom Described Lidar
+[lifecycle_manager-7] [INFO] [1796494103.102776136] [parking_navigation_lifecycle]: Destroying parking_navigation_lifecycle

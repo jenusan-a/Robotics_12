@@ -1,0 +1,9 @@
+{
+  "status": "interrupted",
+  "reason": "launch_stopped_before_completion",
+  "sim_s": 470.51000000000005,
+  "first_lap_completed": false,
+  "inspections": {},
+  "inspection_schema": "numbered",
+  "course_rejoins": 0
+}

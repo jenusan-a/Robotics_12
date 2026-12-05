@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "reason": "no_new_reachable_observation_or_verified_bay",
+  "sim_s": 130.006,
+  "first_lap_completed": false,
+  "inspections": {},
+  "inspection_schema": "numbered",
+  "course_rejoins": 0,
+  "course_mode": "explore"
+}

@@ -1,0 +1,36 @@
+{
+  "mission_status": "parked",
+  "samples_with_gazebo_pose": 395,
+  "baseline_accepted_attempts": 4,
+  "sweep_outcomes": {
+    "accepted": 4
+  },
+  "braking_guard_samples": 0,
+  "reported_chassis_contact": false,
+  "world_error_from_start_alignment_m": 0.08904827015914013,
+  "world_heading_error_from_start_alignment_deg": 1.5540808147691358,
+  "world_position_error_m": 0.09380212274578997,
+  "world_heading_error_deg": 1.5263428889345592,
+  "final_world_rear_pose": [
+    -14.325144169898657,
+    16.12569209682973,
+    -1.5597652217317204
+  ],
+  "matched_reference_zones": [
+    "S1"
+  ],
+  "sampled_static_clearance_m": 0.4827380318627643,
+  "limiting_static_object": "car_S2_-1",
+  "navigation_localization": {
+    "alignment": "Initial SLAM navigation pose aligned to Gazebo; includes map distortion after startup",
+    "markov_to_particle_handoffs": 0,
+    "particle_navigation_activations": 0,
+    "particle_relocalizations": 0,
+    "particle_samples": 0,
+    "position_rmse_m": null,
+    "heading_rmse_deg": null
+  },
+  "recorded_forward_speed_peaks_m_s": {
+    "executing_survey": null
+  }
+}

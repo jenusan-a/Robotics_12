@@ -1,0 +1,13 @@
+{
+  "status": "parked",
+  "reason": "Parking bay, perpendicular reverse entry and standstill verified.",
+  "sim_s": 39.407000000000004,
+  "estimated_position_error_m": 0.09636756308179625,
+  "estimated_heading_error_deg": 3.3894908446213194,
+  "observed_free_fraction": 1.0,
+  "target_map": [
+    4.266715061908274,
+    5.579672264612418,
+    -1.5755755386405286
+  ]
+}
