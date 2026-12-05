@@ -26,26 +26,6 @@ def crosses_surveyed_aisle(point, footprint, survey_trace):
             return True
     return False
 
-def measured_entry_width(grid, anchor):
-    """Find the narrowest observed cross-section bracketed by returns."""
-    origins = (anchor.x, anchor.y, anchor.yaw)
-    step = grid.resolution
-    half_samples = math.floor(4.2/step)
-    widths = []
-    # Probe the mouth and its approach, before the final footprint area.
-    for depth in np.arange(2.0, 4.25, step):
-        section = [grid.at(transform(Point(i*step, -depth, 0, 0), origins))
-                   for i in range(-half_samples, half_samples+1)]
-        left = next((i for i in range(half_samples-1, -1, -1) if section[i] >= 4), None)
-        right = next((i for i in range(half_samples+1, len(section)) if section[i] >= 4), None)
-        if left is None or right is None:
-            continue
-        gap = section[left+1:right]
-        if sum(value <= -2 for value in gap) >= 0.70*len(gap):
-            widths.append(len(gap)*step)
-    # Require two observed sections to avoid relying on one stray cell.
-    return sorted(widths)[1] if len(widths) >= 2 else None
-
 def slot_score(grid, point, footprint, margin, survey_trace=()):
     if grid.at(point) > -2:
         return None
@@ -106,31 +86,6 @@ def open_through(grid, point, footprint):
     # far reaches on both sides also have near-ground free-space evidence.
     return all(grid.has_ground_observation(motion(point, distance, 0))
                for distance in (footprint.back-2.0, footprint.front+2.0))
-
-def surveyed_bay_score(grid, point, footprint, margin, survey_trace=()):
-    """Recognize a surveyed perpendicular bay when flank ends are partly hidden."""
-    occupied, free = grid.area(point, footprint.bounds(margin, parked=True))
-    if occupied or free < 0.94 or crosses_surveyed_aisle(point, footprint, survey_trace):
-        return None
-    origin = (point.x, point.y, point.yaw)
-    near = footprint.parked_half_width+0.45
-    far = near+3.45
-    for side in (-1, 1):
-        supported = sum(grid.area(
-            transform(Point(float(longitudinal), side*(near+far)/2, 0, 0), origin),
-            (-0.18, 0.18, (far-near)/2))[0]
-            for longitudinal in np.arange(-0.50, footprint.front+0.32, 0.40))
-        if supported < 5:
-            return None
-    return free
-
-def exploration_bay_score(grid, point, footprint, margin, survey_trace=()):
-    score = slot_score(grid, point, footprint, margin, survey_trace)
-    if score is not None:
-        return score
-    if open_through(grid, point, footprint):
-        return None
-    return surveyed_bay_score(grid, point, footprint, margin, survey_trace)
 
 BAY_FRONT_SETBACK_M = 0.17
 
@@ -221,14 +176,3 @@ def behind_observed_bay_mouth(pose, bay, footprint):
     c, s = math.cos(relative.yaw), math.sin(relative.yaw)
     front = relative.x+max(c*footprint.front, c*footprint.back)+abs(s)*footprint.half_width
     return front <= footprint.front+BAY_FRONT_SETBACK_M
-
-def tapered_bay_rejection(opening_fits, rear_checks, rear_occupied, fitting_poses, occupied_sweeps):
-    """Report only the geometry supported by this inspection's measurements."""
-    obstructed = fitting_poses > 0 and occupied_sweeps == fitting_poses
-    if opening_fits and rear_occupied > 0 and (obstructed or rear_occupied == rear_checks):
-        return "Rejected | Opening wide enough; obstacles restrict rear clearance"
-    if obstructed:
-        if opening_fits:
-            return "Rejected | Opening wide enough; entry sweep hits detected obstacles"
-        return "Rejected | Entry sweep hits detected obstacles"
-    return "Rejected | No clear reverse path"

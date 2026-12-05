@@ -8,9 +8,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from parking_system.common.vehicle import Footprint
-from parking_system.wp3_manoeuvre.recovery import parking_observation_path
-from parking_system.wp6_control.tracking import course_speed_profile
 from parking_system.wp5_mapping.localization import (bounded_particle_alignment, CourseLocalization,
                                                      localization_hits, MarkovGrid, ScanLikelihood)
 from parking_system.common.geometry import Point, transform, wrap
@@ -91,30 +88,3 @@ class ParkingLocalizationTest(unittest.TestCase):
         self.assertAlmostEqual(np.linalg.norm(hits[0]), 14.0)
         self.assertAlmostEqual(np.linalg.norm(hits[-1]), 21.0)
 
-
-class CourseInspectionTest(unittest.TestCase):
-    def test_straight_can_cruise_and_bend_has_braking_distance(self):
-        path = [Point(i, 0, 0, 0 if i < 8 else 0.20) for i in range(10)]
-        speeds = course_speed_profile(path, 1.75, 0.22)
-        self.assertEqual(speeds[0], 1.75)
-        self.assertLess(speeds[7], 1.30)
-        self.assertAlmostEqual(speeds[8], 1.0)
-
-    def test_observation_probe_requires_clear_motion_outside_mouth(self):
-        class Grid:
-            def __init__(self, occupied, observed):
-                self.result = occupied, observed
-
-            def area(self, _pose, _bounds):
-                return self.result
-
-        entrance = Point(0, 0, 0, 0)
-        pose = Point(3.2, 0, math.pi/2, 0)
-        footprint = Footprint(-0.6, 2.3, 1.28, 1.06)
-        legs = parking_observation_path(Grid(False, 1.0), pose, entrance, footprint, 4.75)
-        self.assertEqual([direction for direction, _ in legs], [-1, 1])
-        self.assertEqual(legs[0][1], list(reversed(legs[1][1])))
-        for grid in (Grid(True, 1.0), Grid(False, 0.8)):
-            self.assertIsNone(parking_observation_path(grid, pose, entrance, footprint, 4.75))
-        too_close = Point(1.4, 0, math.pi/2, 0)
-        self.assertIsNone(parking_observation_path(Grid(False, 1.0), too_close, entrance, footprint, 4.75))

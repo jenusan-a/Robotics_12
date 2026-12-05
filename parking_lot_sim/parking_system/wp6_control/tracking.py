@@ -88,15 +88,6 @@ class PathFollower:
         velocity = direction*min(cruise, approach, curve_speed)
         return "drive", velocity, velocity*curvature, direction
 
-def course_speed_profile(points, cruise, braking, curve_acceleration=0.20):
-    """Reserve braking distance before the reference bends, including on long straightaways."""
-    profile = [min(cruise, math.sqrt(curve_acceleration/max(abs(point.curvature), 0.02)))
-               for point in points]
-    for index in range(len(points)-2, -1, -1):
-        interval = distance(points[index], points[index+1])
-        profile[index] = min(profile[index], math.sqrt(profile[index+1]**2+2*braking*interval))
-    return profile
-
 def survey_speed_profile(points, cruise, braking, curve_acceleration=0.26):
     """Use yaw changes in Nav2 poses to reserve braking room before curves."""
     curvature = [0.0]*len(points)

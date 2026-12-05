@@ -12,10 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from parking_system.common.geometry import inverse, Point, transform
 from parking_system.common.vehicle import Footprint
-from parking_system.wp2_space_assessment.assessment import (exploration_bay_score, measure_opening,
-                                                            measured_entry_width, observed_back_wall_heading,
-                                                            observed_parking_pose, open_through, slot_score,
-                                                            surveyed_bay_score, tapered_bay_rejection)
+from parking_system.wp2_space_assessment.assessment import (measure_opening, observed_back_wall_heading,
+                                                            observed_parking_pose, open_through, slot_score)
 from parking_system.wp2_space_assessment.candidates import (candidate_poses, observed_openings,
                                                             observed_row_bays)
 from parking_system.wp3_manoeuvre.recovery import observation_maneuver, retreat_path
@@ -212,14 +210,6 @@ class ParkingCoreTests(unittest.TestCase):
         self.assertIsNone(local_survey_path(grid, Point(0, 0, 0, 0), self.footprint, 4.75, 0.1, 0j, [], [],
                                             audit=audit_path))
 
-    def test_tapered_bay_report_requires_evidence_for_rear_obstruction(self):
-        self.assertEqual(tapered_bay_rejection(True, 18, 16, 4, 4),
-                         "Rejected | Opening wide enough; obstacles restrict rear clearance")
-        self.assertEqual(tapered_bay_rejection(True, 18, 0, 4, 4),
-                         "Rejected | Opening wide enough; entry sweep hits detected obstacles")
-        self.assertEqual(tapered_bay_rejection(True, 18, 17, 4, 2),
-                         "Rejected | No clear reverse path")
-
     def test_mapping_hits_win_over_misses_in_same_scan(self):
         grid = OccupancyEvidence(1.0)
         grid.insert((0.2, 0.2), [(2.3, 0.2, True), (3.2, 0.2, False), (2.3, 0.2, True)])
@@ -247,20 +237,6 @@ class ParkingCoreTests(unittest.TestCase):
         self.assertFalse(grid.area(end, self.footprint.bounds(0.10, parked=True))[0])
         self.assertEqual(audit_path(grid, split_path([begin, end]), self.footprint, 0.10),
                          "occupied_sweep")
-
-    def test_narrow_entry_can_be_measured_before_space_behind_it_is_observed(self):
-        evidence = OccupancyEvidence(0.10)
-        for x in range(-42, 43):
-            for y in range(-41, -19):
-                evidence.cells[x, y] = 9 if 9 <= abs(x) <= 32 else -8
-        anchor = Point(0.05, 0.05, 0, 0)
-        grid = evidence.snapshot()
-        self.assertLess(measured_entry_width(grid, anchor), 2*self.footprint.half_width)
-        self.assertEqual(grid.at(Point(0, -7, 0, 0)), 0)
-        for cell in list(evidence.cells):
-            if cell[0] > 0:
-                del evidence.cells[cell]
-        self.assertIsNone(measured_entry_width(evidence.snapshot(), anchor))
 
     def test_gap_discovery_requires_both_neighbor_evidence_and_known_floor(self):
         grid = OccupancyEvidence(0.12)
@@ -312,26 +288,6 @@ class ParkingCoreTests(unittest.TestCase):
                 cells.cells[ix, iy] = 9 if occupied else -9
         sideways = Point(0, 5.24, -math.pi/2, 0)
         self.assertIsNone(slot_score(cells.snapshot(), sideways, self.footprint, 0.10))
-
-    def test_surveyed_bay_accepts_long_flanks_and_excludes_a_known_through_lane(self):
-        evidence = OccupancyEvidence(0.12)
-        for i in range(-45, 46):
-            for j in range(-49, 50):
-                longitudinal = (i+0.5)*0.12
-                lateral = (j+0.5)*0.12
-                evidence.cells[i, j] = 10 if -0.7 < longitudinal < 2.2 and 2.9 < abs(lateral) < 4.1 else -10
-        grid = evidence.snapshot()
-        target = Point(0, 0, 0, 0)
-        self.assertIsNotNone(surveyed_bay_score(grid, target, self.footprint, 0.10))
-        self.assertIsNone(exploration_bay_score(grid, target, self.footprint, 0.10))
-        for j in range(-12, 13):
-            evidence.cells[-18, j] = 10
-        grid = evidence.snapshot()
-        self.assertIsNone(slot_score(grid, target, self.footprint, 0.10))
-        self.assertIsNotNone(exploration_bay_score(grid, target, self.footprint, 0.10))
-        driven = [Point(i*0.2, 0, 0, 0) for i in range(-8, 19)]
-        self.assertIsNone(surveyed_bay_score(grid, target, self.footprint, 0.10, driven))
-        self.assertIsNone(exploration_bay_score(grid, target, self.footprint, 0.10, driven))
 
     def test_upper_clear_ray_cannot_erase_low_curb(self):
         upper, lower = OccupancyEvidence(0.12), OccupancyEvidence(0.12)

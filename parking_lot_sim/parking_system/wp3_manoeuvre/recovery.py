@@ -2,7 +2,7 @@
 
 import math
 
-from ..common.geometry import distance, inverse, motion, transform
+from ..common.geometry import distance, motion
 from .swept_path import audit_path, split_path
 
 
@@ -45,22 +45,3 @@ def observation_maneuver(grid, pose, footprint, min_radius, visited, *, directio
                 score = observed+0.18*travel+(0.12 if direction == -1 else 0)-revisit
                 candidates.append((score, legs))
     return max(candidates, key=lambda item: item[0])[1] if candidates else None
-
-def parking_observation_path(grid, pose, entrance, footprint, radius):
-    """Return a short reverse path and its forward exit, both outside the entrance."""
-    frame = inverse((entrance.x, entrance.y, entrance.yaw))
-    start = transform(pose, frame)
-    back, front, width = footprint.bounds()
-    for curvature in (-1/radius, 1/radius):
-        points = [motion(pose, -0.1*i, curvature) for i in range(14)]
-        local = [transform(point, frame) for point in points]
-        if start.x-local[-1].x < 0.10:
-            continue
-        rear_edges = [point.x+min(back*math.cos(point.yaw), front*math.cos(point.yaw))
-                      -width*abs(math.sin(point.yaw)) for point in local]
-        if min(rear_edges) < 0.30:
-            continue
-        legs = [(-1, points), (1, list(reversed(points)))]
-        if audit_path(grid, legs, footprint, 0.20, strict=True) is None:
-            return legs
-    return None
