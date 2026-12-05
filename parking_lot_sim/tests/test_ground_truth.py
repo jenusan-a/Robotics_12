@@ -54,8 +54,9 @@ class GroundTruthTests(unittest.TestCase):
             records=self.make_csv(Path(tmp)/'truth.csv',[record(1.,3.),record(1.2,9.)])
             row=dict(sim_s='1.21',world_stamp_s='1.0',world_rear_x='3',world_rear_y='2',world_heading='0')
             self.assertEqual(float(align_ground_truth([row],records)[0]['world_rear_x']),3.)
-            row['world_stamp_s']='1.1'
-            with self.assertRaises(ValueError):align_ground_truth([row],records)
+            for missing in ('1.1','1.000000001'):
+                row['world_stamp_s']=missing
+                with self.assertRaises(ValueError):align_ground_truth([row],records)
 
     def test_stale_data_and_no_overlap_are_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

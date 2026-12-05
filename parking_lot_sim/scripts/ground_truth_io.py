@@ -84,7 +84,7 @@ def align_ground_truth(rows, truth, max_age_s=.5):
             if reference:raise ValueError(f'Missing exact legacy truth stamp {target}')
             aligned.append(row)
             continue
-        if reference and abs(stamps[i]-target) > 1e-7:
+        if reference and stamps[i] != target:
             raise ValueError(f'Missing exact legacy truth stamp {target}')
         if target-stamps[i] > max_age_s:
             raise ValueError(f'Ground truth is stale at mission time {target}')
