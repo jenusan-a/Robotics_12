@@ -161,6 +161,16 @@ class ParkingMission(Node):
     def now(self):
         return self.get_clock().now().nanoseconds*1e-9
 
+    def refresh_frame_alignment(self):
+        """Fetch SLAM's latest correction for scan insertion, which runs before tick() is ready."""
+        if self.mission_frame == "odom":
+            return
+        try:
+            alignment = self.map_alignment()
+        except (TransformException, RuntimeError):
+            return
+        self.update_frame_alignment(from_pose(self.odom.pose.pose) if self.odom else None, alignment)
+
     def in_mission_frame(self, odom_pose):
         """Express an odom-frame pose in the mission frame; None until SLAM aligns the map."""
         if odom_pose is None or self.frame_alignment is None:
@@ -172,7 +182,7 @@ class ParkingMission(Node):
         if self.mission_frame == "odom":
             return
         previous, self.frame_alignment = self.frame_alignment, alignment
-        if previous is None:
+        if previous is None or odom_pose is None:
             return
         before, after = transform(odom_pose, previous), transform(odom_pose, alignment)
         shift = distance(before, after)
@@ -206,6 +216,7 @@ class ParkingMission(Node):
     def insert_scans(self):
         if self.complete:
             return
+        self.refresh_frame_alignment()
         for topic, scan in list(self.pending_scans.items()):
             stamp = stamp_seconds(scan.header.stamp)
             if self.now()-stamp > 0.7:

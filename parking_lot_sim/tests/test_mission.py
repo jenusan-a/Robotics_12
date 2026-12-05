@@ -123,6 +123,13 @@ class MissionTests(unittest.TestCase):
                                event=lambda name, **fields: events.append((name, fields)))
         odom = Point(2.0, 0.0, 0.0, 0.0)
         self.assertIsNone(mission.in_mission_frame(node, odom))      # no SLAM alignment yet
+        # Scan insertion fetches the alignment itself: tick() waits for fresh scans first.
+        startup = SimpleNamespace(mission_frame="map", frame_alignment=None, odom=None,
+                                  map_alignment=lambda: (1.0, 0.0, 0.0))
+        startup.update_frame_alignment = lambda pose, alignment: mission.update_frame_alignment(
+            startup, pose, alignment)
+        mission.refresh_frame_alignment(startup)
+        self.assertEqual(startup.frame_alignment, (1.0, 0.0, 0.0))
         mission.update_frame_alignment(node, odom, (0.0, 0.0, math.pi/2))
         pose = mission.in_mission_frame(node, odom)
         self.assertAlmostEqual(pose.x, 0.0)
