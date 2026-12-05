@@ -74,6 +74,23 @@ Replace `<run-directory>` with the output path printed by the launcher. The inde
 python3 -B scripts/evaluate_run.py "<run-directory>" --check-demonstration
 ```
 
+## Adaptive parking clearance
+
+In the default `explore` mode, the car checks the two sides and rear of each
+candidate bay after stopping for fresh scans. Weak map coverage or low particle
+tracking quality increases `parking_clearance_m` above its 0.10 m base by up to
+`adaptive_parking_max_extra_m` (0.06 m by default). The selected margin stays
+fixed for that parking attempt and is reused for path checks and final verification.
+The normal unknown-space, collision and live obstacle checks still apply.
+
+Coverage is the lowest fraction of classified cells along any sampled side or
+rear boundary. Pose quality uses the existing particle cluster mass and scan
+match scores. These are indicators, not calibrated error probabilities. Each
+`adaptive_parking_clearance` entry in `decisions.jsonl` records the inputs and
+selected margin. Set `adaptive_parking_max_extra_m` to `0.0` for a fixed-margin
+control run. The standalone scenario modes and existing offline comparison keep
+their fixed margins.
+
 ## Independent evaluation poses
 
 The autonomous launch starts a separate `ground_truth_recorder` process and places

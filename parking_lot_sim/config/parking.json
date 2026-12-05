@@ -20,6 +20,7 @@
   "planning_radius_m": 4.75,
   "grid_resolution_m": 0.12,
   "parking_clearance_m": 0.10,
+  "adaptive_parking_max_extra_m": 0.06,
   "braking_m_s2": 0.34,
   "reaction_time_s": 0.30,
   "runtime_clearance_m": 0.09,
