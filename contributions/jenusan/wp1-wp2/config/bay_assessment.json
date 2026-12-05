@@ -1,0 +1,18 @@
+{
+  "row_distance_m": [
+    1.5,
+    6.5
+  ],
+  "probe_depth_m": 0.6,
+  "min_opening_m": 1.4,
+  "search_behind_m": 4.0,
+  "search_ahead_m": 7.0,
+  "max_bay_depth_m": 6.0,
+  "max_protrusion_m": 0.4,
+  "rear_clearance_m": 0.3,
+  "side_margin_m": 0.15,
+  "min_free_fraction": 0.85,
+  "clearance_range_m": 2.0,
+  "min_front_room_m": 3.3,
+  "entry_margin_m": 0.05
+}
