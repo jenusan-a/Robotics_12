@@ -11,8 +11,10 @@ def compare(run, project, ground_truth=None):
     if not Path(ground_truth).is_file():raise ValueError('An independent ground-truth file is required')
     legacy = evaluate(run,project,legacy_truth=True)
     recorded = evaluate(run,project,ground_truth=ground_truth)
-    mismatches = {key:dict(legacy=legacy.get(key),independent=recorded.get(key))
-                  for key in legacy.keys() | recorded.keys() if legacy.get(key) != recorded.get(key)}
+    mismatches = {key:dict(legacy=legacy.get(key),independent=recorded.get(key),
+                           legacy_present=key in legacy,independent_present=key in recorded)
+                  for key in legacy.keys() | recorded.keys()
+                  if key not in legacy or key not in recorded or legacy[key] != recorded[key]}
     return dict(identical=not mismatches,compared_fields=len(legacy),mismatches=mismatches,
                 legacy_report=legacy,independent_report=recorded)
 

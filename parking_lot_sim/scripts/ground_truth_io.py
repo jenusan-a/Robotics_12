@@ -1,6 +1,7 @@
 """CSV schema and causal alignment for independently recorded Gazebo poses."""
 import bisect
 import csv
+import json
 import math
 from pathlib import Path
 
@@ -43,6 +44,12 @@ class GroundTruthWriter:
 
 
 def read_ground_truth(path):
+    metadata = Path(path).with_suffix('.metadata.json')
+    if metadata.exists():
+        info = json.loads(metadata.read_text(encoding='utf-8'))
+        if not isinstance(info,dict):raise ValueError('Ground-truth metadata must be an object')
+        if info.get('clock_reset_detected'):
+            raise ValueError('Ground-truth recording crossed a simulation clock reset; start a new recording')
     with Path(path).open(newline='',encoding='utf-8') as stream:
         reader = csv.DictReader(stream)
         required = ('stamp_s','frame_id','child_frame_id',*POSE_FIELDS)
@@ -69,15 +76,28 @@ def align_ground_truth(rows, truth, max_age_s=.5):
     aligned = []
     matched = 0
     legacy = any(row.get('world_stamp_s') and all(row.get(k,'') for k in POSE_FIELDS) for row in rows)
+    previous = -math.inf
+    seen_legacy_pose = False
     for original in rows:
         row = dict(original)
+        mission_time = float(row['sim_s'])
+        if not math.isfinite(mission_time) or mission_time <= previous:
+            raise ValueError('Mission timestamps must be finite and strictly increasing')
+        previous = mission_time
+        present = sum(bool(row.get(k,'')) for k in POSE_FIELDS)
+        if 0 < present < len(POSE_FIELDS):raise ValueError('Incomplete embedded world pose')
         if legacy and not all(row.get(k,'') for k in POSE_FIELDS):
+            if row.get('world_stamp_s') or seen_legacy_pose:
+                raise ValueError('Missing embedded world pose inside a legacy recording')
             aligned.append(row)
             continue
+        if legacy:
+            if not row.get('world_stamp_s'):raise ValueError('Missing legacy source timestamp')
+            seen_legacy_pose = True
         reference = row.get('world_stamp_s','')
         if reference and not all(row.get(k,'') for k in POSE_FIELDS):
             reference = ''
-        target = float(reference or row['sim_s'])
+        target = float(reference or mission_time)
         if not math.isfinite(target):raise ValueError('Nonfinite mission timestamp')
         i = bisect.bisect_right(stamps,target)-1
         if i < 0:

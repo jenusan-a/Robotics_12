@@ -20,6 +20,9 @@ It records raw position/quaternion, source ROS seconds/nanoseconds, source stamp
 receipt simulation time and derived planar world rear-axle pose. The expected
 frame is world and reference is truth_rear_axle. Bad frames, invalid quaternions
 and duplicate/backward source stamps are rejected and counted in metadata.
+If the receipt simulation clock moves backwards, the recorder latches an invalid
+epoch flag, immediately saves it atomically, and stops appending. Restart with a
+new file after resetting the simulator; evaluation refuses the flagged recording.
 
 Evaluation (same command as before):
   python3 scripts/evaluate_run.py /path/to/run
@@ -35,7 +38,9 @@ Alignment rules:
 - Prefix rows before the first truth sample retain blank pose fields; they are
   excluded from pose metrics, while non-pose guard rows stay available.
 - Old dual-recorded runs use the exact embedded world_stamp_s to reproduce the
-  legacy sample selection. Previously blank legacy pose rows remain blank.
+  legacy sample selection. Startup blank legacy pose rows remain blank.
+- Mission times must strictly increase. Partial embedded poses and missing poses
+  inside a legacy recording are errors, not silently excluded samples.
 - Old runs without a sidecar still use their embedded poses. An existing but
   malformed sidecar causes an explicit error rather than silent fallback.
 

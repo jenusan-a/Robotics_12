@@ -8,6 +8,8 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -119,6 +121,65 @@ class GroundTruthTests(unittest.TestCase):
                 writer=csv.DictWriter(stream,fieldnames=fields);writer.writeheader();writer.writerows(samples)
             from evaluate_run import evaluate
             self.assertEqual(evaluate(run,ROOT),result['legacy_report'])
+
+    def test_nonmonotonic_or_nonfinite_mission_times_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            truth=self.make_csv(Path(tmp)/'truth.csv',[record(1.),record(1.2)])
+            for times in ((1.2,1.1),(1.1,1.1),(1.1,math.nan)):
+                with self.subTest(times=times), self.assertRaises(ValueError):
+                    align_ground_truth([{'sim_s':str(t)} for t in times],truth)
+
+    def test_partial_legacy_poses_cannot_silently_remove_samples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            truth=self.make_csv(Path(tmp)/'truth.csv',[record(1.),record(1.2)])
+            complete=dict(sim_s='1.',world_stamp_s='1.',world_rear_x='0.',world_rear_y='2.',world_heading='0.')
+            broken={**complete,'sim_s':'1.2','world_stamp_s':'1.2','world_heading':''}
+            with self.assertRaises(ValueError):align_ground_truth([complete,broken],truth)
+
+    @patch('compare_ground_truth.evaluate')
+    def test_missing_report_key_is_not_equal_to_present_none(self,evaluate):
+        with tempfile.TemporaryDirectory() as tmp:
+            run=Path(tmp)
+            (run/'ground_truth.csv').touch()
+            evaluate.side_effect=[{'optional_metric':None},{}]
+            self.assertFalse(compare(run,ROOT)['identical'])
+
+    def test_clock_reset_metadata_prevents_evaluating_mixed_epochs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'truth.csv'
+            self.make_csv(path,[record(1.)])
+            path.with_suffix('.metadata.json').write_text(json.dumps({'clock_reset_detected':True}))
+            with self.assertRaises(ValueError):read_ground_truth(path)
+
+    def test_recorder_latches_clock_reset_and_stops_appending(self):
+        tree=ast.parse((ROOT/'scripts/record_ground_truth.py').read_text())
+        cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='GroundTruthRecorder')
+        methods=[n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name in ('on_pose','save_metadata','close')]
+        namespace=dict(pose_record=pose_record,json=json)
+        exec(compile(ast.Module(body=methods,type_ignores=[]),'record_ground_truth.py','exec'),namespace)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'truth.csv'
+            clock=[1_000_000_000]
+            node=SimpleNamespace(writer=GroundTruthWriter(path),last_stamp=-math.inf,last_received=-math.inf,
+                                 clock_reset_detected=False,rejected=0,
+                                 get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=clock[0])),
+                                 get_logger=lambda:SimpleNamespace(error=lambda message:None))
+            node.save_metadata=lambda:namespace['save_metadata'](node)
+            def message(sec,nanosec=0):
+                return SimpleNamespace(header=SimpleNamespace(stamp=SimpleNamespace(sec=sec,nanosec=nanosec),frame_id='world'),
+                                       child_frame_id='truth_rear_axle',pose=SimpleNamespace(pose=SimpleNamespace(
+                                           position=SimpleNamespace(x=0.,y=0.,z=0.),
+                                           orientation=SimpleNamespace(x=0.,y=0.,z=0.,w=1.))))
+            namespace['on_pose'](node,message(1))
+            clock[0]=100_000_000
+            namespace['on_pose'](node,message(0,100_000_000))
+            self.assertTrue(node.clock_reset_detected)
+            with self.assertRaises(ValueError):read_ground_truth(path)
+            clock[0]=2_000_000_000
+            namespace['on_pose'](node,message(2))
+            self.assertEqual(node.writer.count,1)
+            namespace['close'](node)
+            self.assertEqual(json.loads(path.with_suffix('.metadata.json').read_text())['rejected'],2)
 
 
 if __name__ == '__main__':unittest.main()
