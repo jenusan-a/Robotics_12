@@ -5,7 +5,6 @@ import math
 import numpy as np
 
 from ..common.geometry import Point, inverse, motion, transform, wrap
-from ..wp3_manoeuvre.swept_path import audit_path
 
 
 def crosses_surveyed_aisle(point, footprint, survey_trace):
@@ -135,8 +134,11 @@ def exploration_bay_score(grid, point, footprint, margin, survey_trace=()):
 
 BAY_FRONT_SETBACK_M = 0.17
 
-def measure_opening(grid, mouth, width, footprint, margin):
-    """Measure perpendicular footprints and straight reverse probes on the live map."""
+def measure_opening(grid, mouth, width, footprint, margin, *, audit):
+    """Measure perpendicular footprints and straight reverse probes on the live map.
+
+    `audit` is the swept-path check (WP3 audit_path), supplied by the caller.
+    """
     required = 2*(footprint.parked_half_width+margin)
     # Allow a cell of width uncertainty at either edge before asserting a rejection.
     if width+2*grid.resolution < required:
@@ -157,9 +159,9 @@ def measure_opening(grid, mouth, width, footprint, margin):
             known_final += 1
             entry = transform(Point(-footprint.back+0.25, offset, 0, 0), frame)
             legs = [(-1, [entry, final])]
-            conflict = audit_path(grid, legs, footprint, margin, strict=True)
+            conflict = audit(grid, legs, footprint, margin, strict=True)
             if conflict == "unobserved_sweep":
-                conflict = audit_path(grid, legs, footprint, margin) or conflict
+                conflict = audit(grid, legs, footprint, margin) or conflict
             blocked_sweeps += conflict == "occupied_sweep"
             clear_sweeps += conflict is None
             if clear_sweeps:

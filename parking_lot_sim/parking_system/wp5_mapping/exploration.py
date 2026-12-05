@@ -4,9 +4,7 @@ import math
 
 import numpy as np
 
-from ..common.geometry import Point, distance, motion, transform, wrap
-from ..wp2_space_assessment.candidates import aligned_aisle
-from ..wp3_manoeuvre.swept_path import audit_path
+from ..common.geometry import Point, aligned_aisle, distance, motion, transform, wrap
 
 
 def survey_goals(grid, pose, footprint, visit_history, rejected, *, prefer_frontier=False, axis_vote=0j):
@@ -51,8 +49,12 @@ def survey_goals(grid, pose, footprint, visit_history, rejected, *, prefer_front
     scored.sort(key=lambda item: item[0], reverse=True)
     return [goal for _, goal in scored]
 
-def local_survey_path(grid, pose, footprint, radius, margin, axis_vote, visited, rejected, *, require_ground=False):
-    """Score short forward arcs from observed free space and recent traversal."""
+def local_survey_path(grid, pose, footprint, radius, margin, axis_vote, visited, rejected, *, audit,
+                      require_ground=False):
+    """Score short forward arcs from observed free space and recent traversal.
+
+    `audit` is the swept-path check (WP3 audit_path), supplied by the caller.
+    """
     options = []
     bounds = footprint.bounds(margin+0.16)
     for fraction in (0, -0.22, 0.22, -0.5, 0.5, -0.76, 0.76, -1, 1):
@@ -81,6 +83,6 @@ def local_survey_path(grid, pose, footprint, radius, margin, axis_vote, visited,
         merit = length-5.0*revisit-0.7*abs(fraction)-0.75*aligned+3.5*roomy
         options.append((merit, samples))
     for _, samples in sorted(options, key=lambda item: item[0], reverse=True):
-        if audit_path(grid, [(1, samples)], footprint, margin) is None:
+        if audit(grid, [(1, samples)], footprint, margin) is None:
             return samples
     return None

@@ -5,7 +5,6 @@ import math
 import numpy as np
 
 from ..common.geometry import Point, distance, motion, wrap
-from ..wp2_space_assessment.assessment import slot_score
 from .swept_path import audit_path
 
 
@@ -75,8 +74,11 @@ def reverse_connections(pose, target, radius):
                    for (x, y), (dx, dy), k in zip(position, tangent, curvature)]
 
 def analytical_parking(grid, pose, heading, footprint, excluded, min_radius, margin, *, survey_trace=(),
-                       in_window=None, score_bay=slot_score):
-    """Try direct bounded-curvature reverse arcs with an optional straight insertion."""
+                       in_window=None, score_bay):
+    """Try direct bounded-curvature reverse arcs with an optional straight insertion.
+
+    `score_bay` judges whether a target is a usable bay (WP2 slot_score), supplied by the caller.
+    """
     if abs(wrap(pose.yaw-heading)) > (0.60 if in_window else 0.35):
         return
     offsets = (0, 0.35, 0.75, 1.05, 1.40, 1.75, 2.10, 2.45, 2.80) if in_window else (0, 0.35, 0.75)

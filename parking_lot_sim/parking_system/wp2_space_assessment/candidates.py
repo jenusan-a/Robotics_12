@@ -134,9 +134,3 @@ def row_axis_vote(rays):
         angle = 4*math.atan2(dy, dx)
         vote += length*complex(math.cos(angle), math.sin(angle))
     return vote
-
-def aligned_aisle(yaw, vote):
-    if abs(vote) < 1.0:
-        return yaw
-    axis = math.atan2(vote.imag, vote.real)/4
-    return wrap(axis+round((yaw-axis)/(math.pi/2))*math.pi/2)

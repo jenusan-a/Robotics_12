@@ -28,13 +28,13 @@ from tf2_ros import Buffer, TransformException, TransformListener
 from visualization_msgs.msg import Marker, MarkerArray
 
 from .. import PROJECT_ROOT
-from ..common.geometry import Point, distance, in_box, inverse, transform, wrap
+from ..common.geometry import Point, aligned_aisle, distance, in_box, inverse, transform, wrap
 from .ros_io import (SCAN_TOPICS, from_pose, pose_message, scan_pose, spin_until_stopped,
                              stamp_seconds, twist, xyz_yaw, yaw)
 from ..common.vehicle import Footprint
 from ..wp2_space_assessment.assessment import (behind_observed_bay_mouth, observed_back_wall_heading,
                                                observed_parking_pose, slot_score)
-from ..wp2_space_assessment.candidates import aligned_aisle, candidate_poses, observed_row_bays, row_axis_vote
+from ..wp2_space_assessment.candidates import candidate_poses, observed_row_bays, row_axis_vote
 from ..wp3_manoeuvre.recovery import observation_maneuver, retreat_path
 from ..wp3_manoeuvre.reverse_parking import analytical_parking, reverse_connections, reverse_entries
 from ..wp3_manoeuvre.swept_path import audit_path, audit_path_detail, split_path
@@ -662,7 +662,7 @@ class ParkingMission(Node):
         if self.route_started:
             for target, legs, unsafe in analytical_parking(
                     self.grid, pose, heading, self.footprint, recent, self.settings["planning_radius_m"],
-                    margin, survey_trace=self.survey_trace):
+                    margin, survey_trace=self.survey_trace, score_bay=slot_score):
                 self.event("comparison", goal=[target.x, target.y, target.yaw], final_pose_only=True,
                            swept_path=unsafe or "accepted", source="analytical_reverse_arc")
                 if not unsafe:
@@ -717,7 +717,8 @@ class ParkingMission(Node):
         if self.survey_failures or abs(wrap(pose.yaw-aligned_aisle(pose.yaw, self.axis_vote))) > 0.20:
             curve = local_survey_path(self.grid, pose, self.footprint, self.settings["planning_radius_m"],
                                       self.settings["exploration_survey_margin_m"],
-                                      self.axis_vote, history, rejected, require_ground=True)
+                                      self.axis_vote, history, rejected, audit=audit_path,
+                                      require_ground=True)
             if curve:
                 goals.insert(0, curve[-1])
         goals = [goal for goal in goals if all(distance(goal, old) >= 2.0 for old in history)

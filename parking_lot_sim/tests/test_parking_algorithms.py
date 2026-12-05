@@ -106,7 +106,7 @@ class ParkingCoreTests(unittest.TestCase):
         grid = OccupancySnapshot(0.12, (-84, -84), np.where(flanks, 8, -8), np.ones_like(flanks))
         openings = observed_openings(grid, Point(0, 0, 0, 0), 0)
         mouth, width = next((p, w) for p, w in openings if abs(p.x) < 0.40)
-        result, evidence = measure_opening(grid, mouth, width, self.footprint, 0.10)
+        result, evidence = measure_opening(grid, mouth, width, self.footprint, 0.10, audit=audit_path)
         self.assertGreater(width, evidence["required_width_m"])
         self.assertEqual(result, "perpendicular_footprints_blocked")
         self.assertEqual(evidence["final_samples"], evidence["final_blocked"])
@@ -114,7 +114,7 @@ class ParkingCoreTests(unittest.TestCase):
     def test_unknown_space_does_not_create_a_rejection(self):
         odds = np.zeros((100, 100), dtype=np.int8)
         grid = OccupancySnapshot(0.12, (-50, -50), odds, odds != 0)
-        result, evidence = measure_opening(grid, Point(0, 0, 0, 0), 3.0, self.footprint, 0.10)
+        result, evidence = measure_opening(grid, Point(0, 0, 0, 0), 3.0, self.footprint, 0.10, audit=audit_path)
         self.assertEqual(result, "insufficient_observation")
         self.assertEqual(evidence["final_blocked"], 0)
 
@@ -200,7 +200,7 @@ class ParkingCoreTests(unittest.TestCase):
             odds[j, x] = 8
         grid = OccupancySnapshot(grid.resolution, grid.origin, odds, grid.seen)
         start = Point(0, 0, 0, 0)
-        path = local_survey_path(grid, start, self.footprint, 4.75, 0.1, 0j, [], [])
+        path = local_survey_path(grid, start, self.footprint, 4.75, 0.1, 0j, [], [], audit=audit_path)
         self.assertIsNotNone(path)
         self.assertLess(path[-1].y, -0.5)
         self.assertTrue(all(abs(p.curvature) <= 1/4.75 for p in path))
@@ -209,7 +209,8 @@ class ParkingCoreTests(unittest.TestCase):
     def test_live_survey_waits_when_ahead_is_unobserved(self):
         odds = np.zeros((120, 120), dtype=np.int8)
         grid = OccupancySnapshot(0.1, (-40, -60), odds, np.zeros_like(odds, dtype=bool))
-        self.assertIsNone(local_survey_path(grid, Point(0, 0, 0, 0), self.footprint, 4.75, 0.1, 0j, [], []))
+        self.assertIsNone(local_survey_path(grid, Point(0, 0, 0, 0), self.footprint, 4.75, 0.1, 0j, [], [],
+                                            audit=audit_path))
 
     def test_tapered_bay_report_requires_evidence_for_rear_obstruction(self):
         self.assertEqual(tapered_bay_rejection(True, 18, 16, 4, 4),
@@ -406,7 +407,7 @@ class ParkingCoreTests(unittest.TestCase):
                             or 7.05 < y < 7.25)
                 evidence.cells[ix, iy] = 10 if occupied else -10
         plans = analytical_parking(evidence.snapshot(), Point(0, 0, 0, 0),
-                                    0.0, self.footprint, [], 4.75, 0.10)
+                                    0.0, self.footprint, [], 4.75, 0.10, score_bay=slot_score)
         valid = [(goal, legs) for goal, legs, reason in plans if not reason]
         self.assertTrue(valid)
         goal, legs = valid[0]

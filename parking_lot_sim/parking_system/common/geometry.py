@@ -55,3 +55,11 @@ def in_box(points, pose, bounds):
     c, s = math.cos(pose.yaw), math.sin(pose.yaw)
     longitudinal, lateral = c*x+s*y, -s*x+c*y
     return (back <= longitudinal) & (longitudinal <= front) & (np.abs(lateral) <= width)
+
+
+def aligned_aisle(yaw, vote):
+    """Snap a heading to the nearest axis of the aisle direction vote (row_axis_vote)."""
+    if abs(vote) < 1.0:
+        return yaw
+    axis = math.atan2(vote.imag, vote.real)/4
+    return wrap(axis+round((yaw-axis)/(math.pi/2))*math.pi/2)

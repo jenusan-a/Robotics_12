@@ -16,6 +16,7 @@ from ..common.geometry import distance, Point, transform, wrap
 from ..common.vehicle import Footprint
 from ..wp2_space_assessment.assessment import measure_opening
 from ..wp2_space_assessment.candidates import observed_openings
+from ..wp3_manoeuvre.swept_path import audit_path
 from ..wp5_mapping.occupancy import OccupancySnapshot
 from .ros_io import from_pose, spin_until_stopped, stamp_seconds
 from .. import PROJECT_ROOT
@@ -64,7 +65,7 @@ class ExperimentRejectionDisplay(Node):
         grid = OccupancySnapshot(info.resolution, origin, odds, costs >= 0)
         pose = from_pose(self.odom.pose.pose)
         for mouth, width in observed_openings(grid, pose, pose.yaw):
-            result, evidence = measure_opening(grid, mouth, width, self.footprint, self.margin)
+            result, evidence = measure_opening(grid, mouth, width, self.footprint, self.margin, audit=audit_path)
             if any(previous == result and distance(old, mouth) < 1.5 and abs(wrap(old.yaw-mouth.yaw)) < 0.35
                    for old, previous in self.recorded):
                 continue
