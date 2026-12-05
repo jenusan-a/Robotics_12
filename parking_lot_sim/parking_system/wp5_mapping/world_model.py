@@ -103,7 +103,10 @@ class WorldModel:
                     self.layers[primary].snapshot((self.layers[topic] for topic in low_topics),
                                                   ground_coverage=True))
             return self.cached_grid
-        return self.layers[primary].snapshot(self.layers[topic] for topic in low_topics)
+        # Ground coverage lets open_through() tell a curb-backed bay, whose curb the
+        # 1.15 m /scan sees over, from a real through-lane; scenario starts need it too.
+        return self.layers[primary].snapshot((self.layers[topic] for topic in low_topics),
+                                             ground_coverage=True)
 
     @staticmethod
     def planning_costs(grid):

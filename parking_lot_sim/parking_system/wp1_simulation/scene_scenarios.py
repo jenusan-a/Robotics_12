@@ -28,7 +28,7 @@ def definitions():
         {"id":"S1", "name":"Inward-angled cars", "kind":"tapered_gap",
          "goal":[-14.0,14.6,-90.0], "zone":[-18.4,11.5,-9.6,17.395],
          "expected":"REJECT", "reason":"Wide entrance, but inward-pointing cars obstruct the perpendicular final footprint.",
-         "spawn":[-7.125,10.475,0.0]},
+         "spawn":[-17.0674,10.475,0.0]},
         {"id":"S2", "name":"Usable space, pedestrian crossing", "kind":"pedestrian_block",
          "goal":[0.0,14.6,-90.0], "zone":[-3.6,11.5,3.6,17.395],
          "expected":"WAIT_WHILE_BLOCKED", "reason":"Static goal and reverse path fit; a walking person initially occupies the swept path. Reassess after they clear it.",
