@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 from ..common.geometry import aligned_aisle, distance, wrap
+from ..common.survey import active_survey_blockages
 from .exploration import local_survey_path, survey_goals
 from .localization import (CourseLocalization, ScanLikelihood, bounded_particle_alignment,
                            localization_hits)
@@ -187,20 +188,7 @@ class WorldModel:
         rejected = [goal for goal, stamp in rejected_timed if now-stamp < 20]
         return survey_goals(grid, pose, footprint, visited[-35:], rejected)
 
-    @staticmethod
-    def active_survey_blockages(survey_blockages, now, conflict_ttl_s=35.0, transient_ttl_s=15.0):
-        if now is None:
-            return list(survey_blockages)
-        active = []
-        for entry in survey_blockages:
-            if len(entry) < 3:
-                active.append(entry)
-                continue
-            goal, conflict, stamp = entry
-            ttl = conflict_ttl_s if conflict is not None else transient_ttl_s
-            if now-stamp < ttl:
-                active.append(entry)
-        return active
+    active_survey_blockages = staticmethod(active_survey_blockages)
 
     def exploration_survey_goals(self, grid, pose, footprint, settings, survey_blockages,
                                  survey_failures, bay_candidates, *, audit, now=None):
