@@ -2,12 +2,11 @@ import math
 from pathlib import Path
 import sys
 import unittest
-from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from reference_labels import (
-    RELEASE, Box, OpeningScene, advance, enclosure, label, opening_margin, signed_separation, sweep_clear,
+    PREFIX, Box, OpeningScene, advance, enclosure, label, open_source, opening_margin, signed_separation, sweep_clear,
 )
 
 
@@ -62,9 +61,8 @@ class ReferenceLabelTests(unittest.TestCase):
 
 
     def test_release_separates_final_fit_from_entry(self):
-        with ZipFile(RELEASE) as archive:
-            result = label(lambda path: archive.read(
-                f"LIMO_Autonomous_Parking/parking_lot_sim/{path}"))
+        with open_source() as archive:
+            result = label(lambda path: archive.read(PREFIX + path))
         cases = result["cases"]
         self.assertLess(cases["S3"]["opening_margin_m"], 0)
         self.assertEqual(set(cases), {f"S{i}" for i in range(1, 7)})

@@ -7,8 +7,10 @@ python3 -m unittest discover -s tests -p 'test_offline_decisions.py' -v
 python3 scripts/offline_decisions.py --trials 30 --seed 12074 --out offline_results
 ```
 
-The harness reads the v0.7.4 ZIP in the repository root, not the older source
-next to this file. No Yu files are changed. Outputs are the independent
+By default the harness reads the expanded v0.7.4 package in this branch.
+Pass `--release /path/to/LIMO_Autonomous_Parking_v0.7.4.zip` to repeat the original
+archive-based experiment. See [the original evaluation commit](https://github.com/Rohan-Harvey/IR_Group12/commit/fd060f613a9b0bfe07941491e7651aec8bb9cc72).
+Outputs are the independent
 `reference_labels.json`, per-decision `results.csv`, per-scene and pooled rates in
 `summary.md`, and the `tradeoff.png` plot.
 

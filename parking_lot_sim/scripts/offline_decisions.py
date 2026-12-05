@@ -10,12 +10,11 @@ import math
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 import numpy as np
 
 from offline_geometry import load_scenes, PREFIX
-from reference_labels import RELEASE, world_boxes
+from reference_labels import ROOT, open_source, world_boxes
 
 # xy and yaw are uniform error bounds; edge errors translate each obstacle's
 # raster coherently (independent x/y cell offsets, not independent pixel flips).
@@ -129,7 +128,7 @@ def trials(scenes, worlds, cars, labels, robot, settings, core, Point, count, se
                                    unnecessary_rejection=int(not accepted and feasible) if scored else "")
 
 
-def write_results(out, rows, labels, release_sha):
+def write_results(out, rows, labels, source_line):
     out.mkdir(parents=True, exist_ok=True)
     with (out / "results.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
@@ -148,7 +147,7 @@ def write_results(out, rows, labels, release_sha):
             c[2] += row["unnecessary_rejection"]
             c[3] += row["label"] == "FEASIBLE"
     summary = ["# v0.7.4 static decision harness", "",
-               f"Release ZIP SHA-256: `{release_sha}`.", "",
+               source_line, "",
                "These are paired synthetic map trials, not Gazebo runs or SLAM output. "
                "S6 is scored for static geometry only; pedestrians are excluded. "
                "All margins are scored against the same 0.10 m independent reference labels. "
@@ -190,20 +189,25 @@ def plot(out, counts):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--release", type=Path, default=RELEASE)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--root", type=Path, default=ROOT, help="Expanded parking_lot_sim directory")
+    source.add_argument("--release", type=Path, help="Original v0.7.4 release ZIP")
     parser.add_argument("--out", type=Path, default=Path("offline_results"))
     parser.add_argument("--trials", type=int, default=30, help="Trials per nonzero noise level")
     parser.add_argument("--seed", type=int, default=12074)
     args = parser.parse_args()
     if args.trials < 1 or args.seed < 0:
         parser.error("--trials must be positive and --seed nonnegative")
-    with TemporaryDirectory() as directory, ZipFile(args.release) as archive:
+    with TemporaryDirectory() as directory, open_source(root=args.root, release=args.release) as archive:
         core, Point = release_core(archive, directory)
         data = load_scenes(archive)
         rows = list(trials(*data, core, Point, count=args.trials, seed=args.seed))
-    with args.release.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    write_results(args.out, rows, data[3], digest)
+    source_line = "Source: expanded `parking_lot_sim` checkout."
+    if args.release is not None:
+        with args.release.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        source_line = f"Release ZIP SHA-256: `{digest}`."
+    write_results(args.out, rows, data[3], source_line)
     print(f"{len(rows)} decision rows -> {args.out}")
 
 

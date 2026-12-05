@@ -13,7 +13,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from offline_geometry import load_scenes, ZipFile
+from offline_geometry import load_scenes
 import reference_labels as ref
 
 
@@ -96,7 +96,7 @@ def certify(start, expected, actions, boxes, a, b, offset, radius, clearance=0.1
 
 
 def audit():
-    with ZipFile(ref.RELEASE) as archive:
+    with ref.open_source() as archive:
         scenes, worlds, cars, labels, robot, _ = load_scenes(archive)
     radius = labels["minimum_turn_radius_m"]
     a, b = (dimension / 2 for dimension in robot["footprint_size_m"])
