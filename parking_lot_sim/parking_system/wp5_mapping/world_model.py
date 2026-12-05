@@ -24,6 +24,9 @@ class WorldModel:
         self.slam_map = None
         self.slam_map_time = -math.inf
         self.slam_alignment = None
+        # True when scans are inserted in the SLAM map frame, so the SLAM map
+        # needs no odom-to-map alignment when it fills unseen cells.
+        self.grid_in_map_frame = False
         self.snapshot_key = None
         self.cached_grid = None
         self.localization = None
@@ -68,7 +71,7 @@ class WorldModel:
         if grid is None or self.slam_alignment is None or self.slam_map is None:
             return grid
         raw_data, width, height, slam_res, (origin_x, origin_y, _) = self.slam_map
-        ox, oy, heading = self.slam_alignment
+        ox, oy, heading = (0.0, 0.0, 0.0) if self.grid_in_map_frame else self.slam_alignment
         c, s = math.cos(heading), math.sin(heading)
         y, x = np.nonzero(~grid.seen)
         px = (x+grid.origin[0]+0.5)*grid.resolution

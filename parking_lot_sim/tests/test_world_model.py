@@ -56,6 +56,23 @@ class WorldModelTests(unittest.TestCase):
         self.assertEqual(len(costs), g1.width * g1.height)
         self.assertIn(100, costs)
 
+    def test_map_frame_grid_reads_the_slam_map_without_odom_alignment(self):
+        pose = Point(0.0, 0.0, 0.0, 0.0)
+        for topic, rmax in zip(TOPICS, (18.0, 6.0, 6.0)):
+            self.world.insert_scan(topic, 1.0, fake_scan([4.0]*40, rmax=rmax), pose,
+                                   exploration=True, axis_voter=lambda _rays: 0j)
+        slam = np.zeros((40, 40), dtype=np.int8)
+        slam[38, 30] = 100       # map point (2.1, 3.7): outside the 4 m scan arc, inside the grid
+        self.world.record_slam_map(slam.ravel().tolist(), 40, 40, 0.20, (-4.0, -4.0, 0.0), 1.0)
+        # A large odom drift must not move SLAM evidence once the grid is in the map frame.
+        self.world.slam_alignment = (1.0, 0.0, 0.0)
+        self.world.grid_in_map_frame = True
+        grid = self.world.snapshot(exploration=True)
+        x, y = grid.index(2.1, 3.7)
+        self.assertTrue(grid.occupied[y, x])
+        x, y = grid.index(1.1, 3.7)
+        self.assertFalse(grid.occupied[y, x])
+
     def test_survey_trace_spacing_and_model_refresh_gate(self):
         p0 = Point(0.0, 0.0, 0.0, 0.0)
         self.world.record_survey_pose(p0)

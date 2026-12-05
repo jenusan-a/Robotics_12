@@ -24,7 +24,8 @@ class RunEvidence:
                                "final_v", "final_yaw_rate", "steering_left", "steering_right",
                                "imu_yaw_rate", "world_rear_x", "world_rear_y", "world_heading",
                                "odom_stamp_s", "joint_stamp_s", "imu_stamp_s", "world_stamp_s",
-                               "navigation_source", "nav_map_x", "nav_map_y", "nav_map_heading"))
+                               "navigation_source", "nav_map_x", "nav_map_y", "nav_map_heading",
+                               "mission_frame", "mission_x", "mission_y", "mission_heading"))
         self.events_file = (self.output/"decisions.jsonl").open("w", encoding="utf-8")
         self.last_sample = -math.inf
 
@@ -34,7 +35,8 @@ class RunEvidence:
         self.events_file.flush()
 
     def log_sample(self, now, odometry, *, phase, guard, requested, final_command, joint_states, imu,
-                   truth_odometry, navigation_alignment, using_particle_pose):
+                   truth_odometry, navigation_alignment, using_particle_pose,
+                   mission_frame="odom", mission_alignment=(0.0, 0.0, 0.0)):
         if not odometry or now-self.last_sample < 0.2:
             return
         self.last_sample = now
@@ -43,6 +45,8 @@ class RunEvidence:
         truth = from_pose(truth_odometry.pose.pose) if truth_odometry else None
         navigation = (transform(odom, navigation_alignment)
                       if navigation_alignment is not None else None)
+        # The pose the mission tracks and stores targets in, in its own frame.
+        mission = transform(odom, mission_alignment) if mission_alignment is not None else None
         source = ("particle_filter" if using_particle_pose else "slam_toolbox") if navigation else None
         joints = dict(zip(joint_states.name, joint_states.position)) if joint_states else {}
         self.samples.writerow((round(now, 3), phase, guard, odom.x, odom.y, odom.yaw,
@@ -57,7 +61,9 @@ class RunEvidence:
                                stamp_seconds(imu.header.stamp) if imu else None,
                                stamp_seconds(truth_odometry.header.stamp) if truth_odometry else None, source,
                                navigation.x if navigation else None, navigation.y if navigation else None,
-                               navigation.yaw if navigation else None))
+                               navigation.yaw if navigation else None, mission_frame,
+                               mission.x if mission else None, mission.y if mission else None,
+                               mission.yaw if mission else None))
         self.samples_file.flush()
 
     def save_map(self, grid, basename="parking_map"):

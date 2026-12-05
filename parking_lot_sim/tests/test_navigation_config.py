@@ -49,7 +49,10 @@ class NavigationConfigTests(unittest.TestCase):
         self.assertEqual(costmap(False)["static_layer"]["map_topic"], "/navigation_map")
         explore = costmap(True)
         self.assertEqual(explore["static_layer"]["map_topic"], "/parking/planning_map")
-        self.assertEqual(explore["global_frame"], "odom")
+        self.assertEqual(explore["global_frame"], SETTINGS.get("mission_frame", "odom"))
+        for frame in ("odom", "map"):
+            layer = parameters(ROBOT, {**SETTINGS, "mission_frame": frame}, True)
+            self.assertEqual(layer["global_costmap"]["global_costmap"]["ros__parameters"]["global_frame"], frame)
         self.assertNotIn("obstacle_layer", explore["plugins"])
 
     def test_planner_respects_the_vehicle_turning_limit(self):

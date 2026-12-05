@@ -235,7 +235,13 @@ def evaluate(run, project):
               "reported_chassis_contact": any(row["guard"] == "chassis_contact" for row in rows)
               or result["reason"] == "chassis_contact"}
     first_row, initial_world = samples[0]
-    initial_odom = pose(first_row, "odom_x", "odom_y", "odom_heading")
+    # The mission records its target in the frame it tracked in: raw odometry
+    # (target_odom) or the SLAM map (target_map, logged as mission_x/y/heading).
+    target_key = next((key for key in ("target_odom", "target_map") if key in result), None)
+    columns = (("odom_x", "odom_y", "odom_heading") if target_key != "target_map"
+               else ("mission_x", "mission_y", "mission_heading"))
+    framed = [(row, world) for row, world in samples if all(row.get(column) for column in columns)]
+    anchor_row, anchor_world = framed[0] if framed else (first_row, initial_world)
     if shared_map:
         if any(event["event"] == "opening_measured" for event in events):
             report["opening_evidence_by_experiment_case"] = opening_evidence(events, samples, truth)
@@ -255,16 +261,16 @@ def evaluate(run, project):
 
     footprint = Footprint.from_robot(truth["robot"])
     center = (footprint.back+footprint.front)/2
-    if "target_odom" in result:
-        target_odom = Point(*result["target_odom"], 0.0)
-        target = world_target(target_odom, initial_odom, initial_world)
+    if target_key and framed:
+        target_odom = Point(*result[target_key], 0.0)
+        target = world_target(target_odom, pose(anchor_row, *columns), anchor_world)
         last_row, last = samples[-1]
         report["world_error_from_start_alignment_m"] = math.hypot(last.x-target.x, last.y-target.y)
         report["world_heading_error_from_start_alignment_deg"] = math.degrees(abs(wrap(last.yaw-target.yaw)))
         starts = [e["sim_s"] for e in events if e["event"] == "executing_parking"]
         if starts:
-            row, park_start_world = min(samples, key=lambda sample: abs(float(sample[0]["sim_s"])-starts[-1]))
-            park_start_odom = pose(row, "odom_x", "odom_y", "odom_heading")
+            row, park_start_world = min(framed, key=lambda sample: abs(float(sample[0]["sim_s"])-starts[-1]))
+            park_start_odom = pose(row, *columns)
             target = world_target(target_odom, park_start_odom, park_start_world)
         report["world_position_error_m"] = math.hypot(last.x-target.x, last.y-target.y)
         report["world_heading_error_deg"] = math.degrees(abs(wrap(last.yaw-target.yaw)))

@@ -22,7 +22,7 @@ from std_msgs.msg import String
 from tf2_ros import Buffer, TransformException, TransformListener
 
 from .. import PROJECT_ROOT
-from ..common.geometry import Point, aligned_aisle, inverse, transform
+from ..common.geometry import Point, aligned_aisle, distance, inverse, transform, wrap
 from .mission_display import MissionDisplay
 from .ros_io import (SCAN_TOPICS, from_pose, occupancy_grid_message, pose_message, scan_pose,
                      spin_until_stopped, stamp_seconds, twist, xyz_yaw, yaw)
@@ -50,6 +50,9 @@ class ParkingMission(Node):
         self.settings = json.loads((project/"config/parking.json").read_text())
         self.robot = json.loads((project/"config/limo.json").read_text())
         self.footprint = Footprint.from_robot(self.robot)
+        # "map": occupancy evidence, poses, targets and paths are expressed in the
+        # SLAM map frame. "odom": the v0.7.4 behaviour, on raw wheel odometry.
+        self.mission_frame = mission_frame(self.settings)
         output_root = self.get_parameter("output_root").value or str(project/"results")
         self.evidence = RunEvidence(output_root)
         self.output = self.evidence.output
@@ -59,9 +62,11 @@ class ParkingMission(Node):
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.command = self.create_publisher(Twist, "/parking/requested_cmd", 10)
         self.status = self.create_publisher(String, "/parking/status", latched)
-        self.display = MissionDisplay(self.create_publisher, self.get_clock, latched)
+        self.display = MissionDisplay(self.create_publisher, self.get_clock, latched, self.mission_frame)
         self.world = WorldModel(self.settings["grid_resolution_m"], SCAN_TOPICS,
                                 self.get_parameter("localization_offset").value)
+        self.world.grid_in_map_frame = self.mission_frame == "map"
+        self.frame_alignment = (0.0, 0.0, 0.0) if self.mission_frame == "odom" else None
         self.planner = ManoeuvrePlanner(self.footprint, self.settings)
         self.pending_scans = {}
         for topic in SCAN_TOPICS:
@@ -156,6 +161,28 @@ class ParkingMission(Node):
     def now(self):
         return self.get_clock().now().nanoseconds*1e-9
 
+    def in_mission_frame(self, odom_pose):
+        """Express an odom-frame pose in the mission frame; None until SLAM aligns the map."""
+        if odom_pose is None or self.frame_alignment is None:
+            return None
+        return transform(odom_pose, self.frame_alignment)
+
+    def update_frame_alignment(self, odom_pose, alignment):
+        """Adopt the latest SLAM map-from-odom correction and log large jumps."""
+        if self.mission_frame == "odom":
+            return
+        previous, self.frame_alignment = self.frame_alignment, alignment
+        if previous is None:
+            return
+        before, after = transform(odom_pose, previous), transform(odom_pose, alignment)
+        shift = distance(before, after)
+        if shift >= 0.05:
+            self.event("map_frame_correction", shift_m=round(shift, 3),
+                       heading_deg=round(math.degrees(wrap(after.yaw-before.yaw)), 2))
+
+    def navigation_frame(self):
+        return "odom" if self.exploration and self.mission_frame == "odom" else "map"
+
     def check_startup_timeout(self):
         if not self.complete and self.epoch is None and time.monotonic()-self.boot_wall > 100.0:
             self.finish("failed", "startup_timed_out_waiting_for_sensors_slam_or_planner")
@@ -172,7 +199,7 @@ class ParkingMission(Node):
         stamp = stamp_seconds(scan.header.stamp)
         if not self.motion.accepts_scan(stamp, self.now()):
             return
-        pose = scan_pose(self.buffer, scan)
+        pose = self.in_mission_frame(scan_pose(self.buffer, scan))
         if pose is not None:
             self.motion.record_scan(scan_rays(scan, pose, 14.0), len(scan.ranges), stamp)
 
@@ -184,7 +211,7 @@ class ParkingMission(Node):
             if self.now()-stamp > 0.7:
                 del self.pending_scans[topic]
                 continue
-            pose = scan_pose(self.buffer, scan)
+            pose = self.in_mission_frame(scan_pose(self.buffer, scan))
             if pose is None:
                 continue
             del self.pending_scans[topic]
@@ -287,7 +314,8 @@ class ParkingMission(Node):
         self.evidence.log_sample(
             now, self.odom, phase=self.phase, guard=self.guard, requested=self.requested,
             final_command=self.final_command, joint_states=self.joints, imu=self.imu, truth_odometry=self.truth,
-            navigation_alignment=self.navigation_alignment, using_particle_pose=self.using_particle_pose)
+            navigation_alignment=self.navigation_alignment, using_particle_pose=self.using_particle_pose,
+            mission_frame=self.mission_frame, mission_alignment=self.frame_alignment)
 
     def snapshot(self, now):
         grid = self.world.snapshot(exploration=self.exploration)
@@ -302,7 +330,8 @@ class ParkingMission(Node):
         if grid is None:
             return
         costs = WorldModel.planning_costs(grid)
-        self.planning_map.publish(occupancy_grid_message(grid, costs, self.get_clock().now().to_msg()))
+        self.planning_map.publish(occupancy_grid_message(grid, costs, self.get_clock().now().to_msg(),
+                                                         self.mission_frame))
         self.last_planning_map = now
 
     def map_alignment(self):
@@ -316,8 +345,8 @@ class ParkingMission(Node):
         now = self.get_clock().now().to_msg()
         self.plan_goal = target if staging is None else staging
         self.staged = staging is not None
-        frame = "odom" if self.exploration else "map"
-        alignment = (0, 0, 0) if self.exploration else alignment
+        frame = self.navigation_frame()
+        alignment = (0, 0, 0) if frame == self.mission_frame else alignment
         goal.goal = pose_message(transform(self.plan_goal, alignment), frame, now)
         goal.start = pose_message(transform(pose, alignment), frame, now)
         goal.use_start = True
@@ -356,7 +385,7 @@ class ParkingMission(Node):
             if response.status != GoalStatus.STATUS_SUCCEEDED:
                 self.plan_failed(f"planner_result_{response.result.error_code}")
                 return
-            if response.result.path.header.frame_id != ("odom" if self.exploration else "map"):
+            if response.result.path.header.frame_id != self.navigation_frame():
                 self.plan_failed("unexpected_path_frame")
                 return
             points = [transform(from_pose(pose.pose), inverse(alignment))
@@ -386,7 +415,7 @@ class ParkingMission(Node):
         self.follow(start, points, legs)
 
     def follow(self, start, points, legs):
-        self.publish_path(points, "odom")
+        self.publish_path(points, self.mission_frame)
         self.supervisor.follow(start, legs, exploration=self.exploration, kind=self.kind)
         if self.kind == "survey":
             self.record_survey_pose(start)
@@ -597,8 +626,7 @@ class ParkingMission(Node):
         self.transition("choosing", reason)
 
     def finish_parking_hold(self, reason):
-        self.finish("failed", "parking_held_"+reason,
-                    target_odom=[self.target.x, self.target.y, self.target.yaw])
+        self.finish("failed", "parking_held_"+reason, **target_record(self.settings, self.target))
 
     def wall_aligned_target(self, target, grid):
         if grid is None:
@@ -727,7 +755,7 @@ class ParkingMission(Node):
                         estimated_position_error_m=metrics.position_error,
                         estimated_heading_error_deg=metrics.heading_error,
                         observed_free_fraction=metrics.observed_fraction,
-                        target_odom=[self.target.x, self.target.y, self.target.yaw])
+                        **target_record(self.settings, self.target))
 
     def tick(self):
         now = self.now()
@@ -747,12 +775,14 @@ class ParkingMission(Node):
             self.supervisor.pause_tracking(now)
             self.publish()
             return
-        pose = from_pose(self.odom.pose.pose)
+        odom_pose = from_pose(self.odom.pose.pose)
         if self.exploration:
-            if not self.update_exploration_alignment(pose, now):
+            # Particle localisation tracks the odom-frame pose.
+            if not self.update_exploration_alignment(odom_pose, now):
                 self.supervisor.pause_tracking(now)
                 return
             alignment = self.navigation_alignment
+            self.update_frame_alignment(odom_pose, self.world.slam_alignment)
         else:
             try:
                 alignment = self.map_alignment()
@@ -761,6 +791,8 @@ class ParkingMission(Node):
                 self.supervisor.pause_tracking(now)
                 self.publish()
                 return
+            self.update_frame_alignment(odom_pose, alignment)
+        pose = self.in_mission_frame(odom_pose)
         self.supervisor.resume_tracking(now)
         self.navigation_alignment = alignment
         if self.epoch is None:
@@ -826,6 +858,18 @@ class ParkingMission(Node):
         if not self.complete:
             self.finish("interrupted", "launch_stopped_before_completion")
         self.evidence.close()
+
+
+def mission_frame(settings):
+    frame = settings.get("mission_frame", "odom")
+    if frame not in ("odom", "map"):
+        raise ValueError(f"mission_frame must be 'odom' or 'map', not {frame!r}")
+    return frame
+
+
+def target_record(settings, target):
+    """Result key for the parking target, named after the frame it is expressed in."""
+    return {f"target_{mission_frame(settings)}": [target.x, target.y, target.yaw]}
 
 
 def main():

@@ -11,7 +11,8 @@ from .ros_io import occupancy_grid_message, pose_message
 
 
 class MissionDisplay:
-    def __init__(self, create_publisher, get_clock, qos):
+    def __init__(self, create_publisher, get_clock, qos, frame="odom"):
+        self.frame = frame
         self.get_clock = get_clock
         self.path_publisher = create_publisher(RosPath, "/parking/active_path", qos)
         self.inspection_publisher = create_publisher(MarkerArray, "/parking/inspection_markers", qos)
@@ -22,7 +23,8 @@ class MissionDisplay:
     def publish_evidence_map(self, grid, now):
         if grid is not None and now-self.last_grid >= 1.0:
             data = grid.probabilities()
-            self.map_publisher.publish(occupancy_grid_message(grid, data, self.get_clock().now().to_msg()))
+            self.map_publisher.publish(occupancy_grid_message(grid, data, self.get_clock().now().to_msg(),
+                                                             self.frame))
             self.last_grid = now
 
     def publish_path(self, points, frame, publisher=None):
@@ -37,7 +39,7 @@ class MissionDisplay:
 
         def marker(kind, color):
             item = Marker()
-            item.header.frame_id, item.header.stamp = "odom", stamp
+            item.header.frame_id, item.header.stamp = self.frame, stamp
             item.ns, item.id = f"parking_test_{scenario}", len(markers)
             item.type, item.action = kind, Marker.ADD
             item.pose.orientation.w = 1.0

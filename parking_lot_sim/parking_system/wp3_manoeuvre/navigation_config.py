@@ -62,9 +62,9 @@ def parameters(robot, settings, exploration):
     planner = {"use_sim_time": True, "expected_planner_frequency": 1.0, "planner_plugins": ["GridBased"],
                "GridBased": grid_based}
     if exploration:
-        # Plan in odom over the mission's own planning map, padded by the survey margin.
+        # Plan in the mission frame over the mission's own planning map, padded by the survey margin.
         padding = settings["exploration_survey_margin_m"]
-        costmap.update(global_frame="odom", resolution=settings["grid_resolution_m"],
+        costmap.update(global_frame=settings.get("mission_frame", "odom"), resolution=settings["grid_resolution_m"],
                        update_frequency=4.0, footprint_padding=padding,
                        plugins=["static_layer", "inflation_layer"])
         half_width = robot["steered_envelope_width_m"]/2+padding

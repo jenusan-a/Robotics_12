@@ -42,9 +42,9 @@ def pose_message(pose, frame, stamp):
     return message
 
 
-def occupancy_grid_message(grid, data, stamp):
+def occupancy_grid_message(grid, data, stamp, frame="odom"):
     msg = OccupancyGrid()
-    msg.header.frame_id, msg.header.stamp = "odom", stamp
+    msg.header.frame_id, msg.header.stamp = frame, stamp
     msg.info.resolution, msg.info.width, msg.info.height = grid.resolution, grid.width, grid.height
     msg.info.origin.position.x = grid.origin[0]*grid.resolution
     msg.info.origin.position.y = grid.origin[1]*grid.resolution

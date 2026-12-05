@@ -1,5 +1,6 @@
 """Mission decisions around bay confirmation and committed parking, using ROS-shaped stubs."""
 
+import math
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -114,6 +115,37 @@ class MissionTests(unittest.TestCase):
         validate(node, target, 0.0, 3.0)
         self.assertEqual(replans, ["target_no_longer_qualifies_as_parking_bay"])
         self.assertEqual(finished, [])
+
+    def test_map_frame_expresses_odom_poses_through_the_slam_alignment(self):
+        mission = load_mission()
+        events = []
+        node = SimpleNamespace(mission_frame="map", frame_alignment=None,
+                               event=lambda name, **fields: events.append((name, fields)))
+        odom = Point(2.0, 0.0, 0.0, 0.0)
+        self.assertIsNone(mission.in_mission_frame(node, odom))      # no SLAM alignment yet
+        mission.update_frame_alignment(node, odom, (0.0, 0.0, math.pi/2))
+        pose = mission.in_mission_frame(node, odom)
+        self.assertAlmostEqual(pose.x, 0.0)
+        self.assertAlmostEqual(pose.y, 2.0)
+        mission.update_frame_alignment(node, odom, (0.02, 0.0, math.pi/2))
+        self.assertEqual(events, [])                                 # small corrections are not logged
+        mission.update_frame_alignment(node, odom, (0.30, 0.0, math.pi/2))
+        self.assertEqual(events[0][0], "map_frame_correction")
+        self.assertAlmostEqual(events[0][1]["shift_m"], 0.28)
+
+    def test_navigation_frame_and_target_record_follow_the_mission_frame(self):
+        mission = load_mission()
+        cases = (("odom", False, "map"), ("odom", True, "odom"), ("map", False, "map"), ("map", True, "map"))
+        for frame, exploration, expected in cases:
+            with self.subTest(frame=frame, exploration=exploration):
+                node = SimpleNamespace(mission_frame=frame, exploration=exploration)
+                self.assertEqual(mission.navigation_frame(node), expected)
+        target = Point(1, 2, 0.5, 0)
+        namespace = mission.navigation_frame.__globals__
+        self.assertEqual(namespace["target_record"]({}, target), {"target_odom": [1, 2, 0.5]})
+        self.assertEqual(namespace["target_record"]({"mission_frame": "map"}, target), {"target_map": [1, 2, 0.5]})
+        with self.assertRaises(ValueError):
+            namespace["mission_frame"]({"mission_frame": "world"})
 
     def test_committed_reverse_tracking_error_stops_before_rechecking(self):
         mission = load_mission()
