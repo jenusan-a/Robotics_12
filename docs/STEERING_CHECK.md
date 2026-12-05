@@ -24,4 +24,19 @@ python3 scripts/steering_check.py results/<run 1> results/<run 2> ... --phases -
 
 ## Results
 
-To be filled in from runs on `main`: paste the table, and state the largest steering angle, the tightest driven radius overall and during parking, and whether any sample exceeded the limits.
+Two single-pass runs on `main`, both of which inspected all five test regions and parked in region 5.
+
+| Run | Phase | Max steering (rad) | Samples over limit | Min driven radius (m) | Turning samples below 3.86 m |
+|---|---|---|---|---|---|
+| Run 1 | all | 0.405 | 0/919 | 4.27 | 0/370 |
+| Run 1 | survey driving | 0.405 | 0/662 | 4.27 | 0/258 |
+| Run 1 | inspection probe | 0.403 | 0/39 | 4.29 | 0/31 |
+| Run 1 | parking manoeuvre | 0.338 | 0/102 | 5.24 | 0/81 |
+| Run 2 | all | 0.410 | 0/949 | 4.23 | 0/341 |
+| Run 2 | survey driving | 0.406 | 0/703 | 4.26 | 0/237 |
+| Run 2 | inspection probe | 0.410 | 0/46 | 4.23 | 0/27 |
+| Run 2 | parking manoeuvre | 0.366 | 0/112 | 4.78 | 0/77 |
+
+The car never steered past its 0.45 rad limit: the largest equivalent steering angle was 0.41 rad, and none of the 1,868 samples went over. The tightest turn it actually drove was 4.23 m, above the 3.86 m minimum the limit allows. During the parking manoeuvres themselves it never turned tighter than 4.78 m or steered more than 0.37 rad, which matches the 4.75 m radius the planner uses. So the planned manoeuvres are ones the car can physically drive, with some margin left between the plan and the vehicle's limit.
+
+The full per-run data is in `docs/steering_check.json`.
