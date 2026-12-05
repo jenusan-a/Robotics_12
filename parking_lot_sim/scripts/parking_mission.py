@@ -47,6 +47,7 @@ class ParkingMission(Node):
     def __init__(self):
         super().__init__("parking_mission", parameter_overrides=[Parameter("use_sim_time", value=True)])
         self.declare_parameter("output_root", "")
+        self.declare_parameter("run_directory", "")
         self.declare_parameter("entrance_start", True)
         self.declare_parameter("course_mode", "explore")
         self.declare_parameter("localization_offset", [0.0, 0.0, 0.0])
@@ -56,8 +57,8 @@ class ParkingMission(Node):
         self.footprint = Footprint.from_robot(self.robot)
         output_root = self.get_parameter("output_root").value or str(project/"results")
         name = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
-        self.output = Path(output_root)/name
-        self.output.mkdir(parents=True)
+        self.output = Path(self.get_parameter("run_directory").value or Path(output_root)/name)
+        self.output.mkdir(parents=True, exist_ok=True)
         self.samples_file = (self.output/"run.csv").open("w", newline="", encoding="utf-8")
         self.samples = csv.writer(self.samples_file)
         self.samples.writerow(("sim_s", "phase", "guard", "odom_x", "odom_y", "odom_heading",
@@ -89,9 +90,8 @@ class ParkingMission(Node):
         self.create_subscription(String, "/parking/guard", self.on_guard, latched)
         self.create_subscription(JointState, "/joint_states", self.on_joints, qos_profile_sensor_data)
         self.create_subscription(Imu, "/imu", self.on_imu, qos_profile_sensor_data)
-        self.create_subscription(Odometry, "/parking/evaluation_pose", self.on_truth, qos_profile_sensor_data)
         self.create_subscription(Twist, "/cmd_vel", self.on_final_command, qos_profile_sensor_data)
-        self.odom = self.slam_map = self.truth = self.imu = self.joints = self.final_command = None
+        self.odom = self.slam_map = self.imu = self.joints = self.final_command = None
         self.slam_map_time = -math.inf
         self.guard = "starting"
         self.phase = "initializing"
@@ -335,9 +335,6 @@ class ParkingMission(Node):
     def on_imu(self, msg):
         self.imu = msg
 
-    def on_truth(self, msg):
-        self.truth = msg
-
     def on_opening_measurement(self, msg):
         if self.complete:
             return
@@ -373,7 +370,6 @@ class ParkingMission(Node):
         self.last_sample = now
         odom = from_pose(self.odom.pose.pose)
         odom_twist = self.odom.twist.twist
-        truth = from_pose(self.truth.pose.pose) if self.truth else None
         navigation = (transform(odom, self.navigation_alignment)
                       if self.navigation_alignment is not None else None)
         source = ("particle_filter" if self.using_particle_pose else "slam_toolbox") if navigation else None
@@ -384,11 +380,11 @@ class ParkingMission(Node):
                                self.final_command.angular.z if self.final_command else None,
                                joints.get("front_left_steering_joint"), joints.get("front_right_steering_joint"),
                                self.imu.angular_velocity.z if self.imu else None,
-                               truth.x if truth else None, truth.y if truth else None, truth.yaw if truth else None,
+                               None, None, None,
                                stamp_seconds(self.odom.header.stamp),
                                stamp_seconds(self.joints.header.stamp) if self.joints else None,
                                stamp_seconds(self.imu.header.stamp) if self.imu else None,
-                               stamp_seconds(self.truth.header.stamp) if self.truth else None, source,
+                               None, source,
                                navigation.x if navigation else None, navigation.y if navigation else None,
                                navigation.yaw if navigation else None))
         self.samples_file.flush()

@@ -1,0 +1,41 @@
+/parking_mission
+  Subscribers:
+    /clock: rosgraph_msgs/msg/Clock
+    /cmd_vel: geometry_msgs/msg/Twist
+    /imu: sensor_msgs/msg/Imu
+    /joint_states: sensor_msgs/msg/JointState
+    /map: nav_msgs/msg/OccupancyGrid
+    /odom: nav_msgs/msg/Odometry
+    /parking/evaluation_pose: nav_msgs/msg/Odometry
+    /parking/guard: std_msgs/msg/String
+    /parking/opening_measurements: std_msgs/msg/String
+    /scan: sensor_msgs/msg/LaserScan
+    /scan_low_front: sensor_msgs/msg/LaserScan
+    /scan_low_rear: sensor_msgs/msg/LaserScan
+    /tf: tf2_msgs/msg/TFMessage
+    /tf_static: tf2_msgs/msg/TFMessage
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /parking/active_path: nav_msgs/msg/Path
+    /parking/evidence_map: nav_msgs/msg/OccupancyGrid
+    /parking/inspection_markers: visualization_msgs/msg/MarkerArray
+    /parking/inspection_path_debug: nav_msgs/msg/Path
+    /parking/pf_particles: geometry_msgs/msg/PoseArray
+    /parking/planning_map: nav_msgs/msg/OccupancyGrid
+    /parking/requested_cmd: geometry_msgs/msg/Twist
+    /parking/status: std_msgs/msg/String
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /parking_mission/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /parking_mission/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /parking_mission/get_parameters: rcl_interfaces/srv/GetParameters
+    /parking_mission/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /parking_mission/list_parameters: rcl_interfaces/srv/ListParameters
+    /parking_mission/set_parameters: rcl_interfaces/srv/SetParameters
+    /parking_mission/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+    /compute_path_to_pose: nav2_msgs/action/ComputePathToPose

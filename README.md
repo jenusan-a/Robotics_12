@@ -47,6 +47,19 @@ Replace `<run-directory>` with the output path printed by the launcher. The inde
 python3 -B scripts/evaluate_run.py "<run-directory>" --check-demonstration
 ```
 
+## Independent evaluation poses
+
+The autonomous launch starts a separate `ground_truth_recorder` process and places
+`ground_truth.csv` next to `run.csv`. The mission node does not subscribe to
+`/parking/evaluation_pose`. Legacy world-pose columns remain empty in new
+`run.csv` files so existing non-pose readers keep their column layout.
+
+The evaluator automatically uses the sidecar when present and still supports
+older runs with embedded world poses. It uses source timestamps, without
+interpolation or future poses; missing, stale or wrong-frame data is reported.
+See [the recording instructions](docs/GROUND_TRUTH_RECORDING.txt) for standalone
+recording, migration/parity checks and the alignment rules.
+
 Model attribution and licensing are in [LIMO model resources](parking_lot_sim/models/limo/README.md).
 
 ## Development history

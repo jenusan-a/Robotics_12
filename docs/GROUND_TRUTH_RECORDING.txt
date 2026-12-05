@@ -1,0 +1,66 @@
+Independent Gazebo ground-truth recording
+Contributor: Yikun Yang (yikun79), 5 December 2026.
+
+Run from parking_lot_sim after sourcing /opt/ros/jazzy/setup.bash:
+  bash run_autonomous.sh gui:=false rviz:=false
+
+Launch creates one shared run directory under output_root (results/ by default).
+The mission writes run.csv, decisions.jsonl and result.json. A separate process
+writes ground_truth.csv and ground_truth.metadata.json in that same directory.
+The mission no longer subscribes to evaluation poses or reads truth values.
+Its old world-pose columns are empty compatibility placeholders; motion, map,
+localization and decision inputs are otherwise unchanged.
+
+Standalone recording:
+  python3 scripts/record_ground_truth.py --ros-args -p output_file:=/absolute/path/ground_truth.csv
+
+Use a new filename each time; recordings are never overwritten. The recorder
+needs /clock and /parking/evaluation_pose in the same ROS domain as the simulator.
+It records raw position/quaternion, source ROS seconds/nanoseconds, source stamp,
+receipt simulation time and derived planar world rear-axle pose. The expected
+frame is world and reference is truth_rear_axle. Bad frames, invalid quaternions
+and duplicate/backward source stamps are rejected and counted in metadata.
+If the receipt simulation clock moves backwards, the recorder latches an invalid
+epoch flag, immediately saves it atomically, and stops appending. Restart with a
+new file after resetting the simulator; evaluation refuses the flagged recording.
+
+Evaluation (same command as before):
+  python3 scripts/evaluate_run.py /path/to/run
+  python3 scripts/evaluate_run.py /path/to/run --check-demonstration
+
+The evaluator prefers run/ground_truth.csv. An explicit file may be provided:
+  python3 scripts/evaluate_run.py /path/to/run --ground-truth /path/to/ground_truth.csv
+
+Alignment rules:
+- New mission rows use the latest source-stamped pose at or before sim_s.
+- No interpolation, nearest-future sample or control odometry is substituted.
+- The default maximum sample age is 0.5 seconds; --max-truth-age-s overrides it.
+- Prefix rows before the first truth sample retain blank pose fields; they are
+  excluded from pose metrics, while non-pose guard rows stay available.
+- Old dual-recorded runs use the exact embedded world_stamp_s to reproduce the
+  legacy sample selection. Startup blank legacy pose rows remain blank.
+- Mission times must strictly increase. Partial embedded poses and missing poses
+  inside a legacy recording are errors, not silently excluded samples.
+- Old runs without a sidecar still use their embedded poses. An existing but
+  malformed sidecar causes an explicit error rather than silent fallback.
+
+Parity check for a legacy run recorded alongside the standalone recorder:
+  python3 scripts/compare_ground_truth.py /path/to/legacy/run --ground-truth /path/to/ground_truth.csv --output parity.json
+
+This compares the complete evaluator dictionaries, including nested values,
+with exact equality. It does not compare two different robot trajectories and
+is not applicable to new runs whose embedded poses are intentionally empty.
+The evaluator's --legacy-truth switch is only for this old-run comparison.
+
+For replay/integration, ground_truth_io.read_ground_truth and
+ground_truth_io.align_ground_truth expose the same causal alignment in plain
+Python without ROS imports. Rohan's replay can reuse these functions instead
+of treating new run.csv compatibility columns as measured world poses.
+
+record_ground_truth:=false disables the recorder for diagnostics; the mission
+still runs, but cannot be evaluated without separately recorded truth. A recorder
+failure cannot drive or alter the robot, and its missing data will fail evaluation.
+
+Validation details and actual live-run parity evidence are in the PR and the
+ground-truth recording evidence folder. Recording checks cover an intentionally
+bounded moving simulation window, not a new full autonomous parking benchmark.

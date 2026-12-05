@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
+from ground_truth_io import align_ground_truth, read_ground_truth
 
 from parking_core import Footprint, inverse
 from patrol_route import Point, transform, wrap
@@ -226,13 +227,16 @@ def evaluate_single_pass(run, result, events, samples, report, settings):
             **metrics, "checks": checks, "passed": all(checks.values())}
 
 
-def evaluate(run, project):
+def evaluate(run, project, ground_truth=None, legacy_truth=False, max_truth_age_s=.5):
     truth = json.loads((project/"config/scene_ground_truth.json").read_text())
     result = json.loads((run/"result.json").read_text())
     events = [json.loads(line) for line in (run/"decisions.jsonl").read_text().splitlines()]
     shared_map = any(event.get("policy") == "shared_observed_map" for event in events)
     with (run/"run.csv").open(newline="") as file:
         rows = list(csv.DictReader(file))
+    sidecar = Path(ground_truth) if ground_truth is not None else run/"ground_truth.csv"
+    if not legacy_truth and (ground_truth is not None or sidecar.exists()):
+        rows = align_ground_truth(rows, read_ground_truth(sidecar), max_truth_age_s)
     samples = [(row, pose(row, "world_rear_x", "world_rear_y", "world_heading"))
                for row in rows if row["world_rear_x"] and row["world_rear_y"] and row["world_heading"]]
     if not samples:
@@ -394,10 +398,15 @@ def evaluate(run, project):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_directory", type=Path)
+    parser.add_argument("--ground-truth", type=Path, help="Independent ground-truth CSV; defaults to the run sidecar")
+    parser.add_argument("--legacy-truth", action="store_true", help="Use embedded poses for parity checks on old recordings")
+    parser.add_argument("--max-truth-age-s", type=float, default=.5)
     parser.add_argument("--check-demonstration", action="store_true",
                         help="Require a complete, measured entrance demonstration")
     args = parser.parse_args()
-    report = evaluate(args.run_directory, Path(__file__).resolve().parents[1])
+    if args.ground_truth and args.legacy_truth:parser.error("Choose independent or legacy truth, not both")
+    report = evaluate(args.run_directory, Path(__file__).resolve().parents[1],
+                      args.ground_truth, args.legacy_truth, args.max_truth_age_s)
     print(json.dumps(report, indent=2))
     if args.check_demonstration and not report.get("demonstration", {}).get("passed"):
         parser.exit(1, "Entrance demonstration did not pass every recorded check.\n")

@@ -1,0 +1,16 @@
+Ground-truth recorder self-check, 5 December 2026
+
+Fixed edge cases:
+- Require finite, strictly increasing mission times before alignment.
+- Reject partial/inside-run missing legacy truth instead of silently dropping samples.
+- Distinguish a missing evaluator-report key from a key whose value is None.
+- Latch a backwards receipt simulation clock, immediately save an atomic invalid
+  epoch flag, and stop appending. Evaluation rejects that flagged recording.
+
+Validation:
+107 repository tests pass, including five new regressions. The recorder's actual
+callback and metadata-writing methods were tested with a simulated clock reset
+using ROS-shaped stubs; this was not a new Gazebo reset experiment.
+Re-evaluation of the saved live dual-recorded dataset still gives exact equality
+for all 15 top-level evaluator fields, including nested values. The raw live
+recordings have not been rewritten. No new full parking benchmark is claimed.
