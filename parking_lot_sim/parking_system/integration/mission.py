@@ -1,19 +1,14 @@
 """Sensor-driven exploration, parking-space comparison and supervised execution."""
 
-import csv
-from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
 import json
 import math
-from pathlib import Path
 import time
-import numpy as np
 
 from action_msgs.msg import GoalStatus
-from geometry_msgs.msg import Point as RosPoint, PoseArray, Twist
+from geometry_msgs.msg import PoseArray, Twist
 from nav2_msgs.action import ComputePathToPose
-from nav_msgs.msg import OccupancyGrid, Odometry, Path as RosPath
+from nav_msgs.msg import OccupancyGrid, Odometry
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.clock import Clock, ClockType
@@ -25,12 +20,13 @@ from rclpy.time import Time
 from sensor_msgs.msg import Imu, JointState, LaserScan
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformException, TransformListener
-from visualization_msgs.msg import Marker, MarkerArray
 
 from .. import PROJECT_ROOT
-from ..common.geometry import Point, aligned_aisle, distance, in_box, inverse, transform, wrap
-from .ros_io import (SCAN_TOPICS, from_pose, pose_message, scan_pose, spin_until_stopped,
-                             stamp_seconds, twist, xyz_yaw, yaw)
+from ..common.geometry import Point, aligned_aisle, inverse, transform
+from .mission_display import MissionDisplay
+from .ros_io import (SCAN_TOPICS, from_pose, occupancy_grid_message, pose_message, scan_pose,
+                     spin_until_stopped, stamp_seconds, twist, xyz_yaw, yaw)
+from .run_evidence import RunEvidence
 from ..common.vehicle import Footprint
 from ..wp2_space_assessment.assessment import behind_observed_bay_mouth, slot_score
 from ..wp2_space_assessment.bay_assessor import BayAssessor
@@ -40,19 +36,11 @@ from ..wp3_manoeuvre.reverse_parking import analytical_parking
 from ..wp3_manoeuvre.swept_path import audit_path
 from ..wp5_mapping.occupancy import scan_rays
 from ..wp5_mapping.world_model import WorldModel
-from ..wp6_control.safety import MovingReturns, survey_motion_limit
-from ..wp6_control.tracking import PathFollower, survey_speed_profile
+from ..wp6_control.safety import MotionHistory
+from ..wp6_control.state_machine import Action, State, Supervisor, TRANSIENT_STOP_REASONS
 
 
 class ParkingMission(Node):
-    TRANSIENT_STOP_REASONS = (
-        "starting",
-        "commanded_stop",
-        "waiting_for_command_or_odometry",
-        "waiting_for_current_scan_transforms",
-        "stopping_before_reverse",
-    )
-
     def __init__(self):
         super().__init__("parking_mission", parameter_overrides=[Parameter("use_sim_time", value=True)])
         self.declare_parameter("output_root", "")
@@ -63,27 +51,15 @@ class ParkingMission(Node):
         self.robot = json.loads((project/"config/limo.json").read_text())
         self.footprint = Footprint.from_robot(self.robot)
         output_root = self.get_parameter("output_root").value or str(project/"results")
-        name = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
-        self.output = Path(output_root)/name
-        self.output.mkdir(parents=True)
-        self.samples_file = (self.output/"run.csv").open("w", newline="", encoding="utf-8")
-        self.samples = csv.writer(self.samples_file)
-        self.samples.writerow(("sim_s", "phase", "guard", "odom_x", "odom_y", "odom_heading",
-                               "odom_v", "odom_yaw_rate", "request_v", "request_yaw_rate",
-                               "final_v", "final_yaw_rate", "steering_left", "steering_right",
-                               "imu_yaw_rate", "world_rear_x", "world_rear_y", "world_heading",
-                               "odom_stamp_s", "joint_stamp_s", "imu_stamp_s", "world_stamp_s",
-                               "navigation_source", "nav_map_x", "nav_map_y", "nav_map_heading"))
-        self.events_file = (self.output/"decisions.jsonl").open("w", encoding="utf-8")
+        self.evidence = RunEvidence(output_root)
+        self.output = self.evidence.output
         self.buffer = Buffer()
         self.listener = TransformListener(self.buffer, self)
         self.client = ActionClient(self, ComputePathToPose, "/compute_path_to_pose")
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.command = self.create_publisher(Twist, "/parking/requested_cmd", 10)
         self.status = self.create_publisher(String, "/parking/status", latched)
-        self.path_publisher = self.create_publisher(RosPath, "/parking/active_path", latched)
-        self.inspection_publisher = self.create_publisher(MarkerArray, "/parking/inspection_markers", latched)
-        self.map_publisher = self.create_publisher(OccupancyGrid, "/parking/evidence_map", latched)
+        self.display = MissionDisplay(self.create_publisher, self.get_clock, latched)
         self.world = WorldModel(self.settings["grid_resolution_m"], SCAN_TOPICS,
                                 self.get_parameter("localization_offset").value)
         self.planner = ManoeuvrePlanner(self.footprint, self.settings)
@@ -100,11 +76,10 @@ class ParkingMission(Node):
         self.create_subscription(Twist, "/cmd_vel", self.on_final_command, qos_profile_sensor_data)
         self.odom = self.truth = self.imu = self.joints = self.final_command = None
         self.guard = "starting"
-        self.phase = "initializing"
+        self.supervisor = Supervisor(self.footprint, self.settings)
         self.epoch = None
         self.boot_wall = time.monotonic()
         self.next_choice = 0.0
-        self.last_sample = self.last_grid = -math.inf
         # Overview start: explore the unknown lot from the entrance. Otherwise the
         # vehicle starts beside one test bay and searches the map around it.
         overview = self.get_parameter("entrance_start").value
@@ -114,33 +89,20 @@ class ParkingMission(Node):
             self.create_subscription(String, "/parking/opening_measurements", self.on_opening_measurement, 10)
         self.planning_map = self.create_publisher(OccupancyGrid, "/parking/planning_map", latched) if self.exploration else None
         self.last_planning_map = -math.inf
-        self.last_safety_review = -math.inf
-        self.inspection_marker_counts = {}
         self.map_worker = ThreadPoolExecutor(max_workers=1) if self.exploration else None
         self.localization_job = None
         self.last_particles = -math.inf
         self.particles_pub = self.create_publisher(PoseArray, "/parking/pf_particles", 1)
         self.bays = BayAssessor(
             self.footprint, self.settings["parking_clearance_m"], self.settings["bay_confirm_s"])
-        self.parking_locked = False
-        self.parking_hold = None
-        self.parking_retry_used = False
-        self.parking_reverse_profile = None
-        self.parking_wall_refined = False
-        self.moving_returns = MovingReturns(minimum_interval=0.09)
+        self.motion = MotionHistory(
+            self.footprint, self.settings["exploration_motion_memory_s"] if self.exploration else 5.0)
         self.motion_scan = None
-        self.last_motion_scan = -math.inf
-        self.motion_history = deque()
-        self.follower = self.plan = self.grid = self.target = self.plan_goal = None
+        self.plan = self.grid = self.target = self.plan_goal = None
         self.staged = False
         self.kind = ""
         self.plan_id = 0
-        self.path_start = None
         self.requested = (0.0, 0.0)
-        self.last_motion = self.stopped_since = None
-        self.paused_since = None
-        self.last_motion_pose = None
-        self.park_anchor = None
         self.complete = False
         self.create_timer(0.10, self.tick)
         self.create_timer(0.15, self.insert_scans)
@@ -150,6 +112,18 @@ class ParkingMission(Node):
         self.create_timer(0.32, self.update_localization)
         self.create_timer(1.0, self.check_startup_timeout, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.get_logger().info(f"Parking run evidence: {self.output}")
+
+    @property
+    def phase(self):
+        return self.supervisor.state.value
+
+    @phase.setter
+    def phase(self, phase):
+        self.supervisor.state = State(phase)
+
+    @property
+    def follower(self):
+        return self.supervisor.follower
 
     @property
     def scan_stamps(self):
@@ -196,23 +170,11 @@ class ParkingMission(Node):
             return
         scan = self.motion_scan
         stamp = stamp_seconds(scan.header.stamp)
-        if stamp <= self.last_motion_scan or not 0 <= self.now()-stamp <= 0.35:
+        if not self.motion.accepts_scan(stamp, self.now()):
             return
         pose = scan_pose(self.buffer, scan)
-        if pose is None:
-            return
-        self.last_motion_scan = stamp
-        rays = list(scan_rays(scan, pose, 14.0))
-        if not rays or len(rays) < 0.65*len(scan.ranges):
-            return
-        hits = np.asarray([(x, y) for x, y, hit in rays if hit]).reshape(-1, 2)
-        self.moving_returns.update(hits, stamp)
-        moving = self.moving_returns.active(stamp)
-        if moving is not None and moving.size:
-            self.motion_history.append((stamp, moving[:, 0].copy()))
-        history_age = self.settings["exploration_motion_memory_s"] if self.exploration else 5.0
-        while self.motion_history and stamp-self.motion_history[0][0] > history_age:
-            self.motion_history.popleft()
+        if pose is not None:
+            self.motion.record_scan(scan_rays(scan, pose, 14.0), len(scan.ranges), stamp)
 
     def insert_scans(self):
         if self.complete:
@@ -312,9 +274,7 @@ class ParkingMission(Node):
         self.command.publish(twist(v, w))
 
     def event(self, event, **values):
-        record = {"sim_s": round(self.now(), 3), "event": event, **values}
-        self.events_file.write(json.dumps(record, allow_nan=False)+"\n")
-        self.events_file.flush()
+        self.evidence.event(self.now(), event, **values)
 
     def transition(self, phase, detail):
         if phase != self.phase:
@@ -324,47 +284,15 @@ class ParkingMission(Node):
             self.event(phase, detail=detail)
 
     def log_sample(self, now):
-        if not self.odom or now-self.last_sample < 0.2:
-            return
-        self.last_sample = now
-        odom = from_pose(self.odom.pose.pose)
-        odom_twist = self.odom.twist.twist
-        truth = from_pose(self.truth.pose.pose) if self.truth else None
-        navigation = (transform(odom, self.navigation_alignment)
-                      if self.navigation_alignment is not None else None)
-        source = ("particle_filter" if self.using_particle_pose else "slam_toolbox") if navigation else None
-        joints = dict(zip(self.joints.name, self.joints.position)) if self.joints else {}
-        self.samples.writerow((round(now, 3), self.phase, self.guard, odom.x, odom.y, odom.yaw,
-                               odom_twist.linear.x, odom_twist.angular.z, *self.requested,
-                               self.final_command.linear.x if self.final_command else None,
-                               self.final_command.angular.z if self.final_command else None,
-                               joints.get("front_left_steering_joint"), joints.get("front_right_steering_joint"),
-                               self.imu.angular_velocity.z if self.imu else None,
-                               truth.x if truth else None, truth.y if truth else None, truth.yaw if truth else None,
-                               stamp_seconds(self.odom.header.stamp),
-                               stamp_seconds(self.joints.header.stamp) if self.joints else None,
-                               stamp_seconds(self.imu.header.stamp) if self.imu else None,
-                               stamp_seconds(self.truth.header.stamp) if self.truth else None, source,
-                               navigation.x if navigation else None, navigation.y if navigation else None,
-                               navigation.yaw if navigation else None))
-        self.samples_file.flush()
+        self.evidence.log_sample(
+            now, self.odom, phase=self.phase, guard=self.guard, requested=self.requested,
+            final_command=self.final_command, joint_states=self.joints, imu=self.imu, truth_odometry=self.truth,
+            navigation_alignment=self.navigation_alignment, using_particle_pose=self.using_particle_pose)
 
     def snapshot(self, now):
         grid = self.world.snapshot(exploration=self.exploration)
-        if grid is not None and now-self.last_grid >= 1.0:
-            self.map_publisher.publish(self.grid_message(grid, grid.probabilities()))
-            self.last_grid = now
+        self.display.publish_evidence_map(grid, now)
         return grid
-
-    def grid_message(self, grid, data):
-        msg = OccupancyGrid()
-        msg.header.frame_id, msg.header.stamp = "odom", self.get_clock().now().to_msg()
-        msg.info.resolution, msg.info.width, msg.info.height = grid.resolution, grid.width, grid.height
-        msg.info.origin.position.x = grid.origin[0]*grid.resolution
-        msg.info.origin.position.y = grid.origin[1]*grid.resolution
-        msg.info.origin.orientation.w = 1.0
-        msg.data = data
-        return msg
 
     def update_planning_map(self):
         if self.complete:
@@ -373,7 +301,8 @@ class ParkingMission(Node):
         grid = self.snapshot(now)
         if grid is None:
             return
-        self.planning_map.publish(self.grid_message(grid, WorldModel.planning_costs(grid)))
+        costs = WorldModel.planning_costs(grid)
+        self.planning_map.publish(occupancy_grid_message(grid, costs, self.get_clock().now().to_msg()))
         self.last_planning_map = now
 
     def map_alignment(self):
@@ -458,29 +387,18 @@ class ParkingMission(Node):
 
     def follow(self, start, points, legs):
         self.publish_path(points, "odom")
-        limits = None
-        if self.exploration and self.kind == "survey":
-            limits = (self.settings["exploration_cruise_m_s"], self.settings["braking_m_s2"])
-        self.follower = PathFollower(legs, survey_limits=limits)
-        self.survey_clearance_limited = False
-        self.path_start = start
+        self.supervisor.follow(start, legs, exploration=self.exploration, kind=self.kind)
         if self.kind == "survey":
             self.record_survey_pose(start)
-        self.last_motion_pose, self.last_motion = start, self.now()
-        if self.exploration and self.kind == "parking" and not self.parking_locked:
-            self.event("exploration_parking_committed", using_particle_pose=self.using_particle_pose)
+        self.supervisor.record_progress(start, self.now())
         if self.exploration and self.kind == "parking":
-            self.parking_locked = True
-            self.parking_reverse_profile = survey_speed_profile(
-                legs[-1][1], self.settings["exploration_reverse_m_s"], self.settings["braking_m_s2"],
-                curve_acceleration=0.065)
+            if not self.supervisor.parking_locked:
+                self.event("exploration_parking_committed", using_particle_pose=self.using_particle_pose)
+            self.supervisor.commit_parking(legs)
         self.transition(f"executing_{self.kind}", "Path accepted after full-footprint inspection.")
 
     def publish_path(self, points, frame, publisher=None):
-        path = RosPath()
-        path.header.frame_id, path.header.stamp = frame, self.get_clock().now().to_msg()
-        path.poses = [pose_message(point, frame, path.header.stamp) for point in points]
-        (publisher if publisher is not None else self.path_publisher).publish(path)
+        self.display.publish_path(points, frame, publisher=publisher)
 
     def cancel_plan(self):
         if self.plan and self.plan[4] is not None:
@@ -493,7 +411,7 @@ class ParkingMission(Node):
         target = [self.target.x, self.target.y, self.target.yaw]
         if self.exploration:
             if self.kind == "parking":
-                if self.parking_locked:
+                if self.supervisor.parking_locked:
                     self.finish_parking_hold(reason)
                     return
                 staging = self.planner.reconsider_parking_entry(reason, self.using_particle_pose) if attempt else None
@@ -507,7 +425,7 @@ class ParkingMission(Node):
             else:
                 self.planner.record_survey_plan_failure(
                     self.target, self.now(), exploration=True, reason=reason, start=attempt[3] if attempt else None,
-                    conflict=conflict, transient=reason in self.TRANSIENT_STOP_REASONS)
+                    conflict=conflict, transient=reason in TRANSIENT_STOP_REASONS)
                 self.event("survey_target_rejected", goal=target, reason=reason,
                            sweep_pose=[conflict.x, conflict.y, conflict.yaw] if conflict else None)
             self.next_choice = self.now()+0.4
@@ -580,26 +498,7 @@ class ParkingMission(Node):
             self.finish("failed", "no_new_reachable_observation_or_verified_bay")
 
     def path_crosses_motion(self, legs, now):
-        bounds = self.footprint.bounds(0.50)
-        history = [(stamp, centres) for stamp, centres in self.motion_history
-                   if now-stamp <= self.settings["exploration_motion_memory_s"]]
-        if len(history) < 3:
-            return False
-        samples = []
-        for _, points in legs:
-            for a, b in zip(points, points[1:]):
-                length = distance(a, b)
-                count = max(1, math.ceil(length/0.35))
-                delta = wrap(b.yaw-a.yaw)
-                samples.extend(Point(a.x+(b.x-a.x)*fraction, a.y+(b.y-a.y)*fraction,
-                                     a.yaw+delta*fraction, 0)
-                               for fraction in (i/count for i in range(count)))
-            samples.append(points[-1])
-        stamps = []
-        for stamp, centres in history:
-            if any(in_box(centres, point, bounds).any() for point in samples):
-                stamps.append(stamp)
-        return len(stamps) >= 3 and stamps[-1]-stamps[0] >= 0.35
+        return self.motion.crosses_path(legs, now)
 
     def inspect_exploration_bays(self, pose, now, grid):
         inspection = self.bays.inspect_exploration(
@@ -609,7 +508,7 @@ class ParkingMission(Node):
         if inspection.target is None:
             return False
         self.begin_live_confirmation(inspection.target)
-        self.follower = None
+        self.supervisor.stop_following()
         return True
 
     def reject_exploration_bay(self, bay, reason):
@@ -661,47 +560,10 @@ class ParkingMission(Node):
         self.publish()
 
     def show_inspection(self, scenario, detail, outlines=(), returns=(), *, fill=False):
-        stamp = self.get_clock().now().to_msg()
-        markers = []
-
-        def marker(kind, color):
-            item = Marker()
-            item.header.frame_id, item.header.stamp = "odom", stamp
-            item.ns, item.id = f"parking_test_{scenario}", len(markers)
-            item.type, item.action = kind, Marker.ADD
-            item.pose.orientation.w = 1.0
-            item.color.r, item.color.g, item.color.b, item.color.a = (*color, 1.0)
-            item.lifetime.sec = 10
-            markers.append(item)
-            return item
-
-        if not detail.startswith("Rejected"):
-            outlines, returns = (), ()
-        for pose, bounds, color in outlines:
-            back, front, width = bounds
-            corners = [transform(Point(x, y, 0, 0), (pose.x, pose.y, pose.yaw))
-                       for x, y in ((back, -width), (front, -width), (front, width),
-                                    (back, width), (back, -width))]
-            outline = marker(Marker.LINE_STRIP, color)
-            outline.scale.x = 0.15
-            outline.points = [RosPoint(x=p.x, y=p.y, z=0.24) for p in corners]
-            if fill:
-                area = marker(Marker.TRIANGLE_LIST, color)
-                area.scale.x = area.scale.y = area.scale.z = 1.0
-                area.color.a = 0.26
-                area.points = [RosPoint(x=corners[i].x, y=corners[i].y, z=0.23)
-                               for i in (0, 1, 2, 0, 2, 3)]
-        if returns:
-            points = marker(Marker.SPHERE_LIST, (1.0, 0.74, 0.14))
-            points.scale.x = points.scale.y = points.scale.z = 0.42
-            points.points = [RosPoint(x=float(x), y=float(y), z=0.30) for x, y in returns]
-        count = len(markers)
-        for _ in range(count, self.inspection_marker_counts.get(scenario, 0)):
-            marker(Marker.LINE_STRIP, (1.0, 1.0, 1.0)).action = Marker.DELETE
-        self.inspection_marker_counts[scenario] = count
-        self.inspection_publisher.publish(MarkerArray(markers=markers))
+        outline_count, return_count = self.display.show_inspection(
+            scenario, detail, outlines, returns, fill=fill)
         self.event("inspection_visualized", station=scenario, label=detail,
-                   body_outlines=len(outlines), tracked_returns=len(returns))
+                   body_outlines=outline_count, tracked_returns=return_count)
 
     def start_retreat(self, pose, now):
         legs, from_history = self.planner.start_retreat(
@@ -710,31 +572,27 @@ class ParkingMission(Node):
             return False
         _, points = legs[0]
         self.kind, self.target = "recovery", points[-1]
-        self.follower = PathFollower(legs)
-        self.path_start, self.last_motion_pose, self.last_motion = pose, pose, now
+        self.supervisor.retreat(pose, legs, now)
         detail = ("Retrace a short, observed portion of the previous route." if from_history
                   else "Move slowly through observed clear space before choosing another route.")
         self.transition("executing_recovery", detail)
         return True
 
     def replan(self, pose, now, reason):
-        insertion = self.phase == "verifying_park" or bool(self.follower and len(self.follower.legs) == 1)
-        self.follower = None
+        action = self.supervisor.interrupt(now, reason, exploration=self.exploration, kind=self.kind)
         self.publish()
         self.event("execution_interrupted", task=self.kind, reason=reason)
-        if self.exploration:
-            if self.kind == "parking":
-                if self.parking_locked:
-                    if self.phase == "verifying_park":
-                        self.finish_parking_hold(reason)
-                    else:
-                        self.parking_hold = (now, reason, insertion)
-                        self.transition("holding_parking", "Stopped to recheck the committed bay.")
-                    return
-                self.reject_exploration_bay(self.bays.exploration_bay, reason)
+        if action == Action.FAIL:
+            self.finish_parking_hold(reason)
+            return
+        if action == Action.HOLD:
+            self.transition("holding_parking", "Stopped to recheck the committed bay.")
+            return
+        if self.exploration and self.kind == "parking":
+            self.reject_exploration_bay(self.bays.exploration_bay, reason)
         self.planner.record_interruption(
             self.kind, self.target, pose, now, exploration=self.exploration,
-            transient=reason in self.TRANSIENT_STOP_REASONS)
+            transient=reason in TRANSIENT_STOP_REASONS)
         self.next_choice = now+0.6
         self.transition("choosing", reason)
 
@@ -759,165 +617,115 @@ class ParkingMission(Node):
         return True
 
     def recheck_committed_parking(self, pose, speed, now):
-        since, reason, insertion = self.parking_hold
-        if abs(speed) > 0.035 or not all(stamp > since for stamp in self.scan_stamps.values()):
+        if not self.supervisor.hold_ready(speed, now, self.scan_stamps, self.using_particle_pose):
             return
-        if not self.using_particle_pose and now-since < self.settings["obstacle_wait_s"]:
-            return
-        self.parking_hold = None
         grid = self.snapshot(now)
-        if grid is None or not self.using_particle_pose:
-            self.finish_parking_hold("localization_or_map_unavailable")
-            return
-        bay = self.bays.exploration_bay
-        inside = behind_observed_bay_mouth(pose, bay, self.footprint)
-        if inside and distance(pose, self.target) <= self.settings["final_position_m"]:
-            self.stopped_since = self.park_anchor = None
+        decision = self.supervisor.decide_hold(
+            pose, self.target, has_map=grid is not None, localized=self.using_particle_pose,
+            inside_bay=lambda: behind_observed_bay_mouth(pose, self.bays.exploration_bay, self.footprint),
+            bay_qualifies=lambda: self.bays.qualifies(grid, self.target, True, self.survey_trace))
+        if decision.action == Action.FAIL:
+            self.finish_parking_hold(decision.reason)
+        elif decision.action == Action.VERIFY:
             self.transition("verifying_park", "Rechecking the stopped vehicle inside the bay.")
-            return
-        if inside or reason != "tracking_error" or self.parking_retry_used:
-            self.finish_parking_hold(reason)
-            return
-        if not self.bays.qualifies(grid, self.target, True, self.survey_trace):
-            self.finish_parking_hold("bay_unverified")
-            return
-        self.parking_retry_used = True
-        self.event("committed_bay_retry", reverse_only=insertion, reason=reason)
-        if insertion:
-            if not self.start_parking_reverse(pose, grid, now):
-                self.finish_parking_hold("no_clear_reverse_connection")
-            return
-        self.request_plan(pose, self.target, "parking", grid, self.navigation_alignment, staging=self.planner.staging)
+        else:
+            self.event("committed_bay_retry", reverse_only=decision.reverse_only, reason=decision.reason)
+            if decision.reverse_only:
+                if not self.start_parking_reverse(pose, grid, now):
+                    self.finish_parking_hold("no_clear_reverse_connection")
+                return
+            self.request_plan(
+                pose, self.target, "parking", grid, self.navigation_alignment, staging=self.planner.staging)
 
     def record_survey_pose(self, pose):
         self.world.record_survey_pose(pose)
 
     def drive(self, pose, speed, now):
-        if self.kind == "survey":
+        survey = self.kind == "survey"
+        parking = self.kind == "parking"
+        if survey:
             self.record_survey_pose(pose)
-        if distance(pose, self.last_motion_pose) > 0.14:
-            self.last_motion_pose, self.last_motion = pose, now
+        if self.supervisor.made_progress(pose, now):
             self.planner.record_travel(pose)
-            if self.kind == "survey" and distance(pose, self.path_start) > 0.50:
+            if survey and self.supervisor.survey_route_underway(pose):
                 self.route_started = True
-        transient = self.guard in getattr(self, "TRANSIENT_STOP_REASONS", ())
-        wait = (2.8 if self.exploration and self.kind == "survey" and not transient
-                else self.settings["obstacle_wait_s"])
-        if now-self.last_motion > wait:
-            self.replan(pose, now, self.guard if self.guard != "motion_clear" else "no_progress")
+        reason = self.supervisor.stall_reason(now, self.guard, exploration=self.exploration, kind=self.kind)
+        if reason is not None:
+            self.replan(pose, now, reason)
             return
-        if self.exploration and now-self.last_safety_review >= 0.55:
-            self.last_safety_review = now
-            direction, points = self.follower.legs[0]
-            ahead = [point for point in points[self.follower.index:] if distance(pose, point) <= 2.8]
-            if ahead and self.path_crosses_motion([(direction, [pose, *ahead])], now):
+        if self.exploration:
+            ahead = self.supervisor.path_to_review(pose, now)
+            if ahead and self.path_crosses_motion(ahead, now):
                 self.replan(pose, now, "moving_obstacle_in_sweep")
                 return
-        if self.exploration and self.kind == "survey":
-            if now >= self.bays.next_slot_search and self.inspect_exploration_bays(pose, now, self.snapshot(now)):
+            if survey and now >= self.bays.next_slot_search and self.inspect_exploration_bays(
+                    pose, now, self.snapshot(now)):
                 return
-        tight = self.kind == "parking"
-        direction = self.follower.legs[0][0]
-        if self.kind == "recovery":
-            cruise = 0.40 if self.exploration else 0.30
-        elif self.exploration:
-            cruise = self.settings["exploration_reverse_m_s" if direction < 0 else
-                                   "exploration_approach_m_s" if tight else "exploration_cruise_m_s"]
-        else:
-            cruise = self.settings["reverse_speed_m_s" if direction < 0 else
-                                   "approach_speed_m_s" if tight else "survey_speed_m_s"]
-        reverse_insertion = self.exploration and tight and direction < 0 and len(self.follower.legs) == 1
-        if (reverse_insertion and not self.parking_wall_refined and 1.25 <= distance(pose, self.target) <= 3.6
-                and abs(wrap(pose.yaw-self.target.yaw)) < 0.30):
+
+        reverse_insertion = self.supervisor.reverse_insertion(self.exploration, self.kind)
+        if reverse_insertion and self.supervisor.should_refine_heading(pose, self.target):
             grid = self.snapshot(now)
             corrected = self.wall_aligned_target(self.target, grid)
             old_heading = self.target.yaw
             if corrected is not None and self.start_parking_reverse(pose, grid, now, target=corrected):
-                self.parking_wall_refined = True
+                self.supervisor.parking_wall_refined = True
                 self.event("parking_heading_refined_in_reverse", previous_yaw=old_heading, target_yaw=corrected.yaw)
-        action, v, w, _ = self.follower.update(pose, speed, cruise,
-                                                self.settings["braking_m_s2"], tight,
-                                                speed_profile=self.parking_reverse_profile if reverse_insertion else None,
-                                                inspection_approach=self.exploration and self.kind == "survey",
-                                                staging_approach=self.exploration and tight and self.staged
-                                                and len(self.follower.legs) > 1,
-                                                align_final=reverse_insertion)
-        if action == "deviated":
+
+        command = self.supervisor.track(
+            pose, speed, kind=self.kind, exploration=self.exploration, staged=self.staged,
+            reverse_insertion=reverse_insertion)
+        if command.action == Action.DEVIATED:
             self.replan(pose, now, "tracking_error")
-        elif action == "settled":
+            return
+        if command.action == Action.SETTLED:
             self.publish()
-            self.follower = None
-            if tight:
-                self.stopped_since = None
-                self.park_anchor = None
+            self.supervisor.stop_following()
+            if parking:
+                self.supervisor.reset_standstill()
                 self.transition("verifying_park", "Confirming position, heading and stable standstill.")
             else:
                 self.planner.record_waypoint(pose)
                 self.next_choice = now+0.15
                 self.transition("choosing", "Survey waypoint reached.")
-        else:
-            if self.exploration and self.kind == "survey" and action == "drive" and v:
-                grid = self.snapshot(now)
-                if grid is None:
-                    self.publish()
+            return
+        if self.exploration and survey and command.action == Action.DRIVE and command.speed:
+            limit = self.supervisor.limit_survey_command(
+                command, self.snapshot(now), pose, speed, self.odom.twist.twist.angular.z)
+            conflict = limit.new_conflict
+            if conflict is not None:
+                self.event("survey_live_clearance_limited", plan_id=self.plan_id,
+                           actual_pose=[pose.x, pose.y, pose.yaw],
+                           projected_conflict=[conflict.x, conflict.y, conflict.yaw],
+                           requested_speed=abs(command.speed), safe_speed=abs(limit.command.speed))
+            if limit.requires_replan:
+                self.replan(pose, now, "live_map_clearance")
+                return
+            command = limit.command
+        self.publish(command.speed, command.yaw_rate)
+        if command.action == Action.SHIFT:
+            if self.exploration and parking and self.staged and len(self.follower.legs) == 1:
+                if not self.start_parking_reverse(pose, self.snapshot(now), now):
+                    self.replan(pose, now, "tracking_error")
                     return
-                curvature_limit = 1.0/self.settings["planning_radius_m"]
-                requested = max(-curvature_limit, min(curvature_limit, w/v))
-                measured = self.odom.twist.twist.angular.z/speed if abs(speed) > 0.15 else requested
-                measured = max(-curvature_limit, min(curvature_limit, measured))
-                limit, conflict = survey_motion_limit(
-                    grid, pose, self.footprint, (requested, measured), math.copysign(max(abs(v), abs(speed)), v),
-                    self.settings["braking_m_s2"], self.settings["reaction_time_s"],
-                    self.settings["exploration_survey_margin_m"]-0.16)
-                limited = conflict is not None and limit < abs(v)
-                if limited and not self.survey_clearance_limited:
-                    self.event("survey_live_clearance_limited", plan_id=self.plan_id,
-                               actual_pose=[pose.x, pose.y, pose.yaw],
-                               projected_conflict=[conflict.x, conflict.y, conflict.yaw],
-                               requested_speed=abs(v), safe_speed=limit)
-                self.survey_clearance_limited = limited
-                if limited:
-                    if limit <= 0.035 and abs(speed) <= 0.035:
-                        self.replan(pose, now, "live_map_clearance")
-                        return
-                    w *= limit/abs(v)
-                    v = math.copysign(limit, v)
-            self.publish(v, w)
-            if action == "shift":
-                if self.exploration and tight and self.staged and len(self.follower.legs) == 1:
-                    if not self.start_parking_reverse(pose, self.snapshot(now), now):
-                        self.replan(pose, now, "tracking_error")
-                        return
-                self.last_motion = now
-                self.event("direction_change", stopped_v=speed)
+            self.supervisor.last_motion = now
+            self.event("direction_change", stopped_v=speed)
 
     def validate_park(self, pose, speed, now):
-        position = distance(pose, self.target)
-        heading = math.degrees(abs(wrap(pose.yaw-self.target.yaw)))
         grid = self.snapshot(now)
-        margin = self.settings["parking_clearance_m"]
         if not self.bays.qualifies(grid, self.target, self.exploration, self.survey_trace):
             self.replan(pose, now, "target_no_longer_qualifies_as_parking_bay")
             return
         joints = dict(zip(self.joints.name, self.joints.position)) if self.joints else {}
-        centered = all(abs(joints.get(f"front_{side}_steering_joint", math.inf)) < 0.12
-                       for side in ("left", "right"))
-        blocked, observed = grid.area(pose, self.footprint.bounds(margin, parked=centered))
-        if (blocked or observed < 0.94 or position > self.settings["final_position_m"]
-                or heading > self.settings["final_yaw_deg"]):
+        steering = (joints.get(f"front_{side}_steering_joint", math.inf) for side in ("left", "right"))
+        action, metrics = self.supervisor.verify_park(pose, self.target, speed, now, grid, steering)
+        if action == Action.FAIL:
             self.replan(pose, now, "failed_final_pose_or_clearance")
-            return
-        if abs(speed) > 0.035 or (self.park_anchor and distance(pose, self.park_anchor) > 0.035):
-            self.stopped_since = None
-            self.park_anchor = None
-            return
-        if self.stopped_since is None:
-            self.stopped_since = now
-            self.park_anchor = pose
-        if now-self.stopped_since >= self.settings["standstill_s"]:
+        elif metrics is not None:
             self.finish("parked", "Parking bay, perpendicular reverse entry and standstill verified.",
-                        estimated_position_error_m=position, estimated_heading_error_deg=heading,
-                        observed_free_fraction=observed, target_odom=[self.target.x, self.target.y, self.target.yaw])
+                        estimated_position_error_m=metrics.position_error,
+                        estimated_heading_error_deg=metrics.heading_error,
+                        observed_free_fraction=metrics.observed_fraction,
+                        target_odom=[self.target.x, self.target.y, self.target.yaw])
 
     def tick(self):
         now = self.now()
@@ -934,15 +742,13 @@ class ParkingMission(Node):
         if (now <= 0 or self.odom is None or not 0 <= now-stamp_seconds(self.odom.header.stamp) < 0.34
                 or not self.world.has_fresh_slam_map(now)
                 or not self.world.has_fresh_scans(now) or not self.client.server_is_ready()):
-            if self.follower and self.paused_since is None:
-                self.paused_since = now
+            self.supervisor.pause_tracking(now)
             self.publish()
             return
         pose = from_pose(self.odom.pose.pose)
         if self.exploration:
             if not self.update_exploration_alignment(pose, now):
-                if self.follower and self.paused_since is None:
-                    self.paused_since = now
+                self.supervisor.pause_tracking(now)
                 return
             alignment = self.navigation_alignment
         else:
@@ -950,14 +756,10 @@ class ParkingMission(Node):
                 alignment = self.map_alignment()
             except (TransformException, RuntimeError):
                 self.navigation_alignment = None
-                if self.follower and self.paused_since is None:
-                    self.paused_since = now
+                self.supervisor.pause_tracking(now)
                 self.publish()
                 return
-        if self.paused_since is not None:
-            if self.last_motion is not None:
-                self.last_motion += max(0.0, now-self.paused_since)
-            self.paused_since = None
+        self.supervisor.resume_tracking(now)
         self.navigation_alignment = alignment
         if self.epoch is None:
             self.epoch = now
@@ -966,21 +768,23 @@ class ParkingMission(Node):
                            policy="shared_observed_map")
             self.transition("choosing", "Laser, near-ground sensors, SLAM and planner are ready.")
         speed = self.odom.twist.twist.linear.x
-        if self.bays.pending_bay is not None:
+        action = self.supervisor.next_action(
+            now, speed, confirmation_pending=self.bays.pending_bay is not None,
+            plan_requested_at=self.plan[1] if self.plan else None, next_choice=self.next_choice)
+        if action == Action.CONFIRM:
             self.confirm_exploration_bay(pose, speed, now)
             return
-        if self.follower:
+        if action == Action.FOLLOW:
             self.drive(pose, speed, now)
             return
         self.publish()
-        if self.phase == "verifying_park":
+        if action == Action.VERIFY:
             self.validate_park(pose, speed, now)
-        elif self.phase == "holding_parking":
+        elif action == Action.RECHECK:
             self.recheck_committed_parking(pose, speed, now)
-        elif self.plan:
-            if now-self.plan[1] > 8.0:
-                self.plan_failed("planner_timeout")
-        elif now >= self.next_choice and abs(speed) <= 0.035:
+        elif action == Action.PLAN_TIMEOUT:
+            self.plan_failed("planner_timeout")
+        elif action == Action.CHOOSE:
             self.choose(pose, now, alignment)
 
     def update_exploration_alignment(self, pose, now):
@@ -1002,38 +806,24 @@ class ParkingMission(Node):
             return False
         return True
 
-    def save_map(self, grid, basename="parking_map"):
-        if grid:
-            image = np.full(grid.odds.shape, 205, dtype=np.uint8)
-            image[grid.free], image[grid.occupied] = 254, 0
-            (self.output/f"{basename}.pgm").write_bytes(
-                f"P5\n{grid.width} {grid.height}\n255\n".encode()+image[::-1].tobytes())
-            (self.output/f"{basename}.yaml").write_text(
-                f"image: {basename}.pgm\nresolution: {grid.resolution}\n"
-                f"origin: [{grid.origin[0]*grid.resolution}, {grid.origin[1]*grid.resolution}, 0.0]\n"
-                "negate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.25\n", encoding="utf-8")
-
     def finish(self, state, reason, **metrics):
         self.publish()
         self.cancel_plan()
         self.complete = True
         self.transition(state, reason)
         grid = self.snapshot(self.now())
-        self.save_map(grid)
+        self.evidence.save_map(grid)
         result = {"status": state, "reason": reason, "sim_s": self.now(), **metrics}
         if self.exploration:
             result.update(course_mode="explore")
-        temporary = self.output/"result.json.tmp"
-        temporary.write_text(json.dumps(result, indent=2, allow_nan=False)+"\n", encoding="utf-8")
-        temporary.replace(self.output/"result.json")
+        self.evidence.write_result(result)
 
     def close(self):
         if self.map_worker is not None:
             self.map_worker.shutdown(wait=True, cancel_futures=True)
         if not self.complete:
             self.finish("interrupted", "launch_stopped_before_completion")
-        self.samples_file.close()
-        self.events_file.close()
+        self.evidence.close()
 
 
 def main():

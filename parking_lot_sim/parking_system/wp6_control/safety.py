@@ -1,10 +1,11 @@
 """Stopping distances, moving-obstacle tracking and command limits."""
 
+from collections import deque
 import math
 
 import numpy as np
 
-from ..common.geometry import Point, in_box, motion, points_in_box
+from ..common.geometry import Point, distance, in_box, motion, points_in_box, wrap
 
 
 class MovingReturns:
@@ -45,6 +46,54 @@ class MovingReturns:
         moving = [(center+v*(now-self.time), v) for center, v, count in self.tracks
                   if count >= 3 and 0.28 < np.linalg.norm(v) < 2.2]
         return np.asarray(moving, dtype=float).reshape(-1, 2, 2)
+
+class MotionHistory:
+    """Track fresh moving returns and check for recurring motion in a swept path."""
+
+    def __init__(self, footprint, memory_seconds):
+        self.footprint = footprint
+        self.memory_seconds = memory_seconds
+        self.last_scan = -math.inf
+        self.history = deque()
+        self.returns = MovingReturns(minimum_interval=0.09)
+
+    def accepts_scan(self, stamp, now):
+        return stamp > self.last_scan and 0 <= now-stamp <= 0.35
+
+    def record_scan(self, rays, ray_count, stamp):
+        self.last_scan = stamp
+        rays = list(rays)
+        if not rays or len(rays) < 0.65*ray_count:
+            return
+        hits = np.asarray([(x, y) for x, y, hit in rays if hit]).reshape(-1, 2)
+        self.returns.update(hits, stamp)
+        moving = self.returns.active(stamp)
+        if moving is not None and moving.size:
+            self.history.append((stamp, moving[:, 0].copy()))
+        while self.history and stamp-self.history[0][0] > self.memory_seconds:
+            self.history.popleft()
+
+    def crosses_path(self, legs, now):
+        bounds = self.footprint.bounds(0.50)
+        history = [(stamp, centres) for stamp, centres in self.history
+                   if now-stamp <= self.memory_seconds]
+        if len(history) < 3:
+            return False
+        samples = []
+        for _, points in legs:
+            for a, b in zip(points, points[1:]):
+                length = distance(a, b)
+                count = max(1, math.ceil(length/0.35))
+                delta = wrap(b.yaw-a.yaw)
+                samples.extend(Point(a.x+(b.x-a.x)*fraction, a.y+(b.y-a.y)*fraction,
+                                     a.yaw+delta*fraction, 0)
+                               for fraction in (i/count for i in range(count)))
+            samples.append(points[-1])
+        stamps = []
+        for stamp, centres in history:
+            if any(in_box(centres, point, bounds).any() for point in samples):
+                stamps.append(stamp)
+        return len(stamps) >= 3 and stamps[-1]-stamps[0] >= 0.35
 
 def can_stop(points, footprint, speed, curves, brake, latency, margin, dynamic_margin=0.0, moving=None):
     """Check actual and requested braking arcs in the latest rear-axle frame."""

@@ -4,6 +4,7 @@ import math
 import signal
 
 from geometry_msgs.msg import PoseStamped, Twist
+from nav_msgs.msg import OccupancyGrid
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.time import Time
 from tf2_ros import TransformException
@@ -39,6 +40,17 @@ def pose_message(pose, frame, stamp):
     message.pose.orientation.z = math.sin(pose.yaw/2)
     message.pose.orientation.w = math.cos(pose.yaw/2)
     return message
+
+
+def occupancy_grid_message(grid, data, stamp):
+    msg = OccupancyGrid()
+    msg.header.frame_id, msg.header.stamp = "odom", stamp
+    msg.info.resolution, msg.info.width, msg.info.height = grid.resolution, grid.width, grid.height
+    msg.info.origin.position.x = grid.origin[0]*grid.resolution
+    msg.info.origin.position.y = grid.origin[1]*grid.resolution
+    msg.info.origin.orientation.w = 1.0
+    msg.data = data
+    return msg
 
 
 def twist(v=0.0, w=0.0):
