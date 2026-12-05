@@ -20,11 +20,18 @@ from parking_system.wp2_space_assessment.footprint import final_pose_check
 from parking_system.wp4_evaluation.metrics import decision_summary
 
 
-def compare_case(grid, vehicle, cfg, case, seed):
+def observation_pose(case, seed):
     rng = random.Random(seed)
     # Observe from four metres along the aisle, with paired offsets in metres.
     forward, lateral = 4 + rng.uniform(-0.25, 0.25), rng.uniform(-0.1, 0.1)
-    pose = compose(case["spawn_rear_axle"], (forward, lateral, 0))
+    if case["kind"] == "restricted_lane":
+        # S3 leaves a three-metre passage on the right of the aisle obstacle.
+        lateral -= 2.0
+    return compose(case["spawn_rear_axle"], (forward, lateral, 0))
+
+
+def compare_case(grid, vehicle, cfg, case, seed):
+    pose = observation_pose(case, seed)
     candidates = detect(grid, pose, pose[2], vehicle, cfg)
     cx, cy = case["center_m"]
     # Associate detections with the scored bay only after the detector has run.

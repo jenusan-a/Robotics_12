@@ -74,6 +74,11 @@ unsafe acceptances, unnecessary rejections, pending decisions and missed bays. F
 rates, divide unsafe acceptances by reference rejects and unnecessary rejections by reference accepts.
 Report detection coverage alongside those rates. The comparison covers WP2 through assessment only.
 
+S3 samples the open passage 2 m to the right of the aisle centreline. With seeds 0–9, WP2
+rejected eight S3 bays for insufficient turning room and missed two. The footprint check
+accepted the same eight and missed the same two. Across all six bays, WP2 matched 58/60
+reference decisions and the footprint check matched 50/60.
+
 For integrated parking runs, record one CSV per attempt from manoeuvre start through stop, using
 `time_s,x_m,y_m,yaw_rad,clearance_m,contact`. Use simulation time, the ground-truth rear-axle pose in
 the goal frame, obstacle clearance for the robot body and 0/1 contact. Score each trace with

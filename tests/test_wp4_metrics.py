@@ -1,10 +1,25 @@
 import math
 import unittest
 
+from scripts.run_reference_trials import observation_pose
+from test_wp1 import TRUTH, box, corners, overlap
+from parking_system.common.geometry import Vehicle, compose
 from parking_system.wp4_evaluation.metrics import decision_summary, motion_metrics
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_s3_observation_envelope_is_clear(self):
+        case = next(c for c in TRUTH["scenarios"] if c["id"] == "S3")
+        vehicle = Vehicle.load()
+        obstacles = [corners(b["car"]) for b in TRUTH["bays"]]
+        obstacles.extend(box(*o["centre_m"], o["yaw_rad"], *o["size_m"][:2])
+                         for o in TRUTH["obstacles"])
+        for seed in range(10):
+            pose = observation_pose(case, seed)
+            centre = compose(pose, ((vehicle.front - vehicle.rear) / 2, 0, 0))
+            body = box(*centre, vehicle.length, 2 * vehicle.steered_half_width)
+            self.assertFalse(any(overlap(body, obstacle) for obstacle in obstacles), seed)
+
     def test_all_trials_stay_in_denominator(self):
         outcomes = [("ACCEPT", "REJECT"), ("REJECT", "ACCEPT"), ("REJECT", "MISSED"),
                     ("ACCEPT", "PENDING"), ("ACCEPT", "ACCEPT")]
