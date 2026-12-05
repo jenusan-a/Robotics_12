@@ -1,0 +1,7 @@
+{"time_s": 0.15000000000000002, "event": "lidar_guard", "reason": "clear"}
+{"time_s": 0.15000000000000002, "previous": "searching", "state": "stopping", "reason": "candidate_found", "bay_id": 1}
+{"time_s": 0.2, "previous": "stopping", "state": "observing", "reason": "observing_from_standstill", "bay_id": 1}
+{"time_s": 2.4000000000000004, "previous": "observing", "state": "planning", "reason": "request_checked_reverse_path", "bay_id": 1}
+{"time_s": 2.45, "previous": "planning", "state": "executing", "reason": "checked_path_ready", "bay_id": 1}
+{"time_s": 49.7, "previous": "executing", "state": "verifying", "reason": "verify_final_pose", "bay_id": 1}
+{"time_s": 51.25, "previous": "verifying", "state": "parked", "reason": "verified_standstill", "bay_id": 1}

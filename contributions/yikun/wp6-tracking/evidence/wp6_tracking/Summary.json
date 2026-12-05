@@ -1,0 +1,44 @@
+{
+  "baseline": {
+    "duration_s": 51.00000000000001,
+    "position_error_m": 0.17338410638823018,
+    "heading_error_rad": 0.02712134784954867,
+    "minimum_clearance_m": 0.1607225393336349,
+    "collision": 0,
+    "success": 1,
+    "run_id": "20261204T202914_675196Z",
+    "final_status": "parked",
+    "contact_messages": 0,
+    "maximum_commanded_speed": 0.7,
+    "maximum_steering_rad": 0.44999999999999996,
+    "gear_switch_zero_command_interval_s": 0.8500000000000014,
+    "measured_speed_at_reverse_start": 0.0006921647917752375
+  },
+  "obstacle": {
+    "duration_s": 59.10000000000001,
+    "position_error_m": 0.1754418044073672,
+    "heading_error_rad": 0.02756454712121159,
+    "minimum_clearance_m": 0.1579839161906107,
+    "collision": 0,
+    "success": 1,
+    "run_id": "20261204T203100_170985Z",
+    "final_status": "parked",
+    "contact_messages": 0,
+    "maximum_commanded_speed": 0.7,
+    "maximum_steering_rad": 0.44999999999999996,
+    "gear_switch_zero_command_interval_s": 0.75,
+    "measured_speed_at_reverse_start": 0.0009395336752746032,
+    "intervention": {
+      "inserted_sim_s": 8.05,
+      "position_world": [
+        -1.5650652643395517,
+        -6.343564168792478
+      ],
+      "hold_s": 5.0,
+      "before_removal_sim_s": 13.100000000000001,
+      "before_removal_speed": -1.395741774449084e-12
+    },
+    "obstacle_stop_sim_s": 8.4,
+    "resume_sim_s": 15.750000000000002
+  }
+}
