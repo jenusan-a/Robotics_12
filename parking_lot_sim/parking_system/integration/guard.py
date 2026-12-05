@@ -1,4 +1,4 @@
-"""Final motion authorization, independent of the planner and path follower."""
+"""Final motion authorization node: ROS I/O wrapper around WP6 GuardPolicy."""
 
 import json
 import math
@@ -16,32 +16,24 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 
-from ..common.geometry import inverse
-from ..common.vehicle import Footprint
-from ..wp5_mapping.occupancy import scan_rays
-from ..wp6_control.safety import can_stop, limit_command, MovingReturns
-from .ros_io import SCAN_TOPICS, from_pose, scan_pose, spin_until_stopped, stamp_seconds, twist
 from .. import PROJECT_ROOT
+from ..wp5_mapping.occupancy import scan_rays
+from ..wp6_control.guard import GuardPolicy
+from .ros_io import SCAN_TOPICS, from_pose, scan_pose, spin_until_stopped, stamp_seconds, twist
 
 
 class ParkingGuard(Node):
     def __init__(self):
         super().__init__("parking_motion_guard", parameter_overrides=[Parameter("use_sim_time", value=True)])
         config = PROJECT_ROOT/"config"
-        self.settings = json.loads((config/"parking.json").read_text())
-        self.forward_limit = max(self.settings[key] for key in ("survey_speed_m_s", "exploration_cruise_m_s"))
+        settings = json.loads((config/"parking.json").read_text())
         robot = json.loads((config/"limo.json").read_text())
-        self.footprint = Footprint.from_robot(robot)
-        self.curvature = 0.98*math.sin(robot["steering_limit_rad"])/robot["wheelbase_m"]
+        self.policy = GuardPolicy.from_configs(settings, robot)
         self.buffer = Buffer()
         self.listener = TransformListener(self.buffer, self)
         self.raw = self.odom = None
-        self.raw_time = self.previous_time = -math.inf
-        self.issued, self.issued_curve = 0.0, 0.0
-        self.pending_scans, self.scans = {}, {}
-        self.moving_returns = MovingReturns()
-        self.contact = False
-        self.status = None
+        self.raw_time = -math.inf
+        self.pending_scans = {}
         self.publisher = self.create_publisher(Twist, "/cmd_vel", 10)
         self.status_pub = self.create_publisher(String, "/parking/guard",
                                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
@@ -52,6 +44,22 @@ class ParkingGuard(Node):
             self.create_subscription(LaserScan, topic, lambda msg, t=topic: self.on_scan(t, msg),
                                      qos_profile_sensor_data)
         self.create_timer(0.05, self.tick)
+
+    @property
+    def status(self):
+        return self.policy.status
+
+    @property
+    def issued(self):
+        return self.policy.issued
+
+    @issued.setter
+    def issued(self, value):
+        self.policy.issued = value
+
+    @property
+    def issued_curve(self):
+        return self.policy.issued_curve
 
     def now(self):
         return self.get_clock().now().nanoseconds*1e-9
@@ -64,14 +72,13 @@ class ParkingGuard(Node):
 
     def on_contact(self, msg):
         if msg.contacts:
-            self.contact = True
-            self.stop("chassis_contact")
+            self._apply(self.policy.record_contact())
 
     def on_scan(self, topic, msg):
         if msg.ranges and sum(n >= msg.range_min for n in msg.ranges) >= 0.65*len(msg.ranges):
             self.pending_scans[topic] = msg
 
-    def scan_points(self, now):
+    def _drain_scans(self, now):
         for topic, scan in list(self.pending_scans.items()):
             age = now-stamp_seconds(scan.header.stamp)
             if age > 0.4:
@@ -81,90 +88,29 @@ class ParkingGuard(Node):
             if pose is not None:
                 points = [(x, y) for x, y, hit in scan_rays(scan, pose, 10.0) if hit]
                 hits = np.asarray(points, dtype=float).reshape(-1, 2)
-                self.scans[topic] = (now-age, hits)
-                if topic == SCAN_TOPICS[0]:
-                    self.moving_returns.update(hits, now-age)
+                self.policy.record_scan(topic, now-age, hits, track_moving=(topic == SCAN_TOPICS[0]))
                 del self.pending_scans[topic]
-        if not all(topic in self.scans and 0 <= now-self.scans[topic][0] <= 0.42
-                   for topic in SCAN_TOPICS):
-            return None
-        odom = from_pose(self.odom.pose.pose)
-        x, y, angle = inverse((odom.x, odom.y, odom.yaw))
-        c, s = math.cos(angle), math.sin(angle)
-        points = np.concatenate([self.scans[topic][1] for topic in SCAN_TOPICS])
-        rotation = np.array(((c, s), (-s, c)))
-        offset = np.array((x, y))
-        moving = self.moving_returns.active(now)
-        if moving is not None:
-            moving[:, 0] = moving[:, 0] @ rotation + offset
-            moving[:, 1] = moving[:, 1] @ rotation
-        return points @ rotation+offset, moving
 
-    def report(self, reason):
-        if reason != self.status:
-            self.status = reason
-            self.status_pub.publish(String(data=reason))
-            if reason in ("braking_clearance", "chassis_contact"):
-                self.get_logger().warning(f"Motion stopped: {reason}")
-
-    def stop(self, reason):
-        self.issued = 0.0
-        self.publisher.publish(twist())
-        self.report(reason)
+    def _apply(self, decision):
+        self.publisher.publish(twist(decision.v, decision.w))
+        if decision.changed:
+            self.status_pub.publish(String(data=decision.status))
+        if decision.warn:
+            self.get_logger().warning(f"Motion stopped: {decision.status}")
 
     def tick(self):
         now = self.now()
-        dt = max(0, min(0.1, now-self.previous_time))
-        self.previous_time = now
-        if self.contact:
-            self.stop("chassis_contact")
-            return
-        if (self.raw is None or self.odom is None or not 0 <= now-self.raw_time < 0.32
-                or not 0 <= now-stamp_seconds(self.odom.header.stamp) < 0.32):
-            self.stop("waiting_for_command_or_odometry")
-            return
-        readings = self.scan_points(now)
-        if readings is None:
-            self.stop("waiting_for_current_scan_transforms")
-            return
-        points, moving = readings
-        v, w = limit_command(self.raw.linear.x, self.raw.angular.z, self.forward_limit,
-                             self.settings["survey_return_speed_m_s"], self.curvature)
-        if not v:
-            self.stop("commanded_stop")
-            return
-        actual = self.odom.twist.twist
-        speed = actual.linear.x
-        if not math.isfinite(speed) or not math.isfinite(actual.angular.z):
-            self.stop("invalid_odometry")
-            return
-        if speed*v < 0 and abs(speed) > 0.035:
-            self.stop("stopping_before_reverse")
-            return
-        requested_curve = w/v
-        measured_curve = actual.angular.z/speed if abs(speed) > 0.08 else self.issued_curve
-        measured_curve = max(-self.curvature, min(self.curvature, measured_curve))
-        curves = (requested_curve, measured_curve, self.issued_curve, 0.0)
-        # Test prospective motion even from standstill, without forcing a
-        # vehicle travelling slowly to reserve the full distance at cruise speed.
-        candidate = math.copysign(min(abs(v), abs(self.issued)+0.42*dt), v)
-        speed_to_test = math.copysign(max(abs(candidate), abs(speed)), v)
-        if not can_stop(points, self.footprint, speed_to_test, curves,
-                        self.settings["braking_m_s2"], self.settings["reaction_time_s"],
-                        self.settings["runtime_clearance_m"], self.settings["pedestrian_expansion_m"], moving):
-            # Keep a lower certified speed when the next acceleration step
-            # would use all the visible braking room.
-            fallback = math.copysign(min(abs(candidate), abs(speed)), v)
-            if (abs(fallback) < 0.035 or abs(fallback) >= abs(candidate)
-                    or not can_stop(points, self.footprint, speed, curves, self.settings["braking_m_s2"],
-                                    self.settings["reaction_time_s"], self.settings["runtime_clearance_m"],
-                                    self.settings["pedestrian_expansion_m"], moving)):
-                self.stop("braking_clearance")
-                return
-            candidate = fallback
-        self.publisher.publish(twist(candidate, candidate*requested_curve))
-        self.issued, self.issued_curve = candidate, requested_curve
-        self.report("motion_clear")
+        raw_cmd = (self.raw.linear.x, self.raw.angular.z) if self.raw is not None else None
+        odom_pose = from_pose(self.odom.pose.pose) if self.odom is not None else None
+        actual = self.odom.twist.twist if self.odom is not None else None
+        odom_stamp = stamp_seconds(self.odom.header.stamp) if self.odom is not None else -math.inf
+        decision = self.policy.step(
+            now, raw_cmd, self.raw_time, odom_pose,
+            actual.linear.x if actual is not None else 0.0,
+            actual.angular.z if actual is not None else 0.0,
+            odom_stamp, drain_scans=self._drain_scans, required_topics=SCAN_TOPICS,
+        )
+        self._apply(decision)
 
 
 def main():
