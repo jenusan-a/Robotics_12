@@ -112,6 +112,9 @@ time. "Pose error" is the worst distance from the ground-truth pose during the r
   not caused by the change. A longer time limit is needed to see these runs finish.
 - In every run the mission pose was 5–10× more accurate than raw odometry.
 
+Each run's `result.json`, `decisions.jsonl` and `run.csv` are in `docs/evidence/map-frame/`
+(`s1_odom` is the odometry control).
+
 ## 3. Risks and open points
 
 - **SLAM correction jumps.** SLAM Toolbox updates its correction after every 0.2 m of travel or
