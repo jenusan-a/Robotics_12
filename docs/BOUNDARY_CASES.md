@@ -100,6 +100,8 @@ no chassis contact). Without `--scenario` the output is the same as for any othe
 
 `bash run.sh GW+1` opens a case in Gazebo without the mission.
 
+Results for these cases are in [BOUNDARY_RESULTS.md](BOUNDARY_RESULTS.md).
+
 ## Known limitations
 
 - Moving the neighbours apart makes them overlap the next cars out, `car_south_filler_1`
