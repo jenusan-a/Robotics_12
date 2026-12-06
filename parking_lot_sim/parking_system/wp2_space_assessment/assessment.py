@@ -150,6 +150,30 @@ def observed_parking_pose(grid, bay, footprint, margin, survey_trace):
             return target
     return None
 
+def adaptive_parking_clearance(grid, bay, footprint, base, max_extra, cluster_mass, scan_match):
+    """Conservatively pad a bay using local map coverage and particle tracking quality."""
+    back, front, half_width = footprint.bounds(base, parked=True)
+    inset = 0.5 * grid.resolution
+    length_samples = math.ceil((front-back)/grid.resolution) + 1
+    width_samples = math.ceil(2*half_width/grid.resolution) + 1
+    along = np.linspace(back, front, length_samples)
+    across = np.linspace(-half_width, half_width, width_samples)
+    frame = (bay.x, bay.y, bay.yaw)
+
+    def known_fraction(points):
+        odds = [grid.at(transform(Point(x, y, 0, 0), frame)) for x, y in points]
+        return sum(value <= -2 or value >= 4 for value in odds) / len(odds)
+
+    # A well-observed side must not cancel out a blind side or rear boundary.
+    coverage = min(known_fraction((x, -half_width-inset) for x in along),
+                   known_fraction((x, half_width+inset) for x in along),
+                   known_fraction((back-inset, y) for y in across))
+    boundary_risk = max(0.0, 1.0 - coverage/0.85)
+    mass_risk = (0.80-cluster_mass)/0.20
+    match_risk = (0.55-scan_match)/0.21
+    risk = min(1.0, max(boundary_risk, mass_risk, match_risk))
+    return base + max(0.0, max_extra)*risk, coverage
+
 def observed_back_wall_heading(target, footprint, scans):
     """Return the outward normal of a continuous low-scan return behind the bay."""
     best_span, heading = 2.2, None

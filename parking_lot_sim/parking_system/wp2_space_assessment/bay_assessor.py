@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import math
 
 from ..common.geometry import Point, aligned_aisle, distance, transform, wrap
-from .assessment import observed_back_wall_heading, observed_parking_pose, slot_score
+from .assessment import adaptive_parking_clearance, observed_back_wall_heading, observed_parking_pose, slot_score
 from .candidates import candidate_poses, observed_row_bays
 
 
@@ -18,12 +18,15 @@ class BayInspection:
 class BayConfirmation:
     target: Point | None
     rejection: str | None = None
+    clearance: tuple[float, float] | None = None
 
 
 class BayAssessor:
     def __init__(self, footprint, margin, confirm_seconds):
         self.footprint = footprint
         self.margin = margin
+        # Margin for the current exploration parking attempt, reused until the next confirmation.
+        self.parking_margin = margin
         self.confirm_seconds = confirm_seconds
         self.bay_candidates = []
         self.bay_failures = []
@@ -95,32 +98,38 @@ class BayAssessor:
                 and all(stamp > self.pending_stop_stamp for stamp in scan_stamps.values())
                 and (using_particle_pose or stopped >= 7.0))
 
-    def confirm(self, grid, using_particle_pose, survey_trace, path_crosses_motion, now):
+    def confirm(self, grid, using_particle_pose, survey_trace, path_crosses_motion, now,
+                pose_quality=(0.0, 0.0), max_extra=0.0):
         bay = self.exploration_bay
-        target = observed_parking_pose(grid, bay, self.footprint, self.margin, survey_trace)
+        margin, clearance = self.margin, None
+        if grid is not None and using_particle_pose:
+            clearance = adaptive_parking_clearance(grid, bay, self.footprint, self.margin, max_extra, *pose_quality)
+            margin = clearance[0]
+        target = observed_parking_pose(grid, bay, self.footprint, margin, survey_trace)
         self.pending_bay = None
         if target is None:
-            return BayConfirmation(None, "final_footprint_unverified")
+            return BayConfirmation(None, "final_footprint_unverified", clearance)
         if not using_particle_pose:
             return BayConfirmation(None, "parking_localization_unavailable")
+        self.parking_margin = margin
         # Recurring motion can occupy the mouth even between individual crossings.
         mouth = transform(Point(self.footprint.front+0.8, 0, 0, 0), (target.x, target.y, target.yaw))
         if path_crosses_motion([(-1, [mouth, target])], now):
-            return BayConfirmation(target, "moving_obstacle_in_mouth")
-        return BayConfirmation(target)
+            return BayConfirmation(target, "moving_obstacle_in_mouth", clearance)
+        return BayConfirmation(target, clearance=clearance)
 
     def wall_aligned_target(self, target, grid, low_wall_scans, survey_trace):
         heading = observed_back_wall_heading(target, self.footprint, low_wall_scans)
         if heading is None or abs(wrap(heading-target.yaw)) < math.radians(0.3):
             return None
         corrected = Point(target.x, target.y, heading, 0)
-        confirmed = observed_parking_pose(grid, corrected, self.footprint, self.margin, survey_trace)
+        confirmed = observed_parking_pose(grid, corrected, self.footprint, self.parking_margin, survey_trace)
         return corrected if confirmed is not None and distance(confirmed, corrected) < 1e-6 else None
 
     def qualifies(self, grid, target, exploration, survey_trace):
         if exploration:
             return observed_parking_pose(
-                grid, self.exploration_bay, self.footprint, self.margin, survey_trace) is not None
+                grid, self.exploration_bay, self.footprint, self.parking_margin, survey_trace) is not None
         return slot_score(grid, target, self.footprint, self.margin, survey_trace) is not None
 
     def target_still_clear(self, grid, target):
