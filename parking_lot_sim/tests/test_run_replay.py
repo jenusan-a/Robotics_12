@@ -5,13 +5,10 @@ import importlib.util
 import json
 import math
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/"scripts"))
-import run_replay
+from parking_system.wp4_evaluation import run_replay
 
 COLUMNS = ["sim_s", "phase", "guard", "odom_x", "odom_y", "odom_heading", "odom_v",
            "world_rear_x", "world_rear_y", "world_heading"]
@@ -50,6 +47,20 @@ def write_run(folder, truth_inline=True, with_map=True):
         (folder/"parking_map.yaml").write_text("image: parking_map.pgm\nresolution: 0.12\n"
                                                "origin: [-2.4, -2.4, 0.0]\n")
     return rows
+
+
+def add_mission_columns(folder, frame="map", offset=(1.0, 2.0)):
+    """Append mission_* columns: the odom pose shifted by offset, empty on the first row (before SLAM)."""
+    with open(folder/"run.csv", newline="") as handle:
+        rows = list(csv.reader(handle))
+    header, body = rows[0], rows[1:]
+    x, y, yaw = (header.index(k) for k in ("odom_x", "odom_y", "odom_heading"))
+    out = [header+["mission_frame", "mission_x", "mission_y", "mission_heading"]]
+    for i, row in enumerate(body):
+        pose = ["", "", ""] if i == 0 else [float(row[x])+offset[0], float(row[y])+offset[1], row[yaw]]
+        out.append(row+[frame, *pose])
+    with open(folder/"run.csv", "w", newline="") as handle:
+        csv.writer(handle).writerows(out)
 
 
 class ReplayTests(unittest.TestCase):
@@ -101,6 +112,31 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(run.truth, [])
         self.assertIsNone(run.map_image)
         self.assertEqual(run_replay.truth_in_odom(run), [])
+
+    def test_path_is_drawn_from_odometry_without_mission_columns(self):
+        rows = write_run(self.folder)
+        run = run_replay.load(self.folder)
+        self.assertEqual(run.frame, "odom")
+        self.assertEqual([s["x"] for s in run.samples], [r[3] for r in rows])
+
+    def test_path_is_drawn_in_the_mission_frame_when_logged(self):
+        rows = write_run(self.folder)
+        add_mission_columns(self.folder)
+        run = run_replay.load(self.folder)
+        self.assertEqual(run.frame, "map")
+        self.assertEqual(len(run.samples), len(rows)-1)
+        self.assertAlmostEqual(run.samples[0]["x"], rows[1][3]+1.0)
+        self.assertAlmostEqual(run.samples[0]["y"], 2.0)
+        aligned = run_replay.truth_in_odom(run)
+        self.assertAlmostEqual(aligned[-1][1], run.samples[-1]["x"], places=6)
+        self.assertAlmostEqual(aligned[-1][2], run.samples[-1]["y"], places=6)
+
+    def test_odom_mission_frame_keeps_the_odometry_path(self):
+        rows = write_run(self.folder)
+        add_mission_columns(self.folder, frame="odom")
+        run = run_replay.load(self.folder)
+        self.assertEqual(run.frame, "odom")
+        self.assertEqual([s["x"] for s in run.samples], [r[3] for r in rows])
 
     def test_label_groups_merge_moments_in_the_same_place(self):
         write_run(self.folder)

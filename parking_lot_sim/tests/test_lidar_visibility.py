@@ -1,17 +1,19 @@
-"""Prevent the own-body GPU-LiDAR obstacle regression without hiding scenery."""
+"""Check the GPU lidars do not see the robot's own body, without hiding scenery."""
 
 import json
 import math
 from pathlib import Path
 from types import SimpleNamespace as NS
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 
-from generate_world import Builder
-from scene_robot import add_robot, LIDAR_VISIBILITY_MASK, ROBOT_VISIBILITY_FLAGS
-from diagnose_navigation import scan_summary
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from parking_system.wp1_simulation.generate_world import Builder  # noqa: E402
+from parking_system.wp1_simulation.scene_robot import (LIDAR_VISIBILITY_MASK, ROBOT_VISIBILITY_FLAGS,  # noqa: E402
+                                                       add_robot)
+from parking_system.integration.diagnose_navigation import scan_summary  # noqa: E402
 
 
 class LidarVisibilityTests(unittest.TestCase):

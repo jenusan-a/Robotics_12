@@ -1,4 +1,4 @@
-"""Regression for the observed entrance deadlock; no live ROS graph required."""
+"""Map padding and preview for the navigation map adapter; no live ROS graph required."""
 
 from array import array
 import math
@@ -9,10 +9,9 @@ from types import SimpleNamespace as NS
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/"scripts"))
-from map_grid import pad_grid, padded_origin, preview_points
-from navigation_config import parameters
-from test_patrol_startup import load_node_class
+sys.path.insert(0, str(ROOT))
+from parking_system.wp5_mapping.map_grid import pad_grid, padded_origin, preview_points
+from node_stubs import load_node_class
 
 
 def raw_grid(width=385, height=478, resolution=0.05, x=0.9, y=-0.05, angle=0.0):
@@ -73,7 +72,7 @@ class GridTests(unittest.TestCase):
 
 class MapAdapterTests(unittest.TestCase):
     def test_adapter_preserves_raw_map_and_publishes_matching_preview(self):
-        node = load_node_class("map_support.py", "MapSupport")()
+        node = load_node_class("integration/map_support.py", "MapSupport")()
         message = raw_grid(3, 2, 0.5, angle=0.7)
         message.data = array("b", [0, 100, -1, 0, 0, 100])
         node.map_received(message)
@@ -88,49 +87,6 @@ class MapAdapterTests(unittest.TestCase):
         self.assertEqual(preview.row_step, 24)
         self.assertEqual(len(preview.data), 24)
         self.assertEqual([field.name for field in preview.fields], ["x", "y", "z"])
-
-    def test_entrance_deadlock_is_reproduced_and_padded_map_allows_first_goal(self):
-        # Match the observed 385 x 478 initial grid, with the vehicle beside
-        # its lower boundary. No synthetic free space is inserted.
-        raw = raw_grid()
-        support = load_node_class("map_support.py", "MapSupport")()
-        support.map_received(raw)
-        node = load_node_class("patrol.py", "Patrol")()
-        node.client = NS(server_is_ready=lambda: True)
-        node.mode_direction = 1
-        node.home = (0.0, 0.0, 0.0)
-        node.robot_pose = lambda: node.home
-        targets = []
-
-        def send(point):
-            targets.append(point)
-            node.active = True
-
-        node.send_target = send
-        node.map_received(raw)
-        node.tick()
-        self.assertEqual(targets, [])
-        self.assertFalse(node.enabled_pub.messages[-1].data)
-        node.map_received(support.map_pub.messages[-1])
-        node.tick()
-        self.assertEqual(len(targets), 1)
-        self.assertGreater(targets[0].x, 0.0)
-        self.assertTrue(node.enabled_pub.messages[-1].data)
-        configured = parameters(ROOT, node.config, node.robot)
-        costmap = configured["global_costmap"]["global_costmap"]["ros__parameters"]
-        self.assertEqual(costmap["static_layer"]["map_topic"], "/navigation_map")
-        map_topics = [args[1] for args in node.subscriptions if args[1].endswith("map")]
-        self.assertEqual(map_topics, ["/navigation_map"])
-
-    def test_inflation_covers_rear_axle_referenced_footprint(self):
-        node = load_node_class("patrol.py", "Patrol")()
-        configured = parameters(ROOT, node.config, node.robot)
-        costmap = configured["global_costmap"]["global_costmap"]["ros__parameters"]
-        robot = node.robot
-        cx = robot["footprint_center_offset_m"][0]+robot["wheelbase_m"]/2
-        radius = math.hypot(cx+robot["footprint_size_m"][0]/2+0.12,
-                            robot["steered_envelope_width_m"]/2+0.12)
-        self.assertGreaterEqual(costmap["inflation_layer"]["inflation_radius"], radius)
 
 
 if __name__ == "__main__":

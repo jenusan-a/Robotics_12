@@ -1,24 +1,28 @@
-"""Static harness contract, using the real v0.7.4 release code and worlds."""
+"""Offline decision harness: labels of the boundary variants, pairing, scoring and replay."""
+
 from collections import defaultdict
 from pathlib import Path
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import offline_decisions as harness
-import parking_core
-from offline_geometry import load_scenes, VARIANTS
-from patrol_route import Point
-from reference_labels import open_source
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from parking_system.integration.offline_decisions import CODE  # noqa: E402
+from parking_system.wp4_evaluation import offline_decisions as harness  # noqa: E402
+from parking_system.wp4_evaluation.offline_scenes import load_scenes, VARIANTS  # noqa: E402
+
+
+def run(data, seed, methods=None, count=2):
+    robot, settings = data[4], data[5]
+    return list(harness.trials(*data, footprint=CODE.footprint(robot), pose=CODE.pose,
+                               snapshot=CODE.snapshot, methods=methods or CODE.methods(settings),
+                               count=count, seed=seed))
 
 
 class OfflineDecisions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.core, cls.point = parking_core, Point
-        with open_source() as archive:
-            cls.data = load_scenes(archive)
-        cls.rows = list(harness.trials(*cls.data, cls.core, cls.point, count=2, seed=19))
+        cls.data = load_scenes()
+        cls.rows = run(cls.data, 19)
 
     def test_s5_zero_noise_matches_reference_prediction(self):
         for margin in harness.MARGINS:
@@ -55,16 +59,13 @@ class OfflineDecisions(unittest.TestCase):
                 self.assertEqual(len({row[field] for row in rows}), 1)
 
     def test_same_seed_replays_and_third_method_plugs_in(self):
-        scenes, worlds, cars, labels, robot, settings = self.data
-        subset = ({"S5": scenes["S5"]}, worlds, cars, labels, robot, settings)
-
-        def run(seed):
-            return list(harness.trials(*subset, self.core, self.point, count=2, seed=seed,
-                                       methods={"always_reject": lambda *_: False}))
-        self.assertEqual(run(19), run(19))
-        self.assertNotEqual([r["goal_dx_m"] for r in run(19)],
-                            [r["goal_dx_m"] for r in run(20)])
-        self.assertTrue(all(r["method"] == "always_reject" for r in run(19)))
+        scenes = self.data[0]
+        subset = ({"S5": scenes["S5"]}, *self.data[1:])
+        reject = {"always_reject": lambda *_: False}
+        self.assertEqual(run(subset, 19, reject), run(subset, 19, reject))
+        self.assertNotEqual([r["goal_dx_m"] for r in run(subset, 19, reject)],
+                            [r["goal_dx_m"] for r in run(subset, 20, reject)])
+        self.assertTrue(all(r["method"] == "always_reject" for r in run(subset, 19, reject)))
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@
         -90.0
       ],
       "spawn_pose_m_deg": [
-        -7.125,
+        -17.0674,
         10.475,
         0.0
       ],
@@ -190,6 +190,300 @@
       "reference_path_collision_samples": [],
       "reference_path_csv": "reference_paths/S6_reverse.csv",
       "blocking_pedestrian": "pedestrian_red_bay"
+    },
+    {
+      "id": "GW-2",
+      "name": "Gap width 2.08 m (-0.24 m vs 2.32 m)",
+      "kind": "gap_width_boundary",
+      "expected": "REJECT",
+      "reason": "2.08 m opening is below the 2.12 m body width (2.32 m = body width + 2 x parking clearance); 2 map cell(s) below the footprint threshold.",
+      "opening_width_m": 2.08,
+      "required_width_m": 2.32,
+      "width_margin_m": -0.24,
+      "entry_search_limit_m": 3.4,
+      "entry_search_margin_m": -1.32,
+      "threshold_region": "infeasible",
+      "variant_of": "S3",
+      "goal_pose_m_deg": [
+        -14.0,
+        -14.6,
+        90.0
+      ],
+      "spawn_pose_m_deg": [
+        -17.0674,
+        -10.475,
+        0.0
+      ],
+      "target_zone_xyxy_m": [
+        -15.04,
+        -17.395,
+        -12.96,
+        -11.5
+      ],
+      "car_overrides": {
+        "car_S3_-1": {
+          "position_m": [
+            -16.1,
+            -14.6,
+            0.0
+          ]
+        },
+        "car_S3_1": {
+          "position_m": [
+            -11.9,
+            -14.6,
+            0.0
+          ]
+        }
+      },
+      "static_goal_collisions": [
+        "car_S3_-1",
+        "car_S3_1"
+      ],
+      "static_goal_fits": false
+    },
+    {
+      "id": "GW-1",
+      "name": "Gap width 2.20 m (-0.12 m vs 2.32 m)",
+      "kind": "gap_width_boundary",
+      "expected": "REJECT",
+      "reason": "2.20 m opening is fits the body but is below the padded width (2.32 m = body width + 2 x parking clearance); 1 map cell(s) below the footprint threshold.",
+      "opening_width_m": 2.2,
+      "required_width_m": 2.32,
+      "width_margin_m": -0.12,
+      "entry_search_limit_m": 3.4,
+      "entry_search_margin_m": -1.2,
+      "threshold_region": "infeasible",
+      "variant_of": "S3",
+      "goal_pose_m_deg": [
+        -14.0,
+        -14.6,
+        90.0
+      ],
+      "spawn_pose_m_deg": [
+        -17.0674,
+        -10.475,
+        0.0
+      ],
+      "target_zone_xyxy_m": [
+        -15.1,
+        -17.395,
+        -12.9,
+        -11.5
+      ],
+      "car_overrides": {
+        "car_S3_-1": {
+          "position_m": [
+            -16.16,
+            -14.6,
+            0.0
+          ]
+        },
+        "car_S3_1": {
+          "position_m": [
+            -11.84,
+            -14.6,
+            0.0
+          ]
+        }
+      },
+      "static_goal_collisions": [
+        "car_S3_-1",
+        "car_S3_1"
+      ],
+      "static_goal_fits": false
+    },
+    {
+      "id": "GW+1",
+      "name": "Gap width 2.44 m (+0.12 m vs 2.32 m)",
+      "kind": "gap_width_boundary",
+      "expected": "ACCEPT",
+      "reason": "2.44 m opening is wider than the padded width (2.32 m = body width + 2 x parking clearance); 1 map cell(s) above the footprint threshold.",
+      "opening_width_m": 2.44,
+      "required_width_m": 2.32,
+      "width_margin_m": 0.12,
+      "entry_search_limit_m": 3.4,
+      "entry_search_margin_m": -0.96,
+      "threshold_region": "feasible_below_entry_search_limit",
+      "variant_of": "S3",
+      "goal_pose_m_deg": [
+        -14.0,
+        -14.6,
+        90.0
+      ],
+      "spawn_pose_m_deg": [
+        -17.0674,
+        -10.475,
+        0.0
+      ],
+      "target_zone_xyxy_m": [
+        -15.22,
+        -17.395,
+        -12.78,
+        -11.5
+      ],
+      "car_overrides": {
+        "car_S3_-1": {
+          "position_m": [
+            -16.28,
+            -14.6,
+            0.0
+          ]
+        },
+        "car_S3_1": {
+          "position_m": [
+            -11.72,
+            -14.6,
+            0.0
+          ]
+        }
+      },
+      "static_goal_collisions": [],
+      "static_goal_fits": true
+    },
+    {
+      "id": "GW+2",
+      "name": "Gap width 2.56 m (+0.24 m vs 2.32 m)",
+      "kind": "gap_width_boundary",
+      "expected": "ACCEPT",
+      "reason": "2.56 m opening is wider than the padded width (2.32 m = body width + 2 x parking clearance); 2 map cell(s) above the footprint threshold.",
+      "opening_width_m": 2.56,
+      "required_width_m": 2.32,
+      "width_margin_m": 0.24,
+      "entry_search_limit_m": 3.4,
+      "entry_search_margin_m": -0.84,
+      "threshold_region": "feasible_below_entry_search_limit",
+      "variant_of": "S3",
+      "goal_pose_m_deg": [
+        -14.0,
+        -14.6,
+        90.0
+      ],
+      "spawn_pose_m_deg": [
+        -17.0674,
+        -10.475,
+        0.0
+      ],
+      "target_zone_xyxy_m": [
+        -15.28,
+        -17.395,
+        -12.72,
+        -11.5
+      ],
+      "car_overrides": {
+        "car_S3_-1": {
+          "position_m": [
+            -16.34,
+            -14.6,
+            0.0
+          ]
+        },
+        "car_S3_1": {
+          "position_m": [
+            -11.66,
+            -14.6,
+            0.0
+          ]
+        }
+      },
+      "static_goal_collisions": [],
+      "static_goal_fits": true
+    },
+    {
+      "id": "GE-1",
+      "name": "Entry search limit 3.28 m (-0.12 m vs 3.40 m)",
+      "kind": "entry_search_limit_boundary",
+      "expected": "ACCEPT",
+      "reason": "3.28 m opening is feasible (+0.96 m vs the 2.32 m footprint threshold); 1 map cell below the full check's 3.40 m entry-search limit, so its short entry search is expected to find no entry (an unnecessary rejection).",
+      "opening_width_m": 3.28,
+      "required_width_m": 2.32,
+      "width_margin_m": 0.96,
+      "entry_search_limit_m": 3.4,
+      "entry_search_margin_m": -0.12,
+      "threshold_region": "feasible_below_entry_search_limit",
+      "variant_of": "S3",
+      "goal_pose_m_deg": [
+        -14.0,
+        -14.6,
+        90.0
+      ],
+      "spawn_pose_m_deg": [
+        -17.0674,
+        -10.475,
+        0.0
+      ],
+      "target_zone_xyxy_m": [
+        -15.64,
+        -17.395,
+        -12.36,
+        -11.5
+      ],
+      "car_overrides": {
+        "car_S3_-1": {
+          "position_m": [
+            -16.7,
+            -14.6,
+            0.0
+          ]
+        },
+        "car_S3_1": {
+          "position_m": [
+            -11.3,
+            -14.6,
+            0.0
+          ]
+        }
+      },
+      "static_goal_collisions": [],
+      "static_goal_fits": true
+    },
+    {
+      "id": "GE+1",
+      "name": "Entry search limit 3.52 m (+0.12 m vs 3.40 m)",
+      "kind": "entry_search_limit_boundary",
+      "expected": "ACCEPT",
+      "reason": "3.52 m opening is feasible (+1.20 m vs the 2.32 m footprint threshold); 1 map cell above the full check's 3.40 m entry-search limit, so both methods should accept.",
+      "opening_width_m": 3.52,
+      "required_width_m": 2.32,
+      "width_margin_m": 1.2,
+      "entry_search_limit_m": 3.4,
+      "entry_search_margin_m": 0.12,
+      "threshold_region": "feasible_above_entry_search_limit",
+      "variant_of": "S3",
+      "goal_pose_m_deg": [
+        -14.0,
+        -14.6,
+        90.0
+      ],
+      "spawn_pose_m_deg": [
+        -17.0674,
+        -10.475,
+        0.0
+      ],
+      "target_zone_xyxy_m": [
+        -15.76,
+        -17.395,
+        -12.24,
+        -11.5
+      ],
+      "car_overrides": {
+        "car_S3_-1": {
+          "position_m": [
+            -16.82,
+            -14.6,
+            0.0
+          ]
+        },
+        "car_S3_1": {
+          "position_m": [
+            -11.18,
+            -14.6,
+            0.0
+          ]
+        }
+      },
+      "static_goal_collisions": [],
+      "static_goal_fits": true
     }
   ]
 }

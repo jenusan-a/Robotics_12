@@ -1,6 +1,6 @@
 # Contributions and development history
 
-Yu Chang prepared and integrated the [v0.7.4 autonomous parking delivery](https://github.com/Rohan-Harvey/IR_Group12/commit/b94985bb84a04a9bf0adaed26801135a1fdb9e59), which is the source baseline for this repository. Model and asset attribution is in [the bundled LIMO model documentation](../parking_lot_sim/models/limo/README.md).
+Yu Chang prepared and integrated the [v0.7.4 autonomous parking delivery](https://github.com/Rohan-Harvey/IR_Group12/commit/b94985bb84a04a9bf0adaed26801135a1fdb9e59), which is the source baseline for this repository. Model and asset attribution is in [the bundled LIMO model documentation](../parking_lot_sim/models/limo/README.txt).
 
 The [pre-import branch](https://github.com/jenusan-a/Robotics_12/tree/archive/pre-v074-import) preserves the previous main tree and its development history. Related earlier work includes the following records.
 

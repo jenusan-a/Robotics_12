@@ -1,12 +1,13 @@
+"""Independent reference labeller: geometry primitives and the benchmark labels."""
+
 import math
 from pathlib import Path
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-
-from reference_labels import (
-    PREFIX, Box, OpeningScene, advance, enclosure, label, open_source, opening_margin, signed_separation, sweep_clear,
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from parking_system.wp4_evaluation.reference_labels import (  # noqa: E402
+    Box, OpeningScene, advance, enclosure, label, opening_margin, reader, signed_separation, sweep_clear,
 )
 
 
@@ -59,11 +60,9 @@ class ReferenceLabelTests(unittest.TestCase):
         self.assertFalse(enclosure(ring, (0, 0), (0, 4), walls[:3], 0.25))
         self.assertFalse(enclosure(ring, (0, 0), (0, 1), walls, 0.25))
 
-
-    def test_release_separates_final_fit_from_entry(self):
-        with open_source() as archive:
-            result = label(lambda path: archive.read(PREFIX + path))
-        cases = result["cases"]
+    def test_benchmark_separates_final_fit_from_entry(self):
+        result = label(reader())
+        cases = {name: case for name, case in result["cases"].items() if name.startswith("S")}
         self.assertLess(cases["S3"]["opening_margin_m"], 0)
         self.assertEqual(set(cases), {f"S{i}" for i in range(1, 7)})
         self.assertEqual({name for name, case in cases.items() if case["final_fits"]},

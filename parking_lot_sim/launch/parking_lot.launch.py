@@ -46,7 +46,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("world", default_value="unmarked", choices=["unmarked"],
                               description="Unmarked lot with randomly angled parked cars"),
-        DeclareLaunchArgument("scenario",default_value="overview",choices=["overview","S1","S2","S3","S4","S5","S6"],
+        DeclareLaunchArgument("scenario",default_value="overview",choices=["overview","S1","S2","S3","S4","S5","S6",
+                                                                                "GW-2","GW-1","GW+1","GW+2","GE-1","GE+1"],
                               description="All cases with an entrance start, or start near one selected case"),
         DeclareLaunchArgument("gui", default_value="true", choices=["true", "false"],
                               description="Set false to run the server only"),

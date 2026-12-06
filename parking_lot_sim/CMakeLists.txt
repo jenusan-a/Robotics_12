@@ -3,7 +3,7 @@ project(parking_lot_sim)
 
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY launch worlds config scripts models urdf
+install(DIRECTORY launch worlds config scripts parking_system models urdf
   DESTINATION share/${PROJECT_NAME}
   PATTERN "__pycache__" EXCLUDE
 )

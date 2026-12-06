@@ -1,111 +1,26 @@
-# LIMO Autonomous Parking
+# SLAM-Based Autonomous Parking for a Mobile Robot in Unmarked Environments
 
-An Ackermann-steered LIMO explores an unmarked car park in Gazebo. The default mission builds a map from lidar and odometry with SLAM Toolbox. The vehicle selects observation goals from the online map, uses Nav2 to reach them, and parks when a measured opening and reverse path meet the clearance requirements. Discrete Markov localisation initialises a particle filter during the survey. The motion guard checks live lidar and odometry independently of the planner.
-
-An observer measures candidate openings from the online planning map. RViz displays shaded red outlines for measured rejections for ten seconds, alongside the map, three lidar streams, vehicle and particle estimates. The evaluator associates the recorded measurements with the numbered experiment regions after a run.
-
-| Test scenario | Evidence |
-| --- | --- |
-| 1 | Clearance of sampled perpendicular footprints between misparked cars |
-| 2 | Clearance of sampled final footprints and straight reverse probes at a restricted entrance |
-| 3 | Recurring motion across the bay entrance |
-| 4 | Clearance of sampled perpendicular footprints between inward-angled cars |
-| 5 | Perpendicular reverse entry, final position, heading and standstill |
-
-## Run the simulation
-
-Use Ubuntu 24.04, either native or under WSL 2, with ROS 2 Jazzy and Gazebo Harmonic. With the Jazzy package repository configured, install the dependencies.
-
-```bash
-sudo apt update
-sudo apt install ros-jazzy-ros-base ros-jazzy-ros-gz ros-jazzy-navigation2 \
-  ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox ros-jazzy-rviz2 \
-  ros-jazzy-robot-state-publisher python3-numpy
-```
-
-Open an Ubuntu terminal in the extracted `LIMO_Autonomous_Parking` directory.
+The default run starts at the car park entrance and explores online before attempting a reverse park. Use Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic. The launcher checks the runtime dependencies.
 
 ```bash
 cd parking_lot_sim
 bash run_autonomous.sh
 ```
 
-Use `bash run_autonomous.sh gui:=false rviz:=false` for a headless run. The historical workflows are available with `course_mode:=single_pass` and `course_mode:=two_lap`. The launcher prints the output directory. Press **Ctrl+C** to exit after the vehicle reports `parked`.
-
-## Headless batch runs
-
-From `parking_lot_sim`, run the default demo and S1 sequentially with a 15-minute wall-clock limit each:
+For a headless run, use `bash run_autonomous.sh gui:=false rviz:=false`. Add `scenario:=S1` to run a standalone scenario. To validate the scenes and run the unit tests from `parking_lot_sim`:
 
 ```bash
-python3 scripts/run_batch.py --scenarios overview S1 --timeout 900
-```
-
-Use `overview` or `S1`–`S6` in any order, including repeats. Each invocation creates a new
-directory under `results/batch` (override with `--output`). Each attempt saves its command,
-combined launch log, outcome and any mission recordings. The batch summary keeps timeouts
-and launch failures alongside completed runs. The runner continues after a failed case,
-stops the active launch on Ctrl+C and exits nonzero if any case did not park.
-
-Add `--repeat 3` to run three rounds in the requested order (overview, S1, overview, S1, overview, S1).
-To export batch summaries to a single CSV with one row per attempt, run from `parking_lot_sim`:
-
-```bash
-python3 scripts/export_batch_csv.py results/batch/batch-*/summary.json > trials.csv
-```
-
-Each attempt records the Git commit and whether tracked files had staged or unstaged changes at batch startup. Older summaries and source archives without Git metadata export with blank version fields.
-
-`outcome_wall_s` measures wall-clock time from launch to the observed result, failure or timeout. `elapsed_wall_s` also includes launcher shutdown. Older summaries export a blank `outcome_wall_s` field.
-
-Add `--evaluate` to save independent Gazebo metrics in each attempt's `evaluation.json`, including recorded clearance, contact events and final pose error when available. Check `evaluation.log` for evaluator errors or missing recordings. Evaluation runs after each attempt's outcome is saved, outside the mission timeout and timings.
-
-## Verify a run
-
-Run the scene and unit checks from `parking_lot_sim`.
-
-```bash
+source /opt/ros/jazzy/setup.bash
 python3 -B scripts/validate_scenarios.py
-PYTHONPATH=./scripts python3 -B -m unittest discover -s tests
+PYTHONPATH="./scripts:${PYTHONPATH:-}" python3 -B -m unittest discover -s tests
 ```
 
-Replace `<run-directory>` with the output path printed by the launcher. The independent evaluator checks Gazebo poses, contact events and scene geometry. Its opening evidence includes the measured width, sampled footprints and reverse-probe result where available.
+See the [architecture](docs/ARCHITECTURE.md), [batch and evaluation instructions](docs/BATCH_RUNS.md), and [near-boundary results](docs/BOUNDARY_RESULTS.md).
 
-```bash
-python3 -B scripts/evaluate_run.py "<run-directory>" --check-demonstration
-```
+## Contributions and development records
 
-## Adaptive parking clearance
+See [contributions and development history](docs/CONTRIBUTIONS.md). This release uses the runtime from the [integrated development branch](https://github.com/jenusan-a/Robotics_12/tree/ece1a4d57259d6f74dd3a72fe827f0dd69832431), with [replay, localisation and steering checks](https://github.com/jenusan-a/Robotics_12/pull/18), [scenario batch runs](https://github.com/jenusan-a/Robotics_12/pull/19), [offline evaluation](https://github.com/jenusan-a/Robotics_12/pull/20), [independent ground-truth recording](https://github.com/jenusan-a/Robotics_12/pull/21), and [adaptive parking clearance](https://github.com/jenusan-a/Robotics_12/pull/22).
 
-In the default `explore` mode, the car checks the two sides and rear of each
-candidate bay after stopping for fresh scans. Weak map coverage or low particle
-tracking quality increases `parking_clearance_m` above its 0.10 m base by up to
-`adaptive_parking_max_extra_m` (0.06 m by default). The selected margin stays
-fixed for that parking attempt and is reused for path checks and final verification.
-The normal unknown-space, collision and live obstacle checks still apply.
+The [previous main snapshot](https://github.com/jenusan-a/Robotics_12/tree/a514ab4601cf0b0b8cf19f38f947e899bc3aa6fe) contains the earlier implementation and its run instructions. The retained [live results](parking_lot_sim/live_results/live_runs.csv), [offline results](parking_lot_sim/offline_results/summary.md), [replay](docs/RUN_REPLAY.md), [localisation](docs/LOCALISATION_CHECK.md), [steering](docs/STEERING_CHECK.md), and [recorder](parking_lot_sim/evidence/ground_truth_recorder/Validation.json) records describe earlier versions. Use the current instructions above when reproducing the integrated release.
 
-Coverage is the lowest fraction of classified cells along any sampled side or
-rear boundary. Pose quality uses the existing particle cluster mass and scan
-match scores. These are indicators, not calibrated error probabilities. Each
-`adaptive_parking_clearance` entry in `decisions.jsonl` records the inputs and
-selected margin. Set `adaptive_parking_max_extra_m` to `0.0` for a fixed-margin
-control run. The standalone scenario modes and existing offline comparison keep
-their fixed margins.
-
-## Independent evaluation poses
-
-The autonomous launch starts a separate `ground_truth_recorder` process and places
-`ground_truth.csv` next to `run.csv`. The mission node does not subscribe to
-`/parking/evaluation_pose`. Legacy world-pose columns remain empty in new
-`run.csv` files so existing non-pose readers keep their column layout.
-
-The evaluator automatically uses the sidecar when present and still supports
-older runs with embedded world poses. It uses source timestamps, without
-interpolation or future poses; missing, stale or wrong-frame data is reported.
-See [the recording instructions](docs/GROUND_TRUTH_RECORDING.txt) for standalone
-recording, migration/parity checks and the alignment rules.
-
-Model attribution and licensing are in [LIMO model resources](parking_lot_sim/models/limo/README.md).
-
-## Development history
-
-The source in this repository comes from the [v0.7.4 delivery](https://github.com/Rohan-Harvey/IR_Group12/commit/b94985bb84a04a9bf0adaed26801135a1fdb9e59). Earlier work in this repository is preserved on the [pre-import branch](https://github.com/jenusan-a/Robotics_12/tree/archive/pre-v074-import). See [contributions](docs/CONTRIBUTIONS.md) for the earlier records.
+Model attribution is in the [bundled LIMO documentation](parking_lot_sim/models/limo/README.txt).
