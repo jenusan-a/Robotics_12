@@ -402,7 +402,8 @@ class ParkingMission(Node):
                 exploration=self.exploration, using_particle_pose=self.using_particle_pose,
                 route_started=self.route_started,
                 snapshot=lambda: self.snapshot(self.now()) if self.exploration else self.grid,
-                crosses_motion=lambda legs: self.path_crosses_motion(legs, self.now()))
+                crosses_motion=lambda legs: self.path_crosses_motion(legs, self.now()),
+                parking_margin=self.bays.parking_margin)
             points, legs = verdict.points, verdict.legs
             if self.exploration and self.kind == "survey" and legs is not None:
                 self.event("survey_path_checked", plan_id=token, outcome=verdict.reason or "accepted",
@@ -560,8 +561,17 @@ class ParkingMission(Node):
         if not self.bays.ready_to_confirm(speed, now, self.scan_stamps, self.using_particle_pose):
             return
         grid = self.snapshot(now)
+        base = self.settings["parking_clearance_m"]
+        quality = self.world.localization_quality
         confirmation = self.bays.confirm(
-            grid, self.using_particle_pose, self.survey_trace, self.path_crosses_motion, now)
+            grid, self.using_particle_pose, self.survey_trace, self.path_crosses_motion, now,
+            pose_quality=quality, max_extra=self.settings.get("adaptive_parking_max_extra_m", 0.0))
+        if confirmation.clearance is not None:
+            bay = self.bays.exploration_bay
+            margin, coverage = confirmation.clearance
+            self.event("adaptive_parking_clearance", goal=[bay.x, bay.y, bay.yaw],
+                       base_margin_m=base, margin_m=margin, boundary_coverage=coverage,
+                       cluster_mass=quality[0], scan_match=quality[1])
         target = confirmation.target
         if target is not None:
             self.event("bay_geometry_confirmed", goal=[target.x, target.y, target.yaw])
@@ -575,7 +585,8 @@ class ParkingMission(Node):
         if corrected is not None:
             self.event("parking_heading_aligned_to_wall", previous_yaw=target.yaw, target_yaw=corrected.yaw)
             target = corrected
-        self.planner.choose_parking_entry(grid, pose, target, crosses_motion=lambda legs: self.path_crosses_motion(legs, now))
+        self.planner.choose_parking_entry(grid, pose, target, crosses_motion=lambda legs: self.path_crosses_motion(legs, now),
+                                          margin=self.bays.parking_margin)
         self.request_plan(pose, target, "parking", grid, self.navigation_alignment, staging=self.planner.staging)
 
     def recover_exploration(self, pose, now):
@@ -644,7 +655,8 @@ class ParkingMission(Node):
         if grid is None:
             return False
         target = self.target if target is None else target
-        legs = self.planner.parking_reverse(grid, pose, target, crosses_motion=lambda path: self.path_crosses_motion(path, now))
+        legs = self.planner.parking_reverse(grid, pose, target, crosses_motion=lambda path: self.path_crosses_motion(path, now),
+                                            margin=self.bays.parking_margin)
         if not legs:
             return False
         self.target = target
@@ -754,7 +766,8 @@ class ParkingMission(Node):
             return
         joints = dict(zip(self.joints.name, self.joints.position)) if self.joints else {}
         steering = (joints.get(f"front_{side}_steering_joint", math.inf) for side in ("left", "right"))
-        action, metrics = self.supervisor.verify_park(pose, self.target, speed, now, grid, steering)
+        action, metrics = self.supervisor.verify_park(pose, self.target, speed, now, grid, steering,
+                                                      margin=self.bays.parking_margin)
         if action == Action.FAIL:
             self.replan(pose, now, "failed_final_pose_or_clearance")
         elif metrics is not None:

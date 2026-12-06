@@ -28,21 +28,22 @@ def load_mission():
 class MissionTests(unittest.TestCase):
 
 
-    @patch("parking_system.wp2_space_assessment.bay_assessor.observed_parking_pose",
-           side_effect=lambda grid, bay, *args: bay)
-    def test_exploration_rejects_a_bay_with_recent_motion_in_its_entrance(self, _):
+    def test_exploration_rejects_a_bay_with_recent_motion_in_its_entrance(self):
         mission = load_mission()
         confirm = mission.confirm_exploration_bay
         bay = Point(1, 2, 0, 0)
         moving_point = np.array([[bay.x+1.8, bay.y]])
-        events = []
+        events, margins, logged = [], [], []
+        grid = SimpleNamespace(resolution=0.12, at=lambda point: -8)
         node = SimpleNamespace(
-            using_particle_pose=True, survey_trace=[], snapshot=lambda _: object(),
+            using_particle_pose=True, survey_trace=[], snapshot=lambda _: grid,
+            world=SimpleNamespace(localization_quality=(0.6, 0.34)),
             scan_stamps={"main": 2.1, "front": 2.1, "rear": 2.1},
             settings={"bay_confirm_s": 2.0, "parking_clearance_m": 0.1,
-                      "exploration_motion_memory_s": 14.0},
+                      "adaptive_parking_max_extra_m": 0.06, "exploration_motion_memory_s": 14.0},
             footprint=SimpleNamespace(front=0.6, bounds=lambda *args, **kwargs: (-0.25, 0.6, 0.4)),
-            publish=lambda: None, event=lambda *args, **kwargs: None, transition=lambda *args: None,
+            publish=lambda: None, transition=lambda *args: None,
+            event=lambda name, **values: logged.append((name, values)),
             reject_exploration_bay=lambda point, reason: events.append((point, reason)))
         node.bays = BayAssessor(node.footprint, 0.1, 2.0)
         node.bays.exploration_bay = bay
@@ -51,11 +52,51 @@ class MissionTests(unittest.TestCase):
         node.motion = MotionHistory(node.footprint, 14.0)
         node.motion.history.extend((stamp, moving_point) for stamp in (3.0, 3.2, 3.4))
         node.path_crosses_motion = lambda legs, now: mission.path_crosses_motion(node, legs, now)
-        confirm(node, bay, 0.0, 3.9)
-        self.assertIs(node.bays.pending_bay, bay)
-        confirm(node, bay, 0.0, 4.1)
+        with patch("parking_system.wp2_space_assessment.bay_assessor.observed_parking_pose",
+                   side_effect=lambda grid, goal, body, margin, trace: margins.append(margin) or goal):
+            confirm(node, bay, 0.0, 3.9)
+            self.assertIs(node.bays.pending_bay, bay)
+            confirm(node, bay, 0.0, 4.1)
         self.assertIsNone(node.bays.pending_bay)
+        self.assertEqual(len(margins), 1)
+        self.assertAlmostEqual(margins[0], 0.16)
+        self.assertAlmostEqual(node.bays.parking_margin, 0.16)
+        self.assertEqual(logged[0][0], "adaptive_parking_clearance")
+        self.assertEqual(logged[0][1]["goal"], [bay.x, bay.y, bay.yaw])
+        self.assertEqual(logged[0][1]["base_margin_m"], 0.1)
+        self.assertAlmostEqual(logged[0][1]["margin_m"], 0.16)
+        self.assertEqual((logged[0][1]["boundary_coverage"], logged[0][1]["cluster_mass"],
+                          logged[0][1]["scan_match"]), (1.0, 0.6, 0.34))
         self.assertEqual(events, [(bay, "moving_obstacle_in_mouth")])
+
+    def test_exploration_without_extra_clearance_confirms_with_the_base_margin(self):
+        mission = load_mission()
+        bay = Point(1, 2, 0, 0)
+        margins, logged = [], []
+        grid = SimpleNamespace(resolution=0.12, at=lambda point: 0)
+        node = SimpleNamespace(
+            using_particle_pose=True, survey_trace=[], snapshot=lambda _: grid,
+            world=SimpleNamespace(localization_quality=(0.0, 0.0)),
+            scan_stamps={"front": 2.1}, settings={"parking_clearance_m": 0.1, "adaptive_parking_max_extra_m": 0.0},
+            footprint=SimpleNamespace(front=0.6, bounds=lambda *args, **kwargs: (-0.25, 0.6, 0.4)),
+            publish=lambda: None, transition=lambda *args: None,
+            event=lambda name, **values: logged.append((name, values)),
+            reject_exploration_bay=lambda point, reason: None,
+            wall_aligned_target=lambda target, grid: None, request_plan=lambda *args, **kwargs: None,
+            navigation_alignment=(0, 0, 0),
+            path_crosses_motion=lambda legs, now: False)
+        node.planner = SimpleNamespace(staging=None, choose_parking_entry=lambda *args, **kwargs: margins.append(kwargs["margin"]))
+        node.bays = BayAssessor(node.footprint, 0.1, 2.0)
+        node.bays.exploration_bay = bay
+        node.bays.begin_confirmation(bay)
+        node.bays.pending_stop_stamp = 2.0
+        with patch("parking_system.wp2_space_assessment.bay_assessor.observed_parking_pose",
+                   side_effect=lambda grid, goal, body, margin, trace: margins.append(margin) or goal):
+            mission.confirm_exploration_bay(node, bay, 0.0, 4.1)
+        self.assertEqual(margins, [0.1, 0.1])
+        self.assertEqual(node.bays.parking_margin, 0.1)
+        self.assertEqual(logged[0][1]["margin_m"], 0.1)
+        self.assertEqual(logged[0][1]["boundary_coverage"], 0.0)
 
     def test_exploration_reuses_its_bay_scoring_when_verifying_standstill(self):
         validate = load_mission().validate_park
@@ -71,13 +112,18 @@ class MissionTests(unittest.TestCase):
             finish=lambda state, reason, **kwargs: finished.append(state))
         node.bays = BayAssessor(node.footprint, 0.1, 2.0)
         node.bays.exploration_bay = bay
+        node.bays.parking_margin = 0.16
         node.supervisor = Supervisor(node.footprint, node.settings)
+        areas = []
+        grid.area = lambda pose, bounds: areas.append(bounds) or (False, 1.0)
+        node.footprint.bounds = lambda margin, **kwargs: (-0.25, 0.6, 0.4+margin)
         with patch("parking_system.wp2_space_assessment.bay_assessor.observed_parking_pose",
                    side_effect=lambda *args: checks.append(args) or bay):
             validate(node, bay, 0.0, 3.0)
             self.assertEqual(finished, [])
             validate(node, bay, 0.0, 4.6)
-        self.assertEqual(checks, [(grid, bay, node.footprint, 0.1, node.survey_trace)]*2)
+        self.assertEqual(checks, [(grid, bay, node.footprint, 0.16, node.survey_trace)]*2)
+        self.assertEqual(areas, [(-0.25, 0.6, 0.56)]*2)
         self.assertEqual(finished, ["parked"])
 
     def scenario_park_node(self, grid):

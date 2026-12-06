@@ -86,9 +86,9 @@ class ManoeuvrePlanner:
         if kind != "recovery" and now >= self.recover_until:
             self.retreat_requested = True
 
-    def choose_parking_entry(self, grid, pose, target, *, crosses_motion):
+    def choose_parking_entry(self, grid, pose, target, *, crosses_motion, margin=None):
         radius = self.settings["planning_radius_m"]
-        margin = self.settings["parking_clearance_m"]
+        margin = self.settings["parking_clearance_m"] if margin is None else margin
         entries = [path for path in reverse_entries(grid, target, self.footprint, radius, margin)
                    if not crosses_motion([(-1, path)])]
 
@@ -119,7 +119,7 @@ class ManoeuvrePlanner:
         return None
 
     def check_path(self, points, start, plan_goal, target, *, kind, staged, exploration,
-                   using_particle_pose, route_started, snapshot, crosses_motion):
+                   using_particle_pose, route_started, snapshot, crosses_motion, parking_margin=None):
         if len(points) < 2 or distance(start, points[0]) > 0.48:
             return PathCheck(points, reason="empty_or_disconnected_path")
         tolerance = 0.17 if staged else 0.27 if exploration else 0.22
@@ -146,6 +146,8 @@ class ManoeuvrePlanner:
         grid = snapshot()
         survey = exploration and kind == "survey"
         margin = self.settings["exploration_survey_margin_m" if survey else "parking_clearance_m"]
+        if tight and parking_margin is not None:
+            margin = parking_margin
         reason, conflict = audit_path_detail(grid, legs, self.footprint, margin, strict=tight or exploration)
         if survey and not reason:
             conflict = next((point for point in points[::2] if distance(start, point) > 0.8
@@ -163,10 +165,10 @@ class ManoeuvrePlanner:
         return [Point(start.x+(target.x-start.x)*i/steps, start.y+(target.y-start.y)*i/steps,
                       start.yaw+delta*i/steps, 0) for i in range(1, steps+1)]
 
-    def parking_reverse(self, grid, pose, target, *, crosses_motion):
+    def parking_reverse(self, grid, pose, target, *, crosses_motion, margin=None):
         if grid is None:
             return None
-        margin = self.settings["parking_clearance_m"]
+        margin = self.settings["parking_clearance_m"] if margin is None else margin
         for points in reverse_connections(pose, target, self.settings["planning_radius_m"]):
             legs = [(-1, points)]
             if not audit_path(grid, legs, self.footprint, margin, strict=True) and not crosses_motion(legs):

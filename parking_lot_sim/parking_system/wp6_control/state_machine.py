@@ -262,11 +262,11 @@ class Supervisor:
     def reset_standstill(self):
         self.stopped_since = self.park_anchor = None
 
-    def verify_park(self, pose, target, speed, now, grid, steering):
+    def verify_park(self, pose, target, speed, now, grid, steering, margin=None):
         position = distance(pose, target)
         heading = math.degrees(abs(wrap(pose.yaw-target.yaw)))
         centered = all(abs(angle) < 0.12 for angle in steering)
-        margin = self.settings["parking_clearance_m"]
+        margin = self.settings["parking_clearance_m"] if margin is None else margin
         blocked, observed = grid.area(pose, self.footprint.bounds(margin, parked=centered))
         if (blocked or observed < 0.94 or position > self.settings["final_position_m"]
                 or heading > self.settings["final_yaw_deg"]):

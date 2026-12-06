@@ -35,6 +35,8 @@ class WorldModel:
         self.localization_report = -math.inf
         self.localized_at = -math.inf
         self.localization_streak = 0
+        # Particle cluster mass and scan-match score from the latest localisation update.
+        self.localization_quality = (0.0, 0.0)
         self.next_model_refresh = -math.inf
         self.using_particle_pose = False
         self.navigation_alignment = None
@@ -154,6 +156,7 @@ class WorldModel:
             return None
         was_ready = self.localization.alignment is not None
         event, estimate, mass, match = self.localization.update(pose, hits)
+        self.localization_quality = (mass, match)
         particles_sample = None
         if event == "particle_tracking":
             self.localized_at = stamp

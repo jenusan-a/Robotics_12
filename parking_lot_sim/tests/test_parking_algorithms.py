@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from parking_system.common.geometry import inverse, Point, transform
 from parking_system.common.vehicle import Footprint
-from parking_system.wp2_space_assessment.assessment import (measure_opening, observed_back_wall_heading,
-                                                            observed_parking_pose, open_through, slot_score)
+from parking_system.wp2_space_assessment.assessment import (adaptive_parking_clearance, measure_opening,
+                                                            observed_back_wall_heading, observed_parking_pose,
+                                                            open_through, slot_score)
 from parking_system.wp2_space_assessment.candidates import (candidate_poses, observed_openings,
                                                             observed_row_bays)
 from parking_system.wp3_manoeuvre.recovery import observation_maneuver, retreat_path
@@ -27,6 +28,48 @@ from parking_system.wp6_control.tracking import PathFollower, survey_speed_profi
 
 class ParkingCoreTests(unittest.TestCase):
     footprint = Footprint(-0.55, 2.45, 1.28, 1.06)
+
+    def test_adaptive_clearance_uses_the_least_observed_boundary(self):
+        odds = np.full((120, 120), -8, dtype=np.int8)
+        grid = OccupancySnapshot(0.12, (-60, -60), odds, np.ones_like(odds, dtype=bool))
+        bay = Point(0, 0, math.pi/2, 0)
+        self.assertEqual(adaptive_parking_clearance(grid, bay, self.footprint, 0.10, 0.06, 0.9, 0.7),
+                         (0.10, 1.0))
+        # At a 90-degree heading one flank is in the positive world-x half.
+        odds[:, 60:] = 0
+        margin, coverage = adaptive_parking_clearance(grid, bay, self.footprint, 0.10, 0.06, 0.9, 0.7)
+        self.assertEqual(coverage, 0.0)
+        self.assertAlmostEqual(margin, 0.16)
+
+    def test_adaptive_clearance_respects_pose_quality_and_the_configured_limit(self):
+        odds = np.full((120, 120), -8, dtype=np.int8)
+        grid = OccupancySnapshot(0.12, (-60, -60), odds, np.ones_like(odds, dtype=bool))
+        bay = Point(0, 0, 0, 0)
+        for mass, match, extra, expected in ((0.7, 0.7, 0.06, 0.13), (0.9, 0.34, 0.06, 0.16),
+                                              (0.1, 0.1, 0.06, 0.16), (0.1, 0.1, 0.0, 0.10)):
+            with self.subTest(mass=mass, match=match, extra=extra):
+                margin, coverage = adaptive_parking_clearance(grid, bay, self.footprint, 0.10, extra,
+                                                               mass, match)
+                self.assertEqual(coverage, 1.0)
+                self.assertAlmostEqual(margin, expected)
+
+    def test_adaptive_clearance_with_no_extra_returns_the_exact_base_margin(self):
+        odds = np.zeros((120, 120), dtype=np.int8)
+        grid = OccupancySnapshot(0.12, (-60, -60), odds, np.ones_like(odds, dtype=bool))
+        margin, coverage = adaptive_parking_clearance(grid, Point(0, 0, 0, 0), self.footprint, 0.10, 0.0, 0.0, 0.0)
+        self.assertEqual((margin, coverage), (0.10, 0.0))
+
+    def test_adaptive_clearance_changes_a_marginal_bay_decision(self):
+        coordinates = (np.arange(440)-220+0.5)*0.02
+        x, y = np.meshgrid(coordinates, coordinates)
+        occupied = (abs(y) >= 1.34) | (x < -1.0)
+        grid = OccupancySnapshot(0.02, (-220, -220), np.where(occupied, 8, -8),
+                                 np.ones_like(occupied))
+        bay = Point(0, 0, 0, 0)
+        confident, _ = adaptive_parking_clearance(grid, bay, self.footprint, 0.10, 0.06, 0.90, 0.70)
+        uncertain, _ = adaptive_parking_clearance(grid, bay, self.footprint, 0.10, 0.06, 0.60, 0.34)
+        self.assertIsNotNone(observed_parking_pose(grid, bay, self.footprint, confident, []))
+        self.assertIsNone(observed_parking_pose(grid, bay, self.footprint, uncertain, []))
 
     def test_survey_speed_profile_brakes_before_the_first_turn_sample(self):
         points = [Point(float(x), 0, 0, 0) for x in range(21)]
