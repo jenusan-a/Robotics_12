@@ -1,6 +1,7 @@
 """Run the sensor-based parking mission in ROS 2 Jazzy / Gazebo Harmonic."""
 
 import importlib.util
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -76,12 +77,21 @@ def setup(context):
         actions.append(ExecuteProcess(
             cmd=[sys.executable, str(project/"scripts/experiment_rejection_display.py")], output="screen"))
     if LaunchConfiguration("autostart").perform(context) == "true":
+        # The mission and the ground-truth recorder share one run directory.
+        output_root = LaunchConfiguration("output_root").perform(context) or str(project/"results")
+        run_directory = Path(output_root).expanduser().resolve()/datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
+        run_directory.mkdir(parents=True)
+        if LaunchConfiguration("record_ground_truth").perform(context) == "true":
+            actions.append(Node(executable=sys.executable, package=None, output="screen",
+                                arguments=[str(project/"scripts/record_ground_truth.py")],
+                                parameters=[{"output_file": str(run_directory/"ground_truth.csv")}]))
         localization_offset = [float(LaunchConfiguration(f"localization_offset_{axis}").perform(context))
                                for axis in ("x", "y", "yaw")]
         guard = ExecuteProcess(cmd=[sys.executable, str(project/"scripts/parking_guard.py")], output="screen")
         mission = Node(executable=sys.executable, package=None, output="screen",
                        arguments=[str(project/"scripts/parking_mission.py")],
                        parameters=[{"output_root": ParameterValue(LaunchConfiguration("output_root"), value_type=str),
+                                    "run_directory": str(run_directory),
                                     "entrance_start": scenario == "overview",
                                     "localization_offset": localization_offset}])
         actions.extend([*monitored(guard, "Motion guard"), *monitored(mission, "Parking mission")])
@@ -98,6 +108,8 @@ def generate_launch_description():
                               choices=["overview", "S1", "S2", "S3", "S4", "S5", "S6",
                                        "GW-2", "GW-1", "GW+1", "GW+2", "GE-1", "GE+1"]),
         DeclareLaunchArgument("output_root", default_value=""),
+        DeclareLaunchArgument("record_ground_truth", default_value="true", choices=["true", "false"],
+                              description="Write ground_truth.csv beside run.csv"),
         DeclareLaunchArgument("localization_offset_x", default_value="0.0", description="Test seed offset in map x (m)"),
         DeclareLaunchArgument("localization_offset_y", default_value="0.0", description="Test seed offset in map y (m)"),
         DeclareLaunchArgument("localization_offset_yaw", default_value="0.0", description="Test seed heading offset (rad)"),

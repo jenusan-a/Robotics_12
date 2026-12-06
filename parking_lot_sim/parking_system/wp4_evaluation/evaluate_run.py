@@ -13,6 +13,7 @@ from ..common.vehicle import Footprint
 from ..wp1_simulation.scene_geometry import overlaps, rectangle
 from ..wp1_simulation.scene_scenarios import case_bays, obstacle_polygons
 from .. import PROJECT_ROOT
+from .ground_truth_io import align_ground_truth, read_ground_truth
 
 
 def pose(row, x, y, yaw):
@@ -242,7 +243,7 @@ def scenario_check(case, result, report):
     return check
 
 
-def evaluate(run, project, scenario=None):
+def evaluate(run, project, scenario=None, ground_truth=None, embedded_truth=False, max_truth_age_s=.5):
     truth = json.loads((project/"config/scene_ground_truth.json").read_text())
     selected = None
     if scenario is not None:
@@ -254,6 +255,9 @@ def evaluate(run, project, scenario=None):
     shared_map = any(event.get("policy") == "shared_observed_map" for event in events)
     with (run/"run.csv").open(newline="") as file:
         rows = list(csv.DictReader(file))
+    sidecar = Path(ground_truth) if ground_truth is not None else run/"ground_truth.csv"
+    if not embedded_truth and (ground_truth is not None or sidecar.exists()):
+        rows = align_ground_truth(rows, read_ground_truth(sidecar), max_truth_age_s)
     samples = [(row, pose(row, "world_rear_x", "world_rear_y", "world_heading"))
                for row in rows if row["world_rear_x"] and row["world_rear_y"] and row["world_heading"]]
     if not samples:
@@ -352,17 +356,24 @@ def evaluate(run, project, scenario=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_directory", type=Path)
+    parser.add_argument("--ground-truth", type=Path, help="Independent ground-truth CSV; defaults to the run sidecar")
+    parser.add_argument("--embedded-truth", action="store_true",
+                        help="Score the world poses embedded in run.csv instead of ground_truth.csv")
+    parser.add_argument("--max-truth-age-s", type=float, default=.5)
     parser.add_argument("--check-demonstration", action="store_true",
                         help="Require a complete, measured entrance demonstration")
     parser.add_argument("--scenario", help="Case the run was launched with (e.g. S3, GW-1): score its own "
                         "target zone, car positions and expected label")
     args = parser.parse_args()
+    if args.ground_truth and args.embedded_truth:
+        parser.error("Choose recorded or embedded truth, not both")
     if args.scenario is not None:
         known = [case["id"] for case in
                  json.loads((PROJECT_ROOT/"config/scene_ground_truth.json").read_text())["scenarios"]]
         if args.scenario not in known:
             parser.error(f"--scenario must be one of {', '.join(known)}")
-    report = evaluate(args.run_directory, PROJECT_ROOT, args.scenario)
+    report = evaluate(args.run_directory, PROJECT_ROOT, args.scenario, args.ground_truth,
+                      args.embedded_truth, args.max_truth_age_s)
     print(json.dumps(report, indent=2))
     if args.check_demonstration and not report.get("demonstration", {}).get("passed"):
         parser.exit(1, "Entrance demonstration did not pass every recorded check.\n")

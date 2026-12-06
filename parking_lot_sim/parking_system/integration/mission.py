@@ -44,6 +44,7 @@ class ParkingMission(Node):
     def __init__(self):
         super().__init__("parking_mission", parameter_overrides=[Parameter("use_sim_time", value=True)])
         self.declare_parameter("output_root", "")
+        self.declare_parameter("run_directory", "")
         self.declare_parameter("entrance_start", True)
         self.declare_parameter("localization_offset", [0.0, 0.0, 0.0])
         project = PROJECT_ROOT
@@ -53,7 +54,7 @@ class ParkingMission(Node):
         # "map": evidence, poses, targets and paths in the SLAM map frame; "odom": raw wheel odometry.
         self.mission_frame = mission_frame(self.settings)
         output_root = self.get_parameter("output_root").value or str(project/"results")
-        self.evidence = RunEvidence(output_root)
+        self.evidence = RunEvidence(output_root, self.get_parameter("run_directory").value)
         self.output = self.evidence.output
         self.buffer = Buffer()
         self.listener = TransformListener(self.buffer, self)
@@ -76,9 +77,8 @@ class ParkingMission(Node):
         self.create_subscription(String, "/parking/guard", self.on_guard, latched)
         self.create_subscription(JointState, "/joint_states", self.on_joints, qos_profile_sensor_data)
         self.create_subscription(Imu, "/imu", self.on_imu, qos_profile_sensor_data)
-        self.create_subscription(Odometry, "/parking/evaluation_pose", self.on_truth, qos_profile_sensor_data)
         self.create_subscription(Twist, "/cmd_vel", self.on_final_command, qos_profile_sensor_data)
-        self.odom = self.truth = self.imu = self.joints = self.final_command = None
+        self.odom = self.imu = self.joints = self.final_command = None
         self.guard = "starting"
         self.supervisor = Supervisor(self.footprint, self.settings)
         self.epoch = None
@@ -290,9 +290,6 @@ class ParkingMission(Node):
     def on_imu(self, msg):
         self.imu = msg
 
-    def on_truth(self, msg):
-        self.truth = msg
-
     def on_opening_measurement(self, msg):
         if self.complete:
             return
@@ -323,7 +320,7 @@ class ParkingMission(Node):
     def log_sample(self, now):
         self.evidence.log_sample(
             now, self.odom, phase=self.phase, guard=self.guard, requested=self.requested,
-            final_command=self.final_command, joint_states=self.joints, imu=self.imu, truth_odometry=self.truth,
+            final_command=self.final_command, joint_states=self.joints, imu=self.imu,
             navigation_alignment=self.navigation_alignment, using_particle_pose=self.using_particle_pose,
             mission_frame=self.mission_frame, mission_alignment=self.frame_alignment)
 
