@@ -3,6 +3,8 @@
 Implementation lives in `parking_lot_sim/parking_system/`. The scripts in
 `parking_lot_sim/scripts/` call the package entry points.
 
+**Demo:** [one full run from the entrance](docs/demo.mp4): the robot surveys the car park with no map, rejects S6 while a pedestrian crosses its mouth, then reverse-parks in S1 (1:53, survey at 8×, parking at 2×).
+
 ## Requirements
 
 `run_autonomous.sh` requires Ubuntu 24.04 with ROS 2 Jazzy at `/opt/ros/jazzy`. Before launching it runs
