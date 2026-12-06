@@ -3,120 +3,92 @@
 Implementation lives in `parking_lot_sim/parking_system/`. The scripts in
 `parking_lot_sim/scripts/` call the package entry points.
 
-## 1. The big picture
+## Requirements
 
-```mermaid
-flowchart LR
-    subgraph ROSFREE["Work packages (pure Python, no ROS)"]
-        WP1["WP1 Simulation"]
-        WP2["WP2 Space assessment"]
-        WP3["WP3 Manoeuvre"]
-        WP4["WP4 Evaluation"]
-        WP5["WP5 Mapping and localisation"]
-        WP6["WP6 Control"]
-    end
-    COMMON["common<br/>geometry, footprint + survey blockage expiry"]
-    INT["integration<br/>ROS nodes + wiring"]
+`run_autonomous.sh` requires Ubuntu 24.04 with ROS 2 Jazzy at `/opt/ros/jazzy`. Before launching it runs
+`scripts/check_runtime.py`, which reports anything missing. The packages it checks for install with:
 
-    WP1 --> COMMON
-    WP2 --> COMMON
-    WP3 --> COMMON
-    WP5 --> COMMON
-    WP6 --> COMMON
-    WP4 --> COMMON
-    WP4 -.->|"ground truth, evaluation only"| WP1
-    INT --> WP2
-    INT --> WP3
-    INT --> WP5
-    INT --> WP6
-    INT --> COMMON
+```bash
+sudo apt update
+sudo apt install ros-jazzy-ros-gz ros-jazzy-navigation2 ros-jazzy-nav2-bringup \
+  ros-jazzy-slam-toolbox ros-jazzy-rviz2 ros-jazzy-robot-state-publisher python3-numpy
 ```
 
-Three layers:
+All commands below are run from `parking_lot_sim/`.
 
-| Layer | Rule |
+## Running
+
+Start Gazebo, SLAM and the parking mission from the entrance (scenario `overview`):
+
+```bash
+bash run_autonomous.sh
+```
+
+Start at a test case instead. The options are `overview`, `S1`–`S6`, `GW-2`, `GW-1`, `GW+1`, `GW+2`, `GE-1` and `GE+1`:
+
+```bash
+bash run_autonomous.sh scenario:=S3
+```
+
+Run headless:
+
+```bash
+bash run_autonomous.sh gui:=false rviz:=false
+```
+
+Open the scene only, without the mission. Add a case name, such as `GW+1`, to open that case:
+
+```bash
+bash run.sh
+```
+
+| Launch argument | Default | Meaning |
+| --- | --- | --- |
+| `scenario` | `overview` | Start pose and world: `overview` explores from the entrance; the others start at a test case |
+| `gui`, `rviz` | `true` | Gazebo client and RViz |
+| `pedestrians` | `true` | `false` removes the scripted pedestrians from the world |
+| `autostart` | `true` | `false` starts Gazebo, mapping and the planner without the parking mission |
+| `output_root` | `results/` | Where the run folder is written |
+| `record_ground_truth` | `true` | Write `ground_truth.csv` beside `run.csv` (used only for evaluation) |
+| `localization_offset_x`, `_y`, `_yaw` | `0.0` | Test offset applied to the localisation seed (m, m, rad) |
+
+Stop a run with Ctrl+C. The test cases are described in `config/parking_scenarios.json` and
+[`docs/BOUNDARY_CASES.md`](docs/BOUNDARY_CASES.md).
+
+## Testing
+
+These run the unit tests (including the work-package independence test), the world, robot and sensor checks,
+and the scenario and boundary-case checks:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+python3 -m unittest discover -s tests
+python3 scripts/validate_world.py
+python3 scripts/validate_scenarios.py
+```
+
+## Evaluating runs and reproducing results
+
+Replace `<run>` with a run folder under `results/` and `<case>` with a scenario name. `steering_check.py` and
+`localisation_report.py` accept several run folders.
+
+| Purpose | Command |
 | --- | --- |
-| `common/` | Shared geometry, footprint and survey blockage expiry. Imports no WP. |
-| `wpN_*/` | One folder per work package. **No ROS imports. No imports of other WPs.** |
-| `integration/` | The only place that talks to ROS and the only place that combines WPs. |
+| Score one run against simulator ground truth | `python3 scripts/evaluate_run.py results/<run> --scenario <case>` |
+| Run several cases headless and score each against its expected outcome ([`docs/BATCH_RUNS.md`](docs/BATCH_RUNS.md)) | `python3 scripts/run_batch.py --scenarios S1 S2 S3 S4 S5 S6 overview --repeat 3 --timeout 1200` |
+| Gap-width boundary cases ([`docs/BOUNDARY_RESULTS.md`](docs/BOUNDARY_RESULTS.md)) | `python3 scripts/run_batch.py --scenarios GW-2 GW-1 GW+1 GW+2 GE-1 GE+1` |
+| Independent FEASIBLE / INFEASIBLE labels for every case | `python3 -B scripts/reference_labels.py --format markdown` |
+| Paired offline decisions, final pose only against final pose plus swept path (results in `offline_results/`) | `python3 -B scripts/offline_decisions.py --out results/offline_decisions` |
+| Static routes to staging and into the bay for the boundary variants | `python3 -B scripts/staging_reachability.py` |
+| First accepted opening width per check | `python3 -B scripts/entry_limit_sweep.py --start 2.00 --stop 3.60 --step 0.02 --shifts 12` |
+| Steering limit and turning radius in recorded runs | `python3 scripts/steering_check.py results/<run> --phases` |
+| Localisation error against ground truth | `python3 scripts/localisation_report.py results/<run> --plot loc.png` |
+| Replay a run offline (writes `<run>/replay.png`) | `python3 scripts/run_replay.py results/<run>` |
 
-## 2. What is in each package
+`--timeout` for `run_batch.py` is in wall-clock seconds; set it above `mission_timeout_s` in
+`config/parking.json` divided by the simulator's real-time factor so the mission ends each run itself.
 
-| Package | Files (lines) | Main contents |
-| --- | --- | --- |
-| `common` | `geometry.py`, `vehicle.py`, `survey.py` | Shared geometry, vehicle footprint, and survey blockage expiry |
-| `wp1_simulation` | `generate_world.py` (518), `scene_robot.py` (346), `scene_people.py` (227), `scene_scenarios.py` (253), `boundary_cases.py` (255), `validate_world.py` (250), `validate_scenarios.py` (199), `scene_geometry.py` (22) | World/robot/pedestrian generation, the six S1–S6 cases, the gap-width boundary cases, scene validators |
-| `wp2_space_assessment` | `bay_assessor.py`, `candidates.py`, `assessment.py` | `BayAssessor` owns bay discovery, standstill confirmation, wall alignment and requalification |
-| `wp3_manoeuvre` | `planner.py`, `reverse_parking.py`, `swept_path.py`, `recovery.py`, `navigation_config.py` | `ManoeuvrePlanner` owns staging, rejection and recovery history, and checks returned paths against map and motion evidence |
-| `wp4_evaluation` | `evaluate_run.py` (372), `evaluate_parking_pose.py` (71) | Scores a finished run against simulator ground truth |
-| `wp5_mapping` | `world_model.py`, `occupancy.py`, `localization.py`, `exploration.py`, `map_grid.py` | `WorldModel` owns scan evidence, SLAM fusion, snapshots, localisation and survey-goal selection |
-| `wp6_control` | `state_machine.py`, `guard.py`, `tracking.py`, `safety.py` | `Supervisor` and `PathFollower` handle mission actions, tracking, parking holds and verification. `MotionHistory` checks recurring motion. `GuardPolicy` authorises the final command |
-| `integration` | `mission.py`, `guard.py`, `opening_observer.py`, `diagnose_navigation.py`, `map_support.py`, `ros_io.py`, `mission_display.py`, `run_evidence.py` | ROS nodes and conversions, publisher wiring, Nav2 calls, RViz messages and run artefacts |
+## Architecture
 
-## 3. Runtime: the ROS nodes and the data flow
-
-`launch/autonomous_parking.launch.py` starts Gazebo, SLAM Toolbox, the Nav2 planner and these project nodes, all
-built from `integration/`:
-
-```mermaid
-flowchart LR
-    GZ["Gazebo<br/>/scan, /scan_low_front, /scan_low_rear,<br/>/odom, /imu, /joint_states"]
-    SLAM["SLAM Toolbox<br/>/map"]
-    NAV2["Nav2 planner<br/>SmacHybrid, Reeds-Shepp"]
-    MS["map_support<br/>padded Nav2 map"]
-    MISSION["mission.py<br/>ROS I/O + WP2/3/5/6 wiring"]
-    OBS["opening_observer<br/>RViz/log measurements"]
-    GUARD["guard.py<br/>final speed authority"]
-    EVAL["WP4 evaluate_run<br/>after the run"]
-
-    GZ --> SLAM --> MS --> NAV2
-    GZ --> MISSION
-    SLAM --> MISSION
-    MISSION -->|"plan request"| NAV2 -->|"path"| MISSION
-    MISSION -->|"/parking/planning_map"| OBS
-    OBS -->|"/parking/opening_measurements"| MISSION
-    MISSION -->|"/parking/requested_cmd"| GUARD
-    GZ --> GUARD
-    GUARD -->|"/cmd_vel"| GZ
-    GUARD -->|"/parking/guard"| MISSION
-    MISSION -->|"result.json, decisions.jsonl, run.csv"| EVAL
-```
-
-- **mission.py** coordinates sensor evidence, bay assessment, path planning
-  and the WP6 supervisor. It resolves TF, schedules work, submits and
-  cancels Nav2 requests, and dispatches the supervisor's actions. It
-  publishes the existing phase labels and requested commands.
-- **guard.py** reads lidar and odometry and publishes the command
-  authorised by WP6's `GuardPolicy` to `/cmd_vel`.
-- **mission_display.py** publishes paths, maps and RViz inspection markers.
-  **run_evidence.py** writes telemetry, decision logs, maps and the final result.
-- **Ground truth** is only read by WP4 (and validators/tests), never by anything that drives.
-
-## 4. How independence is enforced
-
-`tests/test_architecture.py` parses every import with `ast` and fails if:
-
-1. a WP imports anything except `common` and itself (the only exception: WP4 may import WP1 for ground truth);
-2. `common` imports a WP;
-3. `common` or any WP imports ROS (`rclpy`, `tf2_ros`, `launch*`, `*_msgs`, …);
-4. the checks would pass vacuously (it checks that known imports are still seen).
-
-Where one WP genuinely needs another WP's logic, **integration passes it in as a function argument** instead of an
-import:
-
-| Call site (integration) | Callee (WP) | Injected function |
-| --- | --- | --- |
-| `mission.py` → `analytical_parking(..., score_bay=slot_score)` | WP3 | WP2 `slot_score` |
-| `mission.py` → `local_survey_path(..., audit=audit_path)` | WP5 | WP3 `audit_path` |
-| `opening_observer.py` → `measure_opening(..., audit=audit_path)` | WP2 | WP3 `audit_path` |
-
-So each WP can be tested on its own with a stub, and the coupling is visible in one place.
-
-## 5. Integration boundary
-
-WP2, WP3, WP5 and WP6 own their local decisions and state. Mission still
-coordinates the cross-package sequence, including candidate selection,
-Nav2 retries, survey recovery, final bay requalification and command
-publishing. This keeps callbacks across work packages visible at the
-composition point. The architecture tests enforce that the work packages
-remain ROS-free and independent.
+How the work packages, ROS nodes and data flow fit together is described in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
